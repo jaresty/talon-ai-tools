@@ -475,8 +475,10 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "enter": "The response enhances the task by moving into the direction of an incoming force, argument, or structure — joining its momentum rather than opposing it — and redirecting the "
         "outcome from within. Contact precedes transformation: the response cites at least one premise from the incoming structure's own stated logic that, when followed, produces the "
         "redirected outcome — the redirection is derived from a named premise of the incoming structure, not introduced externally.",
-        "experimental": "The response enhances the task by proposing concrete experiments or tests, outlining how each would run, describing expected outcomes, and explaining how results would "
-        "update the hypotheses.",
+        "experimental": "The response treats an open question as something to settle by intervention. It names the competing explanations or options the question separates, proposes the smallest "
+        "action that would tell them apart, states the observable outcome each would predict, and says how each outcome would change the conclusion or next step. A check counts "
+        "only if different results lead to different conclusions; confirming something already decided is verification, not experiment. If no decision-relevant uncertainty "
+        "remains, the response says so rather than inventing an experiment.",
         "falsify": "The response obtains an attributable observation of each gap between intent and current state, and leaves a mechanism that will detect regression without human initiation. "
         "falsify shrinks three things into agreement: the artifact shrinks to exactly what the guards require, the guards shrink or expand to exactly the properties, and each "
         "assertion is witnessed failing when its property is absent. The relative order of observation, guard establishment, and artifact implementation does not affect whether the "

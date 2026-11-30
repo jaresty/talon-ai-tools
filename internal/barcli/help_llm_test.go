@@ -492,7 +492,7 @@ func TestLLMHelpChannelAffinityAndTokenClarity(t *testing.T) {
 //	D2:  adr channel description notes task-affinity
 //	D3:  facilitate form description notes sim+facilitate combination
 //	D4:  scaffold form description notes audience guidance
-//	D5:  bug form description notes context-affinity
+//	D5:  problem form description notes context-affinity
 func TestLLMHelpADR0107TokenDescriptions(t *testing.T) {
 	grammar := loadCompletionGrammar(t)
 	var buf bytes.Buffer
@@ -520,12 +520,12 @@ func TestLLMHelpADR0107TokenDescriptions(t *testing.T) {
 		t.Error("D4: Token Catalog missing 'learning-oriented' audience note in scaffold description")
 	}
 
-	// D5: bug form context-affinity. Like D2, this content moved out of the Token
+	// D5: problem form context-affinity. Like D2, this content moved out of the Token
 	// Catalog description into CROSS_AXIS_COMPOSITION, so it renders in Choosing Form
 	// rather than in the catalog prose. The property is that the affinity is reachable
 	// in LLM help, not that it lives in the description.
 	if !strings.Contains(output, "reformat task in bar's grammar") {
-		t.Error("D5: bug form task-affinity missing from LLM help (expected via Choosing Form)")
+		t.Error("D5: problem form task-affinity missing from LLM help (expected via Choosing Form)")
 	}
 }
 

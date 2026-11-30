@@ -408,7 +408,6 @@ class FormAxisMetadataTests(unittest.TestCase):
         "actions",
         "activities",
         "axiom",
-        "bug",
         "bullets",
         "cards",
         "case",
@@ -433,6 +432,7 @@ class FormAxisMetadataTests(unittest.TestCase):
         "merge",
         "ontology",
         "prep",
+        "problem",
         "questions",
         "quiz",
         "recipe",
@@ -484,6 +484,15 @@ class FormAxisMetadataTests(unittest.TestCase):
                 self.assertIn("distinctions", data)
                 self.assertTrue(data["definition"].strip())
                 self.assertGreater(len(data["heuristics"]), 0)
+
+    def test_problem_is_domain_agnostic_gap_form(self):
+        """problem replaces bug: a domain-agnostic gap form that still catches bug-report requests."""
+        problem = self.meta.get("problem", {})
+        definition = problem.get("definition", "").lower()
+        for word in ("bug", "defect", "software", "code", "ticket"):
+            with self.subTest(word=word):
+                self.assertNotRegex(definition, rf"\b{word}\b")
+        self.assertIn("file a bug report", problem.get("heuristics", []))
 
     def test_cocreate_live_preview_clause(self):
         """cocreate definition must instruct model to start a server, handle existing server, and confirm URL."""

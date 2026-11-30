@@ -226,8 +226,6 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "axiom": "The response structures the content as a named set of axioms over a given vocabulary: each axiom is stated as a constraint, paired with a brief note naming the class of "
         "interpretation it rules out. The vocabulary (the symbols the axioms range over) must be named before the first axiom — either as a prior ontology or as an inline preamble. A "
         "formal, code or notation channel renders the axioms as predicates or type-system constraints.",
-        "bug": "The response structures ideas as a bug report with sections for Steps to Reproduce, Expected Behavior, Actual Behavior, and Environment or Context, emphasizing concise, testable "
-        "details.",
         "bullets": "The response organizes ideas as concise bullet points, avoiding long paragraphs. Items are numbered rather than marked with a bare glyph whenever their order carries meaning.",
         "cards": "The response organizes ideas as discrete cards or items, each with a clear heading and short body, avoiding long continuous prose.",
         "case": "The response structures reasoning by building the case before the conclusion, laying out background, evidence, trade-offs, and alternatives before converging on a "
@@ -286,6 +284,11 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "formal schema of types, fields and constraints. Differs from taxonomy, which classifies instances into categories; ontology defines what kinds of things exist and how they are "
         "structurally related.",
         "prep": "The response structures the output as an experiment write-up: hypothesis, method, expected outcomes, and evaluation criteria. Used to design an experiment before running it.",
+        "problem": "The response is a set of one or more problem statements. Each statement records: the current state as observed, with the evidence that establishes it; the desired state; the "
+        "gap between them; who or what is affected and what follows if the gap persists; the constraints any resolution must respect; and what lies outside the problem. A statement "
+        "names no solution, option, or remedy — a sentence that proposes or presupposes a resolution does not belong in any statement. Each distinct gap is its own statement and is "
+        "stated once. When the subject contains items of work, each item is listed under the statement whose gap it bears on, and an item that bears on no stated gap is listed as "
+        "unplaced.",
         "questions": "The response presents the answer as a series of probing or clarifying questions rather than statements. When combined with `diagram` channel, the output is Mermaid code "
         "structured as a question tree, decision map, or inquiry flow rather than a structural diagram of the subject.",
         "quiz": "The response creates genuine retrieval demand for every concept by requiring the reader to commit to an explicit expectation before the answer is available — the goal is a cycle "
@@ -1220,7 +1223,6 @@ AXIS_KEY_TO_LABEL: Dict[str, Dict[str, str]] = {
         "actions": "Concrete actions and tasks",
         "activities": "Session activities and segments",
         "axiom": "Named constraints over a vocabulary",
-        "bug": "Bug report format",
         "bullets": "Concise bullet points",
         "cards": "Discrete cards with headings",
         "case": "Build the case before the conclusion",
@@ -1245,6 +1247,7 @@ AXIS_KEY_TO_LABEL: Dict[str, Dict[str, str]] = {
         "merge": "Combine multiple sources coherently",
         "ontology": "Concept and relation definitions for a domain",
         "prep": "Experiment design write-up",
+        "problem": "Problem statements: current vs desired state",
         "questions": "Answer as probing questions",
         "quiz": "Quiz structure, questions before answers",
         "recipe": "Recipe with ingredients and steps",
@@ -1505,7 +1508,6 @@ AXIS_KEY_TO_KANJI: Dict[str, Union[Dict[str, str], Dict[str, Dict[str, str]]]] =
         "actions": "行",
         "activities": "動",
         "axiom": "則",
-        "bug": "虫",
         "bullets": "列",
         "cards": "卡",
         "case": "策",
@@ -1530,6 +1532,7 @@ AXIS_KEY_TO_KANJI: Dict[str, Union[Dict[str, str], Dict[str, Dict[str, str]]]] =
         "merge": "合",
         "ontology": "存",
         "prep": "備",
+        "problem": "題",
         "questions": "問",
         "quiz": "試",
         "recipe": "法",
@@ -2010,7 +2013,6 @@ AXIS_KEY_TO_ROUTING_CONCEPT: Dict[str, Dict[str, str]] = {
         "actions": "Actionable next steps",
         "activities": "Session activities",
         "axiom": "Named constraints ruling out interpretations",
-        "bug": "Bug report",
         "bullets": "Bullet points",
         "cards": "Cards/items",
         "case": "Decision documentation",
@@ -2035,6 +2037,7 @@ AXIS_KEY_TO_ROUTING_CONCEPT: Dict[str, Dict[str, str]] = {
         "merge": "Combine sources",
         "ontology": "Domain concept and relation map",
         "prep": "Experiment design",
+        "problem": "Problem statements",
         "questions": "Probing questions",
         "quiz": "Quiz structure",
         "recipe": "Step-by-step with custom notation",
@@ -2713,17 +2716,17 @@ CROSS_AXIS_COMPOSITION: Dict[str, Dict[str, Dict[str, Any]]] = {
         },
     },
     "form": {
-        "bug": {
+        "problem": {
             "task": {
                 "natural": ["probe", "make", "show"],
                 "cautionary": {
-                    "fix": "fix is a reformat task in bar's grammar, not a repair task — a bug report's Steps to Reproduce and Expected/Actual sections describe a defect rather "
-                    "than transforming the given content; use probe when the defect is what the response investigates"
+                    "fix": "fix is a reformat task in bar's grammar, not a repair task — a problem statement's current and desired states describe a gap rather than "
+                    "transforming the given content; use probe when the cause of the gap is what the response investigates"
                 },
             },
             "channel": {
                 "cautionary": {
-                    "sync": "a bug report is a static artifact, not a live session agenda; use no channel when the report is the deliverable"
+                    "sync": "a problem statement is a static artifact, not a live session agenda; use no channel when the report is the deliverable"
                 }
             },
         },
@@ -5147,22 +5150,6 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
                 "what is ruled out by each constraint",
             ],
         },
-        "bug": {
-            "distinctions": [
-                {
-                    "note": "log = work log entry for archival and reference; bug = structured defect report with reproduction steps and expected/actual behavior",
-                    "token": "log",
-                }
-            ],
-            "heuristics": [
-                "file a bug report",
-                "write this up as a bug",
-                "bug report format",
-                "steps to reproduce",
-                "expected vs actual behavior",
-                "create a bug ticket",
-            ],
-        },
         "bullets": {
             "distinctions": [
                 {
@@ -5686,8 +5673,8 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
                     "token": "walkthrough",
                 },
                 {
-                    "note": "bug = structured defect report with reproduction steps; log = work or research log entry",
-                    "token": "bug",
+                    "note": "problem = gap statements of current vs desired state; log = work or research log entry",
+                    "token": "problem",
                 },
                 {
                     "note": "log = dated work log entry with bullet updates; commit = short type/scope header format for version control",
@@ -5827,8 +5814,40 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
                 "write up the debugging test plan",
             ],
         },
+        "problem": {
+            "distinctions": [
+                {
+                    "note": "log = work log entry for archival and reference; problem = gap statements of current vs desired state with no solutions",
+                    "token": "log",
+                },
+                {
+                    "note": "spike = one problem plus the research questions to answer; problem = gap statements only, no questions or plans",
+                    "token": "spike",
+                },
+                {
+                    "note": "questions = unknowns posed as questions; problem = gaps between current and desired state stated as facts",
+                    "token": "questions",
+                },
+            ],
+            "heuristics": [
+                "problem statement",
+                "frame the problem",
+                "what problem are we solving",
+                "organize this work into problems",
+                "current state vs desired state",
+                "file a bug report",
+                "write this up as a bug",
+                "bug report format",
+                "steps to reproduce",
+                "expected vs actual behavior",
+            ],
+        },
         "questions": {
             "distinctions": [
+                {
+                    "note": "problem = gaps between current and desired state stated as facts; questions = unknowns posed as questions",
+                    "token": "problem",
+                },
                 {
                     "note": "socratic = LLM asks the USER questions interactively to surface their thinking; questions = response IS a question-list artifact the user takes "
                     "away",
@@ -6129,9 +6148,13 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         "spike": {
             "distinctions": [
                 {
+                    "note": "problem = gap statements only, no questions or plans; spike = one problem plus the research questions to answer",
+                    "token": "problem",
+                },
+                {
                     "note": "story = user-facing value statement with acceptance criteria; spike = research question artifact focused on unknowns",
                     "token": "story",
-                }
+                },
             ],
             "heuristics": [
                 "should we adopt X?",

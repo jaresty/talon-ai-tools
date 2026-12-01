@@ -11,9 +11,9 @@ def _core() -> str:
 
 
 def test_ground_properties_block_required_before_action():
-    """Ground properties block must precede any test, implementation, tool call, or task reasoning."""
+    """Ground properties block must precede any action that changes the requested artifact or an observer of it."""
     core = _core()
-    assert "before any test, implementation step, tool call, or task reasoning begins" in core
+    assert "before any action that produces or modifies the requested artifact or outcome, or any mechanism that observes it." in core
 
 
 def test_interpretation_line_required_for_ambiguous_requests():

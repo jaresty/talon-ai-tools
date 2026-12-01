@@ -264,3 +264,13 @@ def test_directional_policy_is_not_stated_on_universal_surfaces():
         low = text.lower()
         assert "applies globally and implicitly" in low or "applies globally" in low
         assert "do not name" not in low and "name or label" not in low and "do not describe, name" not in low
+
+
+def test_loading_defines_loaded_by_end_line_in_tool_result():
+    """help-parts Ground property [4]: a definition counts as loaded only through its end line in a tool result."""
+    import re
+    from lib.metaPromptConfig import TOKEN_LOADING, COMPOSITION_LOADING
+    for text, noun in ((TOKEN_LOADING, "token"), (COMPOSITION_LOADING, "composition")):
+        assert f"its closing `— end {noun}: <slug> —` line appears in a tool result in this transcript" in text
+        assert "`<slug>@2` is the next part of a long definition" in text
+        assert not re.search(r"\b(tests?|code|files?|edits?|implementation)\b", text, re.I)

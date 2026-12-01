@@ -325,8 +325,9 @@ TOKEN_LOADING: str = (
     "Look up the definition of each token in the list below before any other tool call, whatever the call is for. "
     "Use `bar help token <slug>`; several slugs can go in one call: "
     "`bar help token <slug> <slug> ...`. "
+    "A definition is loaded when its text through its closing `— end token: <slug> —` line appears in a tool result in this transcript. "
     "If the output ends with a `Remaining (not loaded): ...` line, repeat the call with the remaining slugs "
-    "until that line no longer appears. "
+    "until that line no longer appears; a name such as `<slug>@2` is the next part of a long definition. "
     "Once the definitions are in hand, go ahead with the task, use each token while writing the answer, and finish with the "
     "'## Token application' record described in the format section."
 )
@@ -335,7 +336,9 @@ TOKEN_LOADING: str = (
 COMPOSITION_LOADING: str = (
     "Some token combinations in this build have extra rules. Look up each composition listed below before any other tool call, whatever the call is for, "
     "with `bar help composition <slug>`, or several in one call: `bar help composition <slug> <slug> ...`. "
-    "If the output ends with a `Remaining (not loaded): ...` line, repeat the call with the remaining names. "
+    "A composition is loaded when its text through its closing `— end composition: <slug> —` line appears in a tool result in this transcript. "
+    "If the output ends with a `Remaining (not loaded): ...` line, repeat the call with the remaining names; "
+    "a name such as `<slug>@2` is the next part of a long definition. "
     "The rules apply throughout the answer."
 )
 

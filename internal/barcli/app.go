@@ -12,6 +12,7 @@ import (
 	"runtime"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
@@ -1619,7 +1620,7 @@ func renderTokensHelp(w io.Writer, grammar *Grammar, filters map[string]bool, pl
 					} else {
 						fmt.Fprintf(w, "    • %s: %s\n", display, desc)
 					}
-					}
+				}
 			}
 		}
 	}
@@ -1906,31 +1907,98 @@ func emitBudgetedHelpBatch(stdout, stderr io.Writer, b helpBatch) int {
 	}
 	exit := 0
 	emitted, total := 0, 0
-	for i, name := range b.names {
+	for i, operand := range b.names {
+		name, part := splitHelpPartOperand(operand)
 		var buf bytes.Buffer
 		if err := b.render(&buf, name); err != nil {
 			writeError(stderr, err.Error())
 			exit = 1
 			continue
 		}
+		title := strings.ToUpper(b.noun[:1]) + b.noun[1:]
 		block := buf.String()
-		if b.skip != "" && strings.Contains(block, b.skip) {
-			block = fmt.Sprintf("# %s: %s (confirmed: %q)\n", strings.ToUpper(b.noun[:1])+b.noun[1:], name, b.skip)
+		confirmed := b.skip != "" && strings.Contains(block, b.skip)
+		if confirmed {
+			block = fmt.Sprintf("# %s: %s (confirmed: %q)\n", title, name, b.skip)
 		} else if b.label {
-			block = fmt.Sprintf("# %s: %s\n%s", strings.ToUpper(b.noun[:1])+b.noun[1:], name, block)
+			block = fmt.Sprintf("# %s: %s\n%s", title, name, block)
 		}
-		if emitted > 0 && total+len(block) > budget {
+		// A block larger than the budget is delivered in sequential parts; the end
+		// line follows only the final part, so its presence marks a complete read.
+		parts := []string{block}
+		if budget-helpPartReserve >= helpPartMinimum {
+			parts = splitHelpBlock(block, budget-helpPartReserve)
+		}
+		if part > len(parts) {
+			writeError(stderr, fmt.Sprintf("%s %s has %d part(s), not %d", b.noun, name, len(parts), part))
+			exit = 1
+			continue
+		}
+		chunk := parts[part-1]
+		if part > 1 {
+			chunk = fmt.Sprintf("# %s: %s (part %d of %d)\n%s", title, name, part, len(parts), chunk)
+		}
+		final := part == len(parts)
+		if final && !confirmed {
+			if !strings.HasSuffix(chunk, "\n") {
+				chunk += "\n"
+			}
+			chunk += fmt.Sprintf("\n— end %s: %s —\n", b.noun, name)
+		}
+		if emitted > 0 && total+len(chunk) > budget {
 			writeHelpBatchRemainder(stdout, b.noun, b.names[i:])
 			return exit
 		}
 		if emitted > 0 {
 			fmt.Fprintln(stdout)
 		}
-		_, _ = io.WriteString(stdout, block)
+		_, _ = io.WriteString(stdout, chunk)
 		emitted++
-		total += len(block)
+		total += len(chunk)
+		if !final {
+			rest := append([]string{fmt.Sprintf("%s@%d", name, part+1)}, b.names[i+1:]...)
+			writeHelpBatchRemainder(stdout, b.noun, rest)
+			return exit
+		}
 	}
 	return exit
+}
+
+// helpPartReserve leaves room within the budget for a part header and end line.
+const helpPartReserve = 256
+
+// helpPartMinimum is the smallest usable part; budgets that leave less room
+// emit oversized blocks whole.
+const helpPartMinimum = 1024
+
+// splitHelpPartOperand parses "<name>@<n>" into the name and its 1-based part; a
+// bare name selects part 1.
+func splitHelpPartOperand(operand string) (string, int) {
+	if at := strings.LastIndex(operand, "@"); at > 0 {
+		if n, err := strconv.Atoi(operand[at+1:]); err == nil && n > 0 {
+			return operand[:at], n
+		}
+	}
+	return operand, 1
+}
+
+// splitHelpBlock cuts block into consecutive parts of at most limit bytes, at the
+// last sentence or line boundary before the limit; the parts concatenate to block.
+func splitHelpBlock(block string, limit int) []string {
+	var parts []string
+	for len(block) > limit {
+		cut := strings.LastIndexAny(block[:limit], "\n")
+		if s := strings.LastIndex(block[:limit], ". "); s+2 > cut {
+			cut = s + 1
+		}
+		if cut <= 0 {
+			cut = limit
+		}
+		cut++
+		parts = append(parts, block[:cut])
+		block = block[cut:]
+	}
+	return append(parts, block)
 }
 
 // writeHelpBatchRemainder closes a partial batch with one line naming the

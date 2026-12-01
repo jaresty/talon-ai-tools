@@ -63,22 +63,23 @@ func TestHelpTokenBudgetPartialBatchFooter(t *testing.T) {
 	}
 }
 
-// TestHelpTokenBudgetOversizedFirstStillEmitted specifies that the first block is emitted
-// even when it alone exceeds the budget (Ground properties 2, 3).
-func TestHelpTokenBudgetOversizedFirstStillEmitted(t *testing.T) {
+// TestHelpTokenBudgetOversizedFirstSplitIntoParts specifies that an oversized first block is
+// delivered as its first part, with the footer naming its next part before later operands
+// (help-parts Ground property [2], superseding whole-block emission of oversized definitions).
+func TestHelpTokenBudgetOversizedFirstSplitIntoParts(t *testing.T) {
 	out, errOut, exit := runHelpToken(t, "ground", "witness")
 	if exit != 0 {
 		t.Fatalf("expected exit 0, got %d: %s", exit, errOut)
 	}
 	if !strings.Contains(out, "# Token: ground") {
-		t.Fatalf("expected the oversized first block to be emitted")
+		t.Fatalf("expected the oversized first block's first part to be emitted")
 	}
 	if strings.Contains(out, "# Token: witness") {
 		t.Fatalf("expected the second block to be withheld once the budget is exceeded")
 	}
 	footers := footerLines(out)
-	if len(footers) != 1 || !strings.Contains(footers[0], "bar help token witness") {
-		t.Fatalf("expected one footer naming witness, got %v", footers)
+	if len(footers) != 1 || !strings.Contains(footers[0], "bar help token ground@2 witness") {
+		t.Fatalf("expected one footer naming ground@2 then witness, got %v", footers)
 	}
 }
 

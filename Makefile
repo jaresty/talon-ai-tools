@@ -86,9 +86,9 @@ bar-grammar-update:
 		echo "axisConfig.py was out of sync — updated."; \
 	fi
 	@$(PYTHON) -m prompts.export --output build/prompt-grammar.json --embed-path internal/barcli/embed/prompt-grammar.json
-	@if [ -x .venv/bin/python3 ] && .venv/bin/python3 -c "import sentence_transformers" 2>/dev/null; then \
+	@if $(PYTHON) -c "import sentence_transformers" 2>/dev/null; then \
 		echo "Generating token embeddings..."; \
-		.venv/bin/python3 scripts/embed_tokens.py; \
+		$(PYTHON) scripts/embed_tokens.py; \
 	else \
 		echo "⚠ Skipping embeddings: sentence_transformers not found in .venv (run: uv pip install sentence-transformers)"; \
 		cp build/prompt-grammar.json internal/barcli/embed/prompt-grammar.json; \

@@ -69,7 +69,9 @@ CLEARED = {
         "may the response emit '§ properties complete? yes', which appears after a '§ completeness check:' line for the retained set;",
         "A 'minimal' verdict quotes a most specific sub-term, names a candidate relaxation construction that contains that sub-term verbatim, and shows that construction violates the interpretation; if the candidate relaxation instead satisfies the interpretation, the property is over-specific and the over-specific form must be emitted instead.",
         "a '§ completeness check:' line contains the request constraints quoted verbatim and every retained property expression.",
-        "'§ ground complete' appears before any test, implementation step, tool call, or task reasoning; if task reasoning begins and '§ ground complete' has not yet appeared, emit the Ground properties block in full and '§ ground complete' before continuing.",
+        "before any action that produces or modifies the requested artifact or outcome, or any mechanism that observes it.",
+        "that action is void: name each void action, withdraw its effect or set it aside, complete Ground in full, then redo the action justified from the retained properties.",
+        "An action is valid only when a '§ ground complete' precedes it.",
     ),
     ("method", "mark"): (
         "## Step N",

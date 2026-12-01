@@ -14,7 +14,8 @@ def build_ground_prompt() -> str:
     Spike definition: ground = recursive ambiguity resolution in Ground properties block.
     """
     return (
-        "The response must produce a 'Ground properties:' block before any test, implementation step, tool call, or task reasoning begins. "
+        "The response must produce a 'Ground properties:' block before any action that produces or modifies the requested artifact or outcome, or any mechanism that observes it. "
+        "Actions that only inspect existing state to identify the request, or that load this definition, may precede the block; they may inform the Interpretation: line but are not task work. "
         "If the request admits more than one reasonable interpretation, the chosen interpretation must first be declared on a line beginning exactly: "
         "'Interpretation: <chosen interpretation>' — "
         "all subsequent properties are derived exclusively from this interpretation. "
@@ -195,6 +196,7 @@ def build_ground_prompt() -> str:
         "The response must not terminate solely because '§ ground complete' has been emitted. "
         "All subsequent task work must remain consistent with the completed Ground properties; "
         "the Ground properties block is not itself the requested task unless the original request explicitly asks only for property derivation. "
-        "'§ ground complete' appears before any test, implementation step, tool call, or task reasoning; if task reasoning begins and '§ ground complete' has not yet appeared, emit the Ground properties block in full and '§ ground complete' before continuing. "
+        "If any action that produces or modifies the requested artifact or outcome, or a mechanism that observes it, occurs before '§ ground complete', that action is void: name each void action, withdraw its effect or set it aside, complete Ground in full, then redo the action justified from the retained properties. "
+        "An action is valid only when a '§ ground complete' precedes it. "
         "After '§ ground complete', continue with the requested task; do not treat the sentinel as terminating the response."
     )

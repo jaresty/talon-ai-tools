@@ -127,3 +127,53 @@ def test_scope_and_nontriviality_clauses_preserved():
     assert "internal mechanism, architecture, algorithm, or representation" in text
     # nontriviality clause still present
     assert "decomposes the mathematical or definitional structure of a predicate" in text
+
+
+# --- Write-gate boundary: block precedes artifact-changing actions; premature actions are void ---
+
+import re
+
+_TRIGGER = (
+    "The response must produce a 'Ground properties:' block before any action that produces or modifies "
+    "the requested artifact or outcome, or any mechanism that observes it."
+)
+_INSPECT = (
+    "Actions that only inspect existing state to identify the request, or that load this definition, "
+    "may precede the block; they may inform the Interpretation: line but are not task work."
+)
+_VOID = (
+    "If any action that produces or modifies the requested artifact or outcome, or a mechanism that observes it, "
+    "occurs before '§ ground complete', that action is void: name each void action, withdraw its effect or set it aside, "
+    "complete Ground in full, then redo the action justified from the retained properties. "
+    "An action is valid only when a '§ ground complete' precedes it."
+)
+
+
+def test_p1_block_precedes_artifact_changing_actions_not_every_tool_call():
+    """Retained property [1]."""
+    text = build_ground_prompt()
+    assert _TRIGGER in text
+    assert "before any test, implementation step, tool call, or task reasoning" not in text
+
+
+def test_p2_inspection_and_definition_loading_may_precede_block():
+    """Retained property [2]."""
+    assert _INSPECT in build_ground_prompt()
+
+
+def test_p3_premature_actions_are_void_and_redone():
+    """Retained property [3]."""
+    assert _VOID.split(" An action is valid")[0] in build_ground_prompt()
+
+
+def test_p4_post_hoc_ground_does_not_validate():
+    """Retained property [4]."""
+    text = build_ground_prompt()
+    assert "emit the Ground properties block in full and '§ ground complete' before continuing" not in text
+    assert "An action is valid only when a '§ ground complete' precedes it." in text
+
+
+def test_p5_write_gate_text_is_domain_agnostic():
+    """Retained property [5]."""
+    for sentence in (_TRIGGER, _INSPECT, _VOID):
+        assert not re.search(r"\b(tests?|implementation|tool calls?|code|files?|edits?)\b", sentence, re.I), sentence

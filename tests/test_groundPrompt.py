@@ -145,7 +145,7 @@ _VOID = (
     "If any action that produces or modifies the requested artifact or outcome, or a mechanism that observes it, "
     "occurs before '§ ground complete', that action is void: name each void action, withdraw its effect or set it aside, "
     "complete Ground in full, then redo the action justified from the retained properties. "
-    "An action is valid only when a '§ ground complete' precedes it."
+    "An action is valid only when a '§ ground complete' derived for the current request precedes it."
 )
 
 
@@ -170,7 +170,7 @@ def test_p4_post_hoc_ground_does_not_validate():
     """Retained property [4]."""
     text = build_ground_prompt()
     assert "emit the Ground properties block in full and '§ ground complete' before continuing" not in text
-    assert "An action is valid only when a '§ ground complete' precedes it." in text
+    assert "An action is valid only when a '§ ground complete' derived for the current request precedes it." in text
 
 
 def test_p5_write_gate_text_is_domain_agnostic():
@@ -181,7 +181,7 @@ def test_p5_write_gate_text_is_domain_agnostic():
 
 # --- Evaluation records: completeness discharge and independence-witness evaluation ---
 
-_DISCHARGE = "Before '§ properties complete? yes', emit one line per explicit request constraint, in the form '§ discharge: \"<constraint>\" ⇐ property [K]: <a state built so the quoted constraint fails while every retained property holds> — counterexample: found — <that state>' or the same line ending 'counterexample: not found — <the clause of a quoted canonical definition that the state violates>', where each quoted constraint is a verbatim substring of the request constraints quoted in the '§ completeness check:' line; if found, add a property covering that constraint and repeat the completeness check; '§ properties complete? yes' is valid only when every explicit request constraint has its own '§ discharge:' line ending 'counterexample: not found'."
+_DISCHARGE = "Before '§ properties complete? yes', emit one line per explicit request constraint, in the form '§ discharge: \"<constraint>\" ⇐ property [K]: <a state built so the quoted constraint fails while every retained property holds> — counterexample: found — <that state>' or the same line ending 'counterexample: not found — <the clause of a quoted canonical definition that the state violates>', where each quoted constraint is a verbatim substring of the request constraints quoted in the '§ completeness check:' line; if found, emit '§ properties complete? no' and proceed as for any unentailed constraint; '§ properties complete? yes' is valid only when every explicit request constraint has its own '§ discharge:' line ending 'counterexample: not found'."
 _WITNESS_EVAL = "For each retained property [K], state its independence witness W and, for every retained property [J], emit '§ witness evaluation: property [K] on W — property [J]: \"<verbatim canonical definition of [J]>\": <true | false>', then attempt to name an element of W for which the quoted definition yields the opposite value, and end the line 'counterexample: found — <that element>' or 'counterexample: not found — <the clause of the quoted definition that fixes the value>'; if found, correct the value or replace W and repeat; W witnesses the independence of [K] only when its own line reads false, every other line reads true, and every line ends 'counterexample: not found'."
 
 

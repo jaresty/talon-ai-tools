@@ -177,3 +177,25 @@ def test_p5_write_gate_text_is_domain_agnostic():
     """Retained property [5]."""
     for sentence in (_TRIGGER, _INSPECT, _VOID):
         assert not re.search(r"\b(tests?|implementation|tool calls?|code|files?|edits?)\b", sentence, re.I), sentence
+
+
+# --- Evaluation records: completeness discharge and independence-witness evaluation ---
+
+_DISCHARGE = "Before '§ properties complete? yes', emit one line per explicit request constraint, in the form '§ discharge: \"<constraint>\" ⇐ property [K]: <a state built so the quoted constraint fails while every retained property holds> — counterexample: found — <that state>' or the same line ending 'counterexample: not found — <the clause of a quoted canonical definition that the state violates>', where each quoted constraint is a verbatim substring of the request constraints quoted in the '§ completeness check:' line; if found, add a property covering that constraint and repeat the completeness check; '§ properties complete? yes' is valid only when every explicit request constraint has its own '§ discharge:' line ending 'counterexample: not found'."
+_WITNESS_EVAL = "For each retained property [K], state its independence witness W and, for every retained property [J], emit '§ witness evaluation: property [K] on W — property [J]: \"<verbatim canonical definition of [J]>\": <true | false>', then attempt to name an element of W for which the quoted definition yields the opposite value, and end the line 'counterexample: found — <that element>' or 'counterexample: not found — <the clause of the quoted definition that fixes the value>'; if found, correct the value or replace W and repeat; W witnesses the independence of [K] only when its own line reads false, every other line reads true, and every line ends 'counterexample: not found'."
+
+
+def test_p1_completeness_requires_per_constraint_discharge():
+    """Retained property [1]."""
+    assert _DISCHARGE in build_ground_prompt()
+
+
+def test_p2_independence_requires_per_property_witness_evaluation():
+    """Retained property [2]."""
+    assert _WITNESS_EVAL in build_ground_prompt()
+
+
+def test_p3_evaluation_records_are_domain_agnostic():
+    """Retained property [3]."""
+    for sentence in (_DISCHARGE, _WITNESS_EVAL):
+        assert not re.search(r"\b(tests?|implementation|tool calls?|code|files?|edits?)\b", sentence, re.I), sentence

@@ -17,10 +17,20 @@ F2_OLD = "naming a means of production or delivery in the interpretation does no
 
 F3 = "An admissible construction is a candidate result that can be evaluated against the properties, whether or not the requester would accept it. "
 
-F4A = ("must be weakened until its most specific restriction cannot be removed while still expressing what the request asked for before it can be retained: "
-       "ask of the most specific restriction in the canonical definition whether it can be removed while still expressing what the request asked for; "
-       "if it can, remove it and ask again of the then-most-specific restriction")
+F4A = ("must be weakened until no result could satisfy the request while violating one of its restrictions before it can be retained: "
+       "for each restriction the canonical definition adds, ask whether a result could satisfy the request while violating that restriction; "
+       "if so, revise the definition to admit that result. A necessary restriction settles only its own check. ")
 F4A_OLD = "weakest condition the chosen interpretation entails"
+F4A_STALE = "most specific restriction"
+
+F9_FORM = "'§ minimality: property [N]: minimal — restriction: \"<verbatim restriction of this property's canonical definition>\"; candidate relaxation: <admissible construction that quotes the restriction verbatim and then weakens or drops it>; rejected: <reason that construction violates the chosen interpretation>' once per restriction the canonical definition adds, when none does. "
+F9_LINK = "the restriction string named in each restriction field must appear again inside its candidate relaxation. "
+F9_VERDICT = "A 'minimal' verdict quotes every restriction the canonical definition adds, names for each a candidate relaxation construction that contains that restriction verbatim, and shows that construction violates the interpretation; "
+F9_STALE = "most specific sub-term"
+
+F10 = ("The response ends before '§ ground complete' only with a 'Ground unresolved: <claim and remaining uncertainty>' line, used when a verdict stays unresolved "
+       "after every available construction and demonstration, or with a 'Ground blocked:' line that quotes the Ground step needing an input")
+F10_STALE = "The one other early end is"
 
 F4B_DISCHARGE = "or the same line ending 'unresolved — <the case that could be neither constructed nor excluded>'"
 F4B_NEVER = "a line ending 'unresolved — <the case>' never counts as 'counterexample: not found'"
@@ -62,6 +72,7 @@ def test_f4a_minimality_is_the_removal_question():
     text = build_ground_prompt()
     assert F4A in text
     assert F4A_OLD not in text
+    assert F4A_STALE not in text
 
 
 def test_f4b_unresolved_outcome_never_complete():
@@ -74,7 +85,8 @@ def test_f7_unsettled_independence_ends_unresolved():
     text = build_ground_prompt()
     assert F7_VERDICT in text
     assert F7_OLD not in text
-    assert "The one other early end is a 'Ground unresolved:' line" in text
+    assert F10 in text
+    assert F10_STALE not in text
 
 
 def test_f8_single_constraint_is_atomic_before_step_2():
@@ -83,10 +95,17 @@ def test_f8_single_constraint_is_atomic_before_step_2():
     assert text.index(F8) < text.index("Step 2 — Introduce provisional sub-properties.")
 
 
+def test_f9_minimal_record_witnesses_every_restriction():
+    text = build_ground_prompt()
+    for s in (F9_FORM, F9_LINK, F9_VERDICT):
+        assert s in text, s
+    assert F9_STALE not in text
+
+
 def test_f5_sentence_starts_uppercase():
     assert LOWER_OLD not in build_ground_prompt()
 
 
 def test_f6_new_wording_domain_agnostic():
-    for s in (F1, F1_RERUN, F2, F3, F4A, F7_VERDICT, F8, F4B_DISCHARGE, F4B_NEVER, F4B_VERDICT, F4B_WITNESS, F4B_COMPLETE):
+    for s in (F1, F1_RERUN, F2, F3, F4A, F7_VERDICT, F8, F9_FORM, F9_LINK, F9_VERDICT, F10, F4B_DISCHARGE, F4B_NEVER, F4B_VERDICT, F4B_WITNESS, F4B_COMPLETE):
         assert not AGNOSTIC.search(s), s

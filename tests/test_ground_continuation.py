@@ -4,7 +4,7 @@ import re
 from lib.groundPrompt import build_ground_prompt
 
 CONT = "An incomplete Ground is a construction state, and the response continues the derivation."
-STOP = ("The response ends before '§ ground complete' only with a 'Ground blocked:' line that quotes the Ground step needing an input, "
+STOP = ("or with a 'Ground blocked:' line that quotes the Ground step needing an input, "
         "names that input, and records 'attempted: <the action taken to obtain it> — result: <text quoted from an earlier tool result or the request>'")
 ROUTE = "when the attempt yields the input, emit 'Ground blocked: not found' and continue the derivation"
 POS = "the line ends the response only when its quoted result appears verbatim at an earlier transcript position."

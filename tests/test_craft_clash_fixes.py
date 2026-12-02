@@ -7,7 +7,7 @@ IDENTIFY = "attempt to identify one explicit request constraint that is not logi
 IFEXISTS = ("If such a constraint exists, emit '§ properties complete? no' — add one new property covering that explicit constraint, "
             "perform the required split testing, and repeat the completeness check. Before '§ properties complete? yes', emit one line")
 FOUND = "if found, emit '§ properties complete? no' and proceed as for any unentailed constraint"
-REDUNDANT = "if no W satisfying these conditions can be constructed, [K] is observationally redundant and is resolved by removal or merge as below"
+REDUNDANT = "If no W satisfying these conditions can be constructed, [K] is observationally redundant and is resolved by removal or merge as below"
 VALID_NEW = "An action is valid only when a '§ ground complete' derived for the current request precedes it."
 VALID_OLD = "An action is valid only when a '§ ground complete' precedes it."
 

@@ -325,7 +325,7 @@ TOKEN_LOADING: str = (
     "Look up the definition of each token in the list below before any other tool call, whatever the call is for. "
     "Use `bar help token <slug>`; several slugs can go in one call: "
     "`bar help token <slug> <slug> ...`. "
-    "A definition is loaded when its text through its closing `— end token: <slug> —` line appears in a tool result in this transcript. "
+    "A definition is loaded when its text through its closing `— end token: <slug> —` line appears in a tool result that follows this build's output. "
     "If the output ends with a `Remaining (not loaded): ...` line, repeat the call with the remaining slugs "
     "until that line no longer appears; a name such as `<slug>@2` is the next part of a long definition. "
     "Once the definitions are in hand, go ahead with the task, use each token while writing the answer, and finish with the "
@@ -334,9 +334,9 @@ TOKEN_LOADING: str = (
 
 # Used by the Go CLI only. Replaces the composition-loading ceremony.
 COMPOSITION_LOADING: str = (
-    "Some token combinations in this build have extra rules. Look up each composition listed below before any other tool call, whatever the call is for, "
+    "Some token combinations in this build have extra rules. Look up each composition listed below in the same lookup stage as the token definitions, before any other tool call, whatever the call is for, "
     "with `bar help composition <slug>`, or several in one call: `bar help composition <slug> <slug> ...`. "
-    "A composition is loaded when its text through its closing `— end composition: <slug> —` line appears in a tool result in this transcript. "
+    "A composition is loaded when its text through its closing `— end composition: <slug> —` line appears in a tool result that follows this build's output. "
     "If the output ends with a `Remaining (not loaded): ...` line, repeat the call with the remaining names; "
     "a name such as `<slug>@2` is the next part of a long definition. "
     "The rules apply throughout the answer."

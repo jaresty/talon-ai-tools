@@ -271,6 +271,13 @@ def test_loading_defines_loaded_by_end_line_in_tool_result():
     import re
     from lib.metaPromptConfig import TOKEN_LOADING, COMPOSITION_LOADING
     for text, noun in ((TOKEN_LOADING, "token"), (COMPOSITION_LOADING, "composition")):
-        assert f"its closing `— end {noun}: <slug> —` line appears in a tool result in this transcript" in text
+        assert f"its closing `— end {noun}: <slug> —` line appears in a tool result that follows this build's output" in text
+        assert "in this transcript" not in text
         assert "`<slug>@2` is the next part of a long definition" in text
         assert not re.search(r"\b(tests?|code|files?|edits?|implementation)\b", text, re.I)
+
+
+def test_composition_lookup_shares_the_token_lookup_stage():
+    """loading-stage Ground property [2]: one lookup stage, not two competing 'before any other tool call' rules."""
+    from lib.metaPromptConfig import COMPOSITION_LOADING
+    assert "in the same lookup stage as the token definitions, before any other tool call" in COMPOSITION_LOADING

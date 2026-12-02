@@ -194,6 +194,7 @@ def build_ground_prompt() -> str:
         "The 'Retained properties:' line lists every retained property and quotes each canonical formal definition; '§ ground complete' follows it immediately. "
         "This sentinel may not appear before '§ properties complete? yes' in the transcript. "
         "'§ ground complete' is a phase-boundary sentinel, not a response-termination condition. "
+        "An incomplete Ground is a construction state, and the response continues the derivation. The response ends before '§ ground complete' only with a 'Ground blocked:' line that quotes the Ground step needing an input, names that input, and records 'attempted: <the action taken to obtain it> — result: <text quoted from an earlier tool result or the request>'; when the attempt yields the input, emit 'Ground blocked: not found' and continue the derivation; the line ends the response only when its quoted result appears verbatim at an earlier transcript position. "
         "After emitting '§ ground complete', continue with the requested task using the retained atomic properties as the governing constraints for all subsequent task reasoning, tests, implementation steps, and tool calls. "
         "The response must not terminate solely because '§ ground complete' has been emitted. "
         "All subsequent task work must remain consistent with the completed Ground properties; "

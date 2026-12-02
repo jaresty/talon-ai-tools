@@ -254,8 +254,8 @@ export function renderPrompt(
 			c.tokens.every((t) => allActiveTokens.has(t))
 		);
 		if (activeCompositions.length > 0) {
-			parts.push(`=== COMPOSITION RULES (CO-PRESENCE) ===\n`);
-			parts.push(`↓ [Additional rules that apply because specific token combinations are co-present. Applied on top of CONSTRAINTS.]\n`);
+			parts.push(`=== COMPOSITION RULES 合成 (CO-PRESENCE) ===\n`);
+			parts.push(`↓ [Additional rules that apply because specific token combinations are co-present. Applied on top of TOKENS.]\n`);
 			for (const comp of activeCompositions) {
 				parts.push(comp.prose.trim() + '\n\n');
 			}

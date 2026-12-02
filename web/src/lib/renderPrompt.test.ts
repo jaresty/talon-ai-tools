@@ -703,3 +703,21 @@ describe('renderPrompt — mutation (--mutate)', () => {
 		expect(out).not.toContain('MUTATION');
 	});
 });
+
+// Property [4]: the web composition header and intro match the Go CLI literals (internal/barcli/render.go).
+describe('composition section parity with Go', () => {
+	it('uses the Go header and intro', async () => {
+		const { readFileSync } = await import('node:fs');
+		const goSource = readFileSync('../internal/barcli/render.go', 'utf8');
+		const goHeader = goSource.match(/sectionCompositionRules\s*=\s*"([^"]+)"/)![1];
+		const goIntro = goSource.match(/"(↓ \[Additional rules[^"]+)\\n"/)![1];
+		const out = renderPrompt(
+			{ ...grammar, compositions: [{ name: 'ground+gate', tokens: ['ground', 'gate'], prose: 'P' }] },
+			{ method: ['ground', 'gate'] },
+			'x',
+			''
+		);
+		expect(out).toContain(goHeader);
+		expect(out).toContain(goIntro);
+	});
+});

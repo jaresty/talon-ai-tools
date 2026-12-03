@@ -23,10 +23,13 @@ F4A = ("must be weakened until no result could satisfy the request while violati
 F4A_OLD = "weakest condition the chosen interpretation entails"
 F4A_STALE = "most specific restriction"
 
-F9_FORM = "'§ minimality: property [N]: minimal — restriction: \"<verbatim restriction of this property's canonical definition>\"; candidate relaxation: <admissible construction that quotes the restriction verbatim and then weakens or drops it>; rejected: <reason that construction violates the chosen interpretation>' once per restriction the canonical definition adds, when none does. "
-F9_LINK = "the restriction string named in each restriction field must appear again inside its candidate relaxation. "
-F9_VERDICT = "A 'minimal' verdict quotes every restriction the canonical definition adds, names for each a candidate relaxation construction that contains that restriction verbatim, and shows that construction violates the interpretation; "
-F9_STALE = "most specific sub-term"
+F9_FORM = "'§ minimality: property [N]: minimal — restriction: \"<verbatim restriction of this property's canonical definition>\"; clause: \"<verbatim clause of the request or the chosen interpretation>\"; entails because: <why that clause entails the restriction>' once per restriction the canonical definition adds, when no accepted result violates a restriction. "
+F9_LINK = "the clause string in each clause field must appear verbatim in the request or in the Interpretation: line, and the entailment reason must name the restriction it supports. "
+F9_VERDICT = "A 'minimal' verdict quotes every restriction the canonical definition adds, quotes for each a clause of the request or the chosen interpretation, and shows that the clause entails the restriction; "
+F9_STALE = "candidate relaxation"
+
+F4A_SUFFICIENCY = ("A single accepted result that violates a restriction is enough to remove it; a single rejected result after relaxing a restriction is not enough to keep it, "
+                   "because a restriction is kept only when a clause of the request or the chosen interpretation entails it. ")
 
 F10 = ("The response ends before '§ ground complete' only with a 'Ground unresolved: <claim and remaining uncertainty>' line, used when a verdict stays unresolved "
        "after every available construction and demonstration, or with a 'Ground blocked:' line that quotes the Ground step needing an input")
@@ -73,6 +76,7 @@ def test_f4a_minimality_is_the_removal_question():
     assert F4A in text
     assert F4A_OLD not in text
     assert F4A_STALE not in text
+    assert F4A_SUFFICIENCY in text
 
 
 def test_f4b_unresolved_outcome_never_complete():
@@ -107,5 +111,5 @@ def test_f5_sentence_starts_uppercase():
 
 
 def test_f6_new_wording_domain_agnostic():
-    for s in (F1, F1_RERUN, F2, F3, F4A, F7_VERDICT, F8, F9_FORM, F9_LINK, F9_VERDICT, F10, F4B_DISCHARGE, F4B_NEVER, F4B_VERDICT, F4B_WITNESS, F4B_COMPLETE):
+    for s in (F1, F1_RERUN, F2, F3, F4A, F4A_SUFFICIENCY, F7_VERDICT, F8, F9_FORM, F9_LINK, F9_VERDICT, F10, F4B_DISCHARGE, F4B_NEVER, F4B_VERDICT, F4B_WITNESS, F4B_COMPLETE):
         assert not AGNOSTIC.search(s), s

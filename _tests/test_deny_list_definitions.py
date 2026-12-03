@@ -63,11 +63,11 @@ CLEARED = {
     ),
     ("method", "ground"): (
         "if the request is ambiguous and no Interpretation: line is present, emit one now.",
-        "must appear again inside its candidate relaxation.",
+        "the entailment reason must name the restriction it supports.",
         "The 'Retained properties:' line lists every retained property and quotes each canonical formal definition; '§ ground complete' follows it immediately.",
         "Each property has its '§ minimality:' line, in one of these two forms, before Step 2 begins; if that line has not appeared, emit it before introducing any provisional sub-property.",
         "may the response emit '§ properties complete? yes', which appears after a '§ completeness check:' line for the retained set;",
-        "A 'minimal' verdict quotes every restriction the canonical definition adds, names for each a candidate relaxation construction that contains that restriction verbatim, and shows that construction violates the interpretation; if any candidate relaxation instead satisfies the interpretation, the property is over-specific and the over-specific form must be emitted instead.",
+        "A 'minimal' verdict quotes every restriction the canonical definition adds, quotes for each a clause of the request or the chosen interpretation, and shows that the clause entails the restriction; if any accepted result violates a restriction, or no clause entails it, the property is over-specific and the over-specific form must be emitted instead.",
         "a '§ completeness check:' line contains the request constraints quoted verbatim and every retained property expression.",
         "before any action that produces or modifies the requested artifact or outcome, or any mechanism that observes it.",
         "that action is void: name each void action, withdraw its effect or set it aside, complete Ground in full, then redo the action justified from the retained properties.",

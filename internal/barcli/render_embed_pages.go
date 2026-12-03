@@ -1,7 +1,10 @@
 package barcli
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
+	"math"
 	"strings"
 )
 
@@ -94,7 +97,7 @@ func embedUnits(blocks []embedBlock, limit int) []embedBlock {
 // in the budget; later pages carry the remaining blocks. Every page but the last
 // ends with a Remaining line and a Next command from next; the last page says
 // everything is loaded. A nil next omits the command.
-func paginateEmbedded(result *BuildResult, budget int, next func(page int) string) []string {
+func paginateEmbedded(result *BuildResult, budget int, next func(page int, after string) string) []string {
 	plain := *result
 	plain.EmbedLoading = ""
 	pages := paginateEmbeddedPages(&plain, budget, next)
@@ -108,14 +111,18 @@ func paginateEmbedded(result *BuildResult, budget int, next func(page int) strin
 
 // paginateEmbeddedPages packs the blocks into pages; the result's EmbedLoading, when
 // set, is written into page 1's TOKENS section.
-func paginateEmbeddedPages(result *BuildResult, budget int, next func(page int) string) []string {
+func paginateEmbeddedPages(result *BuildResult, budget int, next func(page int, after string) string) []string {
+	salt := ""
+	if next != nil {
+		salt = embedBuildSalt(result)
+	}
 	var lead strings.Builder
 	writeLeadSections(&lead, result)
 	writeTailSections(&lead, result)
 
 	allowance := embedFooterAllowance
 	if next != nil {
-		allowance += len(next(99))
+		allowance += len(next(99, "00000000"))
 	}
 
 	type page struct {
@@ -165,6 +172,7 @@ func paginateEmbeddedPages(result *BuildResult, budget int, next func(page int) 
 		var b strings.Builder
 		b.WriteString(strings.TrimRight(pg.text.String(), "\n"))
 		b.WriteString("\n")
+		body := b.String()
 		if i < len(pages)-1 {
 			var labels []string
 			for _, later := range pages[i+1:] {
@@ -174,7 +182,7 @@ func paginateEmbeddedPages(result *BuildResult, budget int, next func(page int) 
 			}
 			fmt.Fprintf(&b, "\n--- Page %d of %d. Remaining (not loaded): %s\n", i+1, len(pages), strings.Join(labels, ", "))
 			if next != nil {
-				fmt.Fprintf(&b, "Next: %s\n", next(i+2))
+				fmt.Fprintf(&b, "Next: %s\n", next(i+2, continuationCode(salt, body)))
 			}
 		} else {
 			fmt.Fprintf(&b, "\n--- Page %d of %d. %s\n", i+1, len(pages), embedDoneLine)
@@ -185,13 +193,54 @@ func paginateEmbeddedPages(result *BuildResult, budget int, next func(page int) 
 }
 
 // shellQuote single-quotes s for display in a Next command.
+// embedBuildSalt identifies a build by its complete unpaged output (without the
+// loading instruction, which is grammar text and the same for every build). Mixing it
+// into the continuation codes makes the same page of two different builds print
+// different codes, so a code cannot be known from another build.
+func embedBuildSalt(result *BuildResult) string {
+	plain := *result
+	plain.EmbedLoading = ""
+	sum := sha256.Sum256([]byte(paginateEmbeddedPages(&plain, math.MaxInt32, nil)[0]))
+	return hex.EncodeToString(sum[:])
+}
+
+// continuationCode is the code a page prints in its Next line: the first 8 hex
+// characters of the SHA-256 of the build's salt and the page's text before its
+// footer. The page after it is served only with this code, so a command composed
+// before the page was read cannot fetch the page after it.
+func continuationCode(salt, body string) string {
+	sum := sha256.Sum256([]byte(salt + "\x00" + body))
+	return hex.EncodeToString(sum[:])[:8]
+}
+
+// pageCode is continuationCode for a page as served (body plus footer).
+func pageCode(salt, page string) string {
+	if i := strings.LastIndex(page, "\n--- Page "); i >= 0 {
+		page = page[:i]
+	}
+	return continuationCode(salt, page)
+}
+
+// checkContinuation allows page n of pages only when n is 1 or after is the code
+// printed on page n-1. It refuses to serve a page that was not reached by reading the
+// page before it, which also stops several pages being fetched by one command.
+func checkContinuation(result *BuildResult, pages []string, n int, after string) error {
+	if n <= 1 {
+		return nil
+	}
+	if after == pageCode(embedBuildSalt(result), pages[n-2]) {
+		return nil
+	}
+	return fmt.Errorf("page %d needs the continuation code printed in the Next: line at the end of page %d; run that Next: line exactly, one page per command", n, n-1)
+}
+
 func shellQuote(s string) string {
 	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
 }
 
 // fullBuildCommand is the Next command that needs no saved state: the original
 // build arguments plus --embed and the requested page.
-func fullBuildCommand(tokens []string, addendum, subject string, page int) string {
+func fullBuildCommand(tokens []string, addendum, subject string, page int, after string) string {
 	parts := []string{"bar", "build"}
 	parts = append(parts, tokens...)
 	if strings.TrimSpace(addendum) != "" {
@@ -201,5 +250,8 @@ func fullBuildCommand(tokens []string, addendum, subject string, page int) strin
 		parts = append(parts, "--subject", shellQuote(subject))
 	}
 	parts = append(parts, "--embed", "--page", fmt.Sprint(page))
+	if after != "" {
+		parts = append(parts, "--after", after)
+	}
 	return strings.Join(parts, " ")
 }

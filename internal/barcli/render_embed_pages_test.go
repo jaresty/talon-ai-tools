@@ -15,11 +15,14 @@ import (
 //	[4] every page is within the byte budget, or holds a single block
 //	[5] page 1 carries the contract (REQUEST, AXES, TOKENS, FORMAT, META)
 //	[6] non-final pages end with Remaining/Next; the last says everything is loaded
-//	[7] with state saved, Next needs only --page and --id and yields the next page
+//	[7] with state saved, Next needs only --page, --id and --after and yields the next page
 //	[8] with state not saved, Next carries the full command and yields the next page
 //	[9] no page carries a bar help fetch instruction
 //	[10] a block over the part limit is cut at sentence or line boundaries into parts within the limit
 //	[11] page 1 of a multi-page build carries the loading instruction
+//	[12] a page after page 1 is served only with the code printed on the page before it
+//	[13] the Next command carries that code, and each code first appears on its own page
+//	[14] the same page of two different builds prints different codes
 
 const (
 	wantPageBudget = 20000
@@ -52,6 +55,17 @@ func splitShell(s string) []string {
 		out = append(out, cur.String())
 	}
 	return out
+}
+
+// nextAfter returns the continuation code carried by a Next command, or "".
+func nextAfter(next string) string {
+	fields := splitShell(next)
+	for i, f := range fields {
+		if f == "--after" && i+1 < len(fields) {
+			return fields[i+1]
+		}
+	}
+	return ""
 }
 
 // nextCommand returns the command on the page's "Next:" line, or "" when absent.
@@ -319,11 +333,11 @@ func TestContinuationNeedsOnlyPageAndID(t *testing.T) {
 	requireMultiPage(t, pages)
 	for k, next := range nexts {
 		fields := splitShell(next)
-		if len(fields) != 6 || fields[1] != "build" || fields[2] != "--page" || fields[4] != "--id" {
-			t.Errorf("Next command %q must be exactly `bar build --page N --id ID`", next)
+		if len(fields) != 8 || fields[1] != "build" || fields[2] != "--page" || fields[4] != "--id" || fields[6] != "--after" {
+			t.Errorf("Next command %q must be exactly `bar build --page N --id ID --after CODE`", next)
 			continue
 		}
-		reference := runCommandArgs(t, embedBuildArgs("--subject", embedSubject, "--page", fmt.Sprint(k+2)))
+		reference := runCommandArgs(t, embedBuildArgs("--subject", embedSubject, "--page", fmt.Sprint(k+2), "--after", fields[7]))
 		if pages[k+1] != reference {
 			t.Errorf("page %d fetched by %q must equal page %d of the full build", k+2, next, k+2)
 		}
@@ -336,10 +350,10 @@ func TestContinuationFallsBackToFullCommand(t *testing.T) {
 	pages, nexts := embedPagesFor(t, "flag", "--subject", embedSubject)
 	requireMultiPage(t, pages)
 	for k, next := range nexts {
-		if !strings.Contains(next, embedSubject) || !strings.Contains(next, "witness") || !strings.Contains(next, "--page") {
-			t.Errorf("without saved state Next must carry the full command, got %q", next)
+		if !strings.Contains(next, embedSubject) || !strings.Contains(next, "witness") || !strings.Contains(next, "--page") || !strings.Contains(next, "--after") {
+			t.Errorf("without saved state Next must carry the full command and the code, got %q", next)
 		}
-		reference := runCommandArgs(t, embedBuildArgs("--subject", embedSubject, "--page", fmt.Sprint(k+2)))
+		reference := runCommandArgs(t, embedBuildArgs("--subject", embedSubject, "--page", fmt.Sprint(k+2), "--after", nextAfter(next)))
 		if pages[k+1] != reference {
 			t.Errorf("page %d fetched by %q must equal page %d of the full build", k+2, next, k+2)
 		}
@@ -421,7 +435,7 @@ func TestPageOneByIDCarriesLoadingInstruction(t *testing.T) {
 	pages, nexts := embedPagesFor(t, "flag")
 	requireMultiPage(t, pages)
 	fields := splitShell(nexts[0])
-	if len(fields) != 6 || fields[4] != "--id" {
+	if len(fields) != 8 || fields[4] != "--id" {
 		t.Fatalf("expected a short Next command, got %q", nexts[0])
 	}
 	byID := runCommandArgs(t, []string{"build", "--page", "1", "--id", fields[5]})
@@ -430,5 +444,98 @@ func TestPageOneByIDCarriesLoadingInstruction(t *testing.T) {
 	}
 	if byID != pages[0] {
 		t.Errorf("page 1 fetched with --page 1 --id %s must equal the original page 1", fields[5])
+	}
+}
+
+// [12] A page after page 1 is served only with the code printed on the page before
+// it, in both the saved-state and the stateless form.
+func TestPageAfterOneRequiresMatchingCode(t *testing.T) {
+	rows, proses := embedBlockTexts(embedCraftResult(t))
+	blocks := append(append([]string{}, rows...), proses...)
+	for _, saved := range []bool{true, false} {
+		if !saved {
+			t.Setenv("BAR_DISABLE_STATE", "1")
+		}
+		pages, nexts := embedPagesFor(t, "flag", "--subject", embedSubject)
+		requireMultiPage(t, pages)
+		id := ""
+		if saved {
+			id = splitShell(nexts[0])[5]
+		}
+		request := func(k int, extra ...string) buildRunResult {
+			args := embedBuildArgs("--subject", embedSubject, "--page", fmt.Sprint(k))
+			if saved {
+				args = []string{"build", "--page", fmt.Sprint(k), "--id", id}
+			}
+			return runBuildCLI(t, append(args, extra...), nil)
+		}
+		for k := 2; k <= len(pages); k++ {
+			attempts := map[string][]string{"missing code": nil, "wrong code": {"--after", "00000000"}}
+			if k >= 3 {
+				attempts["code of an earlier page"] = []string{"--after", nextAfter(nexts[k-3])}
+			}
+			for name, extra := range attempts {
+				r := request(k, extra...)
+				if r.Exit == 0 {
+					t.Errorf("saved=%v page %d with %s must fail", saved, k, name)
+				}
+				for _, b := range blocks {
+					if strings.Contains(r.Stdout+r.Stderr, blockPrefix(b)) {
+						t.Errorf("saved=%v page %d with %s must print no page text", saved, k, name)
+						break
+					}
+				}
+				if !strings.Contains(r.Stderr+r.Stdout, "Next:") {
+					t.Errorf("saved=%v page %d with %s must name the Next: line to run", saved, k, name)
+				}
+			}
+			if r := request(k, "--after", nextAfter(nexts[k-2])); r.Exit != 0 || r.Stdout != pages[k-1] {
+				t.Errorf("saved=%v page %d with the correct code must serve that page", saved, k)
+			}
+		}
+		if r := request(1); r.Exit != 0 {
+			t.Errorf("saved=%v page 1 needs no code, got exit %d", saved, r.Exit)
+		}
+	}
+}
+
+// [13] The Next command carries a code, and each code first appears on its own page,
+// so a command composed before reading a page cannot contain the next page's code.
+func TestContinuationCodesAppearOnlyOnTheirOwnPage(t *testing.T) {
+	for _, sel := range embedSelectors {
+		pages, nexts := embedPagesFor(t, sel)
+		requireMultiPage(t, pages)
+		seen := map[string]int{}
+		for k, next := range nexts {
+			code := nextAfter(next)
+			if code == "" {
+				t.Errorf("%s: Next on page %d must carry --after CODE, got %q", sel, k+1, next)
+				continue
+			}
+			if prev, dup := seen[code]; dup {
+				t.Errorf("%s: pages %d and %d print the same code %q", sel, prev, k+1, code)
+			}
+			seen[code] = k + 1
+			for j := 0; j < k; j++ {
+				if strings.Contains(pages[j], code) {
+					t.Errorf("%s: the code from page %d appears on earlier page %d", sel, k+1, j+1)
+				}
+			}
+		}
+	}
+}
+
+// [14] A code that repeats across builds could be known before the page is read, so
+// the same page of two different builds must print different codes.
+func TestContinuationCodesDifferAcrossBuilds(t *testing.T) {
+	first, firstNexts := embedPagesFor(t, "flag", "--subject", "first subject")
+	second, secondNexts := embedPagesFor(t, "flag", "--subject", "a completely different subject")
+	requireMultiPage(t, first)
+	requireMultiPage(t, second)
+	for k := 0; k < len(firstNexts) && k < len(secondNexts); k++ {
+		a, b := nextAfter(firstNexts[k]), nextAfter(secondNexts[k])
+		if a == "" || a == b {
+			t.Errorf("page %d prints code %q in one build and %q in another; they must differ", k+1, a, b)
+		}
 	}
 }

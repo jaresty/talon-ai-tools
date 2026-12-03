@@ -112,8 +112,11 @@ func loadEmbedBuild(id string) (*BuildResult, error) {
 }
 
 // shortNextCommand is the continuation command for a saved build.
-func shortNextCommand(id string, page int) string {
-	return fmt.Sprintf("bar build --page %d --id %s", page, id)
+func shortNextCommand(id string, page int, after string) string {
+	if after == "" {
+		return fmt.Sprintf("bar build --page %d --id %s", page, id)
+	}
+	return fmt.Sprintf("bar build --page %d --id %s --after %s", page, id, after)
 }
 
 // runEmbedContinuation serves `bar build --page N --id ID`: it renders page N of a
@@ -124,9 +127,13 @@ func runEmbedContinuation(options *cli.Config, stdout, stderr io.Writer) int {
 		emitError(&CLIError{Type: "usage", Message: err.Error()}, options.JSON, stdout, stderr)
 		return 1
 	}
-	pages := paginateEmbedded(result, embedPageBudget, func(page int) string { return shortNextCommand(options.ID, page) })
+	pages := paginateEmbedded(result, embedPageBudget, func(page int, after string) string { return shortNextCommand(options.ID, page, after) })
 	if options.Page > len(pages) {
 		emitError(&CLIError{Type: "usage", Message: fmt.Sprintf("--page %d is out of range: this build has %d pages", options.Page, len(pages))}, options.JSON, stdout, stderr)
+		return 1
+	}
+	if err := checkContinuation(result, pages, options.Page, options.After); err != nil {
+		emitError(&CLIError{Type: "usage", Message: err.Error()}, options.JSON, stdout, stderr)
 		return 1
 	}
 	if err := writeOutput(options.OutputPath, []byte(pages[options.Page-1]), stdout); err != nil {

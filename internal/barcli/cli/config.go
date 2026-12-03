@@ -59,6 +59,9 @@ type Config struct {
 	// implies embedded mode. ID names a saved build for `--page N --id ID`.
 	Page int
 	ID   string
+	// After is the continuation code printed in the Next: line of the page before the
+	// requested one; pages after page 1 are served only with it.
+	After string
 
 
 	// install-skills specific flags
@@ -313,6 +316,12 @@ func Parse(args []string) (*Config, error) {
 				return nil, fmt.Errorf("--id requires a value")
 			}
 			cfg.ID = args[i]
+		case arg == "--after":
+			i++
+			if i >= len(args) {
+				return nil, fmt.Errorf("--after requires a value")
+			}
+			cfg.After = args[i]
 		case arg == "--include":
 			i++
 			if i >= len(args) {

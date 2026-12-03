@@ -37,7 +37,8 @@ Options:
   --mutate              Perturb one random active non-task token's stance to generate a variant (off by default).
   --seed S              Seed for a reproducible --seed-words / --mutate selection (echoed to stderr).
   --embed               Inline each active token's description and composition prose instead of bar help fetch hints (off by default; BAR_EMBED=1 does the same).
-  --page N [--id ID]    Select page N of the paged embedded output (implies --embed); the Next: line printed on each page gives the exact command.
+  --page N [--id ID] [--after CODE]
+                        Select page N of the paged embedded output (implies --embed). Pages after page 1 need the CODE printed in the Next: line of the page before; copy that Next: line exactly.
   --output FILE         Write the prompt to a file instead of stdout.
   --json                Emit the structured build result as JSON.
   --grammar FILE        Use an alternate grammar JSON.
@@ -465,11 +466,11 @@ func Run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	if result.EmbedDefinitions {
 		// Save the build under its content id so the Next: command needs only --page and
 		// --id; without saved state the Next: command carries the full original command.
-		next := func(page int) string {
-			return fullBuildCommand(options.Tokens, result.Addendum, result.Subject, page)
+		next := func(page int, after string) string {
+			return fullBuildCommand(options.Tokens, result.Addendum, result.Subject, page, after)
 		}
 		if id := embedBuildID(result); saveEmbedBuild(id, result) == nil {
-			next = func(page int) string { return shortNextCommand(id, page) }
+			next = func(page int, after string) string { return shortNextCommand(id, page, after) }
 		}
 		pages := paginateEmbedded(result, embedPageBudget, next)
 		n := options.Page
@@ -479,6 +480,10 @@ func Run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		if n > len(pages) {
 			cliErr := &CLIError{Type: "usage", Message: fmt.Sprintf("--page %d is out of range: this build has %d pages", n, len(pages))}
 			emitError(cliErr, options.JSON, stdout, stderr)
+			return 1
+		}
+		if err := checkContinuation(result, pages, n, options.After); err != nil {
+			emitError(&CLIError{Type: "usage", Message: err.Error()}, options.JSON, stdout, stderr)
 			return 1
 		}
 		result.PlainText = pages[n-1]

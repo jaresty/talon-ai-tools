@@ -19,6 +19,7 @@ import (
 //	[8] with state not saved, Next carries the full command and yields the next page
 //	[9] no page carries a bar help fetch instruction
 //	[10] a block over the part limit is cut at sentence or line boundaries into parts within the limit
+//	[11] page 1 of a multi-page build carries the loading instruction
 
 const (
 	wantPageBudget = 20000
@@ -397,5 +398,37 @@ func TestSplitPartsCutAtBoundaries(t *testing.T) {
 		if oversized == 0 {
 			t.Fatalf("%s: the craft pack must contain a block over %d bytes", sel, wantPartLimit)
 		}
+	}
+}
+
+// wantLoadingInstruction is the instruction page 1 of a multi-page build carries.
+const wantLoadingInstruction = "This output is paged. Before any other tool call, run the command on the last `Next:` line, then the command on the `Next:` line of that result, and continue until a tool result contains the exact line `" + wantDoneLine + "`; then quote that line before the next action."
+
+// [11]
+func TestPageOneCarriesLoadingInstruction(t *testing.T) {
+	for _, sel := range embedSelectors {
+		pages, _ := embedPagesFor(t, sel)
+		requireMultiPage(t, pages)
+		if !strings.Contains(pages[0], wantLoadingInstruction) {
+			t.Errorf("%s: page 1 of a multi-page build must carry the loading instruction", sel)
+		}
+	}
+}
+
+// [11] page 1 fetched through the short continuation form is still page 1 of a
+// multi-page build, so it carries the instruction and equals the original page 1.
+func TestPageOneByIDCarriesLoadingInstruction(t *testing.T) {
+	pages, nexts := embedPagesFor(t, "flag")
+	requireMultiPage(t, pages)
+	fields := splitShell(nexts[0])
+	if len(fields) != 6 || fields[4] != "--id" {
+		t.Fatalf("expected a short Next command, got %q", nexts[0])
+	}
+	byID := runCommandArgs(t, []string{"build", "--page", "1", "--id", fields[5]})
+	if !strings.Contains(byID, wantLoadingInstruction) {
+		t.Errorf("page 1 fetched with --page 1 --id %s must carry the loading instruction", fields[5])
+	}
+	if byID != pages[0] {
+		t.Errorf("page 1 fetched with --page 1 --id %s must equal the original page 1", fields[5])
 	}
 }

@@ -342,6 +342,15 @@ COMPOSITION_LOADING: str = (
     "The rules apply throughout the answer."
 )
 
+# Loading instruction for paged embedded output (bar build --embed). Page 1 of a
+# multi-page build carries it; {done} is replaced with the continuation's terminal
+# line, so the instruction names the exact string that ends the sequence.
+EMBED_LOADING: str = (
+    "This output is paged. Before any other tool call, run the command on the last `Next:` line, "
+    "then the command on the `Next:` line of that result, and continue until a tool result contains "
+    "the exact line `{done}`; then quote that line before the next action."
+)
+
 # Used by `bar sequence show` / `bar sequence list` (Go CLI). Same functional markers as
 # the standard text ("Step N complete.", "Agents complete: N of N."), without the
 # gate-by-gate "does not satisfy" clauses.

@@ -29,6 +29,9 @@ type storedEmbed struct {
 	Version int         `json:"version"`
 	SavedAt time.Time   `json:"saved_at"`
 	Result  BuildResult `json:"result"`
+	// EmbedLoading is kept beside the result because BuildResult does not serialize it;
+	// a continuation must paginate with the same page-1 text as the original build.
+	EmbedLoading string `json:"embed_loading,omitempty"`
 }
 
 // embedBuildID names a build by the content of its embedded output, so the same
@@ -57,7 +60,7 @@ func saveEmbedBuild(id string, result *BuildResult) error {
 	if err != nil {
 		return err
 	}
-	payload, err := json.Marshal(storedEmbed{Version: embedStateVersion, SavedAt: time.Now().UTC(), Result: *result})
+	payload, err := json.Marshal(storedEmbed{Version: embedStateVersion, SavedAt: time.Now().UTC(), Result: *result, EmbedLoading: result.EmbedLoading})
 	if err != nil {
 		return fmt.Errorf("marshal embedded build: %w", err)
 	}
@@ -104,6 +107,7 @@ func loadEmbedBuild(id string) (*BuildResult, error) {
 		return nil, fmt.Errorf("saved build for --id %s is unreadable; rerun the original bar build command with --embed --page N", id)
 	}
 	stored.Result.EmbedDefinitions = true
+	stored.Result.EmbedLoading = stored.EmbedLoading
 	return &stored.Result, nil
 }
 

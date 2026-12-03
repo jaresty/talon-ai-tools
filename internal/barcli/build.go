@@ -21,6 +21,7 @@ const (
 // BuildResult captures the structured output of `bar build`.
 type BuildResult struct {
 	TokenLoading        string              `json:"-"`
+	EmbedLoading        string              `json:"-"` // loading instruction for multi-page embedded output
 	CompositionLoading  string              `json:"-"`
 	SchemaVersion       string              `json:"schema_version"`
 	ReferenceKey               ReferenceKeyContracts `json:"reference_key,omitempty"`
@@ -1165,6 +1166,7 @@ func (s *buildState) toResult() *BuildResult {
 		LateralSeedBodyPlural:      s.grammar.LateralSeedBodyPlural,
 		SubjectFraming:             s.grammar.SubjectFraming,
 		TokenLoading:               s.grammar.TokenLoading,
+		EmbedLoading:               s.grammar.EmbedLoading,
 		CompositionLoading:         s.grammar.CompositionLoading,
 		Task:          task,
 		Constraints:   constraints,

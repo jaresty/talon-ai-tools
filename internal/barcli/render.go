@@ -95,6 +95,8 @@ func writeLeadSections(b *strings.Builder, result *BuildResult) {
 	} else {
 		if !result.EmbedDefinitions {
 			b.WriteString(strings.TrimSpace(result.TokenLoading) + "\n")
+		} else if strings.TrimSpace(result.EmbedLoading) != "" {
+			b.WriteString(strings.TrimSpace(result.EmbedLoading) + "\n")
 		}
 		for _, constraint := range result.HydratedConstraints {
 			axisKey := strings.ToLower(strings.TrimSpace(constraint.Axis))

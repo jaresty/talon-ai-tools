@@ -95,6 +95,20 @@ func embedUnits(blocks []embedBlock, limit int) []embedBlock {
 // ends with a Remaining line and a Next command from next; the last page says
 // everything is loaded. A nil next omits the command.
 func paginateEmbedded(result *BuildResult, budget int, next func(page int) string) []string {
+	plain := *result
+	plain.EmbedLoading = ""
+	pages := paginateEmbeddedPages(&plain, budget, next)
+	if len(pages) > 1 && strings.TrimSpace(result.EmbedLoading) != "" {
+		led := *result
+		led.EmbedLoading = strings.ReplaceAll(result.EmbedLoading, "{done}", embedDoneLine)
+		pages = paginateEmbeddedPages(&led, budget, next)
+	}
+	return pages
+}
+
+// paginateEmbeddedPages packs the blocks into pages; the result's EmbedLoading, when
+// set, is written into page 1's TOKENS section.
+func paginateEmbeddedPages(result *BuildResult, budget int, next func(page int) string) []string {
 	var lead strings.Builder
 	writeLeadSections(&lead, result)
 	writeTailSections(&lead, result)

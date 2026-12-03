@@ -81,6 +81,7 @@ type Grammar struct {
 	LateralSeedBodyPlural      string
 	SubjectFraming             string
 	TokenLoading               string
+	EmbedLoading               string
 	CompositionLoading         string
 	SequenceText               *SequenceText
 	Axes                       AxisSection
@@ -230,6 +231,7 @@ type rawGrammar struct {
 	LateralSeedBodyPlural      string                `json:"lateral_seed_body_plural"`
 	SubjectFraming             string                `json:"subject_framing"`
 	TokenLoading               string                `json:"token_loading"`
+	EmbedLoading               string                `json:"embed_loading"`
 	CompositionLoading         string                `json:"composition_loading"`
 	SequenceText               *SequenceText         `json:"sequence_text"`
 	Axes                       rawAxisSection        `json:"axes"`
@@ -356,6 +358,7 @@ func LoadGrammar(path string) (*Grammar, error) {
 		LateralSeedBodyPlural:      raw.LateralSeedBodyPlural,
 		SubjectFraming:             raw.SubjectFraming,
 		TokenLoading:               raw.TokenLoading,
+		EmbedLoading:               raw.EmbedLoading,
 		CompositionLoading:         raw.CompositionLoading,
 		SequenceText:               raw.SequenceText,
 		Sequences:                  raw.Sequences,

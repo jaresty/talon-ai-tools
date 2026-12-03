@@ -36,6 +36,7 @@ Options:
   --seed-words N        Inject N random concrete nouns as a lateral creative seed (default 0 = off).
   --mutate              Perturb one random active non-task token's stance to generate a variant (off by default).
   --seed S              Seed for a reproducible --seed-words / --mutate selection (echoed to stderr).
+  --embed               Inline each active token's description and composition prose instead of bar help fetch hints (off by default; BAR_EMBED=1 does the same).
   --output FILE         Write the prompt to a file instead of stdout.
   --json                Emit the structured build result as JSON.
   --grammar FILE        Use an alternate grammar JSON.
@@ -415,6 +416,7 @@ func Run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	result.Subject = promptBody
 	result.Addendum = strings.TrimSpace(options.Addendum)
 	result.Tokens = append([]string(nil), options.Tokens...)
+	result.EmbedDefinitions = options.Embed || os.Getenv("BAR_EMBED") == "1"
 
 	// Lateral seed (opt-in via --seed-words): inject N random curated nouns.
 	// Resolve the seed so an auto-generated run is echoed and thus replayable.

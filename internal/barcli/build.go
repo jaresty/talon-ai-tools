@@ -45,6 +45,7 @@ type BuildResult struct {
 	ActiveCompositions  []Composition       `json:"active_compositions,omitempty"` // ADR-0227
 	LateralSeed         []string            `json:"lateral_seed,omitempty"`        // curated random nouns injected via --seed-words
 	Mutation            string              `json:"mutation,omitempty"`            // locus token perturbed via --mutate
+	EmbedDefinitions    bool                `json:"-"`                            // --embed: inline definitions and composition prose in PlainText
 	PlainText           string              `json:"-"`
 }
 

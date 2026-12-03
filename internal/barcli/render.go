@@ -93,18 +93,16 @@ func RenderPlainText(result *BuildResult) string {
 	if len(result.HydratedConstraints) == 0 && result.Persona == (PersonaResult{}) {
 		b.WriteString("(none)\n\n")
 	} else {
-		b.WriteString(strings.TrimSpace(result.TokenLoading) + "\n")
+		if !result.EmbedDefinitions {
+			b.WriteString(strings.TrimSpace(result.TokenLoading) + "\n")
+		}
 		for _, constraint := range result.HydratedConstraints {
 			axisKey := strings.ToLower(strings.TrimSpace(constraint.Axis))
 			token := strings.TrimSpace(constraint.Token)
 			kanji := strings.TrimSpace(constraint.Kanji)
-			slug := strings.ReplaceAll(strings.ToLower(token), " ", "-")
-			if kanji != "" {
-				fmt.Fprintf(&b, "- %s = %s %s  → bar help token %s\n", axisKey, token, kanji, slug)
-			} else {
-				fmt.Fprintf(&b, "- %s = %s  → bar help token %s\n", axisKey, token, slug)
-			}
-			if constraint.ConflictNote != "" {
+			writeTokenLine(&b, axisKey, token, kanji, result.EmbedDefinitions)
+			// Embedded mode carries the conflict note with the definition below.
+			if !result.EmbedDefinitions && constraint.ConflictNote != "" {
 				fmt.Fprintf(&b, "  ↳ %s\n", constraint.ConflictNote)
 			}
 		}
@@ -116,13 +114,8 @@ func RenderPlainText(result *BuildResult) string {
 			}
 			tok := strings.TrimSpace(p.Token)
 			pKanji := strings.TrimSpace(p.Kanji)
-			pSlug := strings.ReplaceAll(strings.ToLower(tok), " ", "-")
 			if tok != "" {
-				if pKanji != "" {
-					fmt.Fprintf(&b, "- %s = %s %s  → bar help token %s\n", axisKey, tok, pKanji, pSlug)
-				} else {
-					fmt.Fprintf(&b, "- %s = %s  → bar help token %s\n", axisKey, tok, pSlug)
-				}
+				writeTokenLine(&b, axisKey, tok, pKanji, result.EmbedDefinitions)
 				personaWritten = true
 			}
 		}
@@ -130,6 +123,12 @@ func RenderPlainText(result *BuildResult) string {
 			b.WriteString("- persona = (none)\n")
 		}
 		b.WriteString("\n")
+	}
+
+	// Embedded mode (opt-in via --embed): inline each active token's description
+	// in place of the per-token fetch hints.
+	if result.EmbedDefinitions {
+		writeEmbeddedDefinitions(&b, result)
 	}
 
 	// ADR-0227: inject COMPOSITION RULES section when token co-presence activates compositions with non-empty prose.
@@ -143,12 +142,18 @@ func RenderPlainText(result *BuildResult) string {
 		b.WriteString(sectionCompositionRules)
 		b.WriteString("\n")
 		b.WriteString("↓ [Additional rules that apply because specific token combinations are co-present. Applied on top of TOKENS.]\n")
-		b.WriteString(strings.TrimSpace(result.CompositionLoading) + "\n")
-		for _, comp := range nonEmptyCompositions {
-			name := strings.TrimSpace(comp.Name)
-			fmt.Fprintf(&b, "- %s  → bar help composition %s\n", name, name)
+		if result.EmbedDefinitions {
+			for _, comp := range nonEmptyCompositions {
+				fmt.Fprintf(&b, "%s\n\n", strings.TrimSpace(comp.Prose))
+			}
+		} else {
+			b.WriteString(strings.TrimSpace(result.CompositionLoading) + "\n")
+			for _, comp := range nonEmptyCompositions {
+				name := strings.TrimSpace(comp.Name)
+				fmt.Fprintf(&b, "- %s  → bar help composition %s\n", name, name)
+			}
+			b.WriteString("\n")
 		}
-		b.WriteString("\n")
 	}
 
 	writeSection(&b, sectionFormat, result.PlanningDirective)
@@ -167,6 +172,45 @@ func RenderPlainText(result *BuildResult) string {
 	}
 
 	return strings.TrimRight(b.String(), "\n") + "\n"
+}
+
+// writeTokenLine emits one "- <axis> = <token> [kanji]" row of the TOKENS section.
+// Outside embedded mode the row ends with the fetch hint "→ bar help token <slug>".
+func writeTokenLine(b *strings.Builder, axisKey, token, kanji string, embed bool) {
+	label := token
+	if kanji != "" {
+		label = token + " " + kanji
+	}
+	if embed {
+		fmt.Fprintf(b, "- %s = %s\n", axisKey, label)
+		return
+	}
+	slug := strings.ReplaceAll(strings.ToLower(token), " ", "-")
+	fmt.Fprintf(b, "- %s = %s  → bar help token %s\n", axisKey, label, slug)
+}
+
+// writeEmbeddedDefinitions emits the TOKEN DEFINITIONS section used by --embed:
+// one "- <axis> (<token> [kanji]): <description>" row per active token, with any
+// conflict note beneath it, then the persona rows.
+func writeEmbeddedDefinitions(b *strings.Builder, result *BuildResult) {
+	b.WriteString(sectionTokenDefinitions)
+	b.WriteString("\n")
+	for _, constraint := range result.HydratedConstraints {
+		axisKey := strings.ToLower(strings.TrimSpace(constraint.Axis))
+		token := strings.TrimSpace(constraint.Token)
+		desc := strings.TrimSpace(constraint.Description)
+		if token == "" {
+			continue
+		}
+		fmt.Fprintf(b, "- %s (%s): %s\n", axisKey, token, desc)
+		if constraint.ConflictNote != "" {
+			fmt.Fprintf(b, "  ↳ %s\n", constraint.ConflictNote)
+		}
+	}
+	if len(result.HydratedPersona) > 0 {
+		writePersonaDefinitionRow(b, result.HydratedPersona)
+	}
+	b.WriteString("\n")
 }
 
 // mutationBody renders the mutation instruction by substituting the locus token

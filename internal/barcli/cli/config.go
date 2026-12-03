@@ -50,6 +50,11 @@ type Config struct {
 	// Reuses Seed for reproducibility.
 	Mutate bool
 
+	// Embed, when true, makes `bar build` inline each active token's description
+	// and each active composition's prose instead of emitting `bar help` fetch
+	// hints (off by default).
+	Embed bool
+
 
 	// install-skills specific flags
 	Location string
@@ -285,6 +290,8 @@ func Parse(args []string) (*Config, error) {
 			cfg.SeedWords = n
 		case arg == "--mutate":
 			cfg.Mutate = true
+		case arg == "--embed":
+			cfg.Embed = true
 		case arg == "--include":
 			i++
 			if i >= len(args) {

@@ -143,9 +143,9 @@ _INSPECT = (
 )
 _VOID = (
     "If any action that produces or modifies the requested artifact or outcome, or a mechanism that observes it, "
-    "occurs before '§ ground complete', that action is void: name each void action, withdraw its effect or set it aside, "
+    "occurs before '§ ground complete' without being independent of every unresolved claim, that action is void: name each void action, withdraw its effect or set it aside, "
     "complete Ground in full, then redo the action justified from the retained properties. "
-    "An action is valid only when a '§ ground complete' derived for the current request precedes it."
+    "An action is valid when a '§ ground complete' derived for the current request precedes it, or when a 'Ground unresolved:' line for that request precedes it and the action does not depend on the unresolved claim."
 )
 
 
@@ -170,7 +170,7 @@ def test_p4_post_hoc_ground_does_not_validate():
     """Retained property [4]."""
     text = build_ground_prompt()
     assert "emit the Ground properties block in full and '§ ground complete' before continuing" not in text
-    assert "An action is valid only when a '§ ground complete' derived for the current request precedes it." in text
+    assert "An action is valid when a '§ ground complete' derived for the current request precedes it, or when a 'Ground unresolved:' line for that request precedes it and the action does not depend on the unresolved claim." in text
 
 
 def test_p5_write_gate_text_is_domain_agnostic():

@@ -8,7 +8,7 @@ IFEXISTS = ("If such a constraint exists, emit '§ properties complete? no' — 
             "perform the required split testing, and repeat the completeness check. Before '§ properties complete? yes', emit one line")
 FOUND = "if found, emit '§ properties complete? no' and proceed as for any unentailed constraint"
 REDUNDANT = "A demonstration that the remaining retained properties entail [K] establishes redundancy, and [K] is then resolved by removal or merge as below"
-VALID_NEW = "An action is valid only when a '§ ground complete' derived for the current request precedes it."
+VALID_NEW = "An action is valid when a '§ ground complete' derived for the current request precedes it"
 VALID_OLD = "An action is valid only when a '§ ground complete' precedes it."
 
 

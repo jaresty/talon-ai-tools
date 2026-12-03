@@ -71,7 +71,7 @@ CLEARED = {
         "a '§ completeness check:' line contains the request constraints quoted verbatim and every retained property expression.",
         "before any action that produces or modifies the requested artifact or outcome, or any mechanism that observes it.",
         "that action is void: name each void action, withdraw its effect or set it aside, complete Ground in full, then redo the action justified from the retained properties.",
-        "An action is valid only when a '§ ground complete' derived for the current request precedes it.",
+        "An action is valid when a '§ ground complete' derived for the current request precedes it,",
     ),
     ("method", "mark"): (
         "## Step N",

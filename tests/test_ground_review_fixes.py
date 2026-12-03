@@ -31,9 +31,19 @@ F9_STALE = "candidate relaxation"
 F4A_SUFFICIENCY = ("A single accepted result that violates a restriction is enough to remove it; a single rejected result after relaxing a restriction is not enough to keep it, "
                    "because a restriction is kept only when a clause of the request or the chosen interpretation entails it. ")
 
-F10 = ("The response ends before '§ ground complete' only with a 'Ground unresolved: <claim and remaining uncertainty>' line, used when a verdict stays unresolved "
-       "after every available construction and demonstration, or with a 'Ground blocked:' line that quotes the Ground step needing an input")
+F10 = ("The response ends before '§ ground complete' only with a 'Ground unresolved: <claim and remaining uncertainty>' line, used only when every remaining action "
+       "requires a decision that an unresolved claim affects, or with a 'Ground blocked:' line that quotes the Ground step needing an input")
 F10_STALE = "The one other early end is"
+F10_STALE2 = "used when a verdict stays unresolved after every available construction and demonstration"
+
+G1 = ("'Ground incomplete' alone never authorizes an early stop. For each unresolved claim, name the decision it affects and continue every action that does not depend on it; ")
+G2 = ("for each action that does depend on it, emit 'Held: <action> — depends on: <claim> — answers: <how each possible answer would change the action> — resumes when: <what would settle it>'. "
+      "Stop only when every remaining action requires a decision the response cannot settle, and then end with the 'Ground unresolved:' line stating what would allow work to resume. ")
+G3 = "'§ ground complete' is emitted only after every required check passes, and work delivered while a claim is unresolved is reported as uncertified. "
+G4 = ("An action is valid when a '§ ground complete' derived for the current request precedes it, or when a 'Ground unresolved:' line for that request precedes it "
+      "and the action does not depend on the unresolved claim. ")
+G4_VOID = "occurs before '§ ground complete' without being independent of every unresolved claim, that action is void"
+G4_STALE = "An action is valid only when"
 
 F4B_DISCHARGE = "or the same line ending 'unresolved — <the case that could be neither constructed nor excluded>'"
 F4B_NEVER = "a line ending 'unresolved — <the case>' never counts as 'counterexample: not found'"
@@ -91,12 +101,31 @@ def test_f7_unsettled_independence_ends_unresolved():
     assert F7_OLD not in text
     assert F10 in text
     assert F10_STALE not in text
+    assert F10_STALE2 not in text
 
 
 def test_f8_single_constraint_is_atomic_before_step_2():
     text = build_ground_prompt()
     assert F8 in text
     assert text.index(F8) < text.index("Step 2 — Introduce provisional sub-properties.")
+
+
+def test_g1_incomplete_alone_never_stops():
+    assert G1 in build_ground_prompt()
+
+
+def test_g2_dependent_actions_are_held_with_a_record():
+    assert G2 in build_ground_prompt()
+
+
+def test_g3_certification_needs_every_check_and_delivery_is_marked():
+    assert G3 in build_ground_prompt()
+
+
+def test_g4_validity_exempts_actions_independent_of_the_claim():
+    text = build_ground_prompt()
+    assert G4 in text and G4_VOID in text
+    assert G4_STALE not in text
 
 
 def test_f9_minimal_record_witnesses_every_restriction():
@@ -111,5 +140,5 @@ def test_f5_sentence_starts_uppercase():
 
 
 def test_f6_new_wording_domain_agnostic():
-    for s in (F1, F1_RERUN, F2, F3, F4A, F4A_SUFFICIENCY, F7_VERDICT, F8, F9_FORM, F9_LINK, F9_VERDICT, F10, F4B_DISCHARGE, F4B_NEVER, F4B_VERDICT, F4B_WITNESS, F4B_COMPLETE):
+    for s in (F1, F1_RERUN, F2, F3, F4A, F4A_SUFFICIENCY, F7_VERDICT, F8, F9_FORM, F9_LINK, F9_VERDICT, F10, G1, G2, G3, G4, F4B_DISCHARGE, F4B_NEVER, F4B_VERDICT, F4B_WITNESS, F4B_COMPLETE):
         assert not AGNOSTIC.search(s), s

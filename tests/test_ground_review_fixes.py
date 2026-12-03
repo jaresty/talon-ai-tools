@@ -32,18 +32,23 @@ F4A_SUFFICIENCY = ("A single accepted result that violates a restriction is enou
                    "because a restriction is kept only when a clause of the request or the chosen interpretation entails it. ")
 
 F10 = ("The response ends before '§ ground complete' only with a 'Ground unresolved: <claim and remaining uncertainty>' line, used only when every remaining action "
-       "requires a decision that an unresolved claim affects, or with a 'Ground blocked:' line that quotes the Ground step needing an input")
+       "is held and no available check can settle a dependency, or with a 'Ground blocked:' line that quotes the Ground step needing an input")
 F10_STALE = "The one other early end is"
 F10_STALE2 = "used when a verdict stays unresolved after every available construction and demonstration"
 
-G1 = ("'Ground incomplete' alone never authorizes an early stop. For each unresolved claim, name the decision it affects and continue every action that does not depend on it; ")
-G2 = ("for each action that does depend on it, emit 'Held: <action> — depends on: <claim> — answers: <how each possible answer would change the action> — resumes when: <what would settle it>'. "
-      "Stop only when every remaining action requires a decision the response cannot settle, and then end with the 'Ground unresolved:' line stating what would allow work to resume. ")
+G1 = ("'Ground incomplete' alone never authorizes an early stop. When a check remains unresolved, record 'Open claim: <claim> — affects: <decision>' "
+      "and continue the remaining Ground checks. ")
+G1B = ("Once the relevant constraints for an action have been evaluated, perform it if it is valid under every still-possible answer to every open claim; ")
+G2 = ("record each action that is not valid under every still-possible answer as 'Held: <action> — depends on: <claim> — answers: <how each possible answer would change the action> — resumes when: <what would settle it>'. "
+      "If every remaining action is held and no available check can settle a dependency, end with a 'Ground unresolved:' line stating what would allow work to resume. ")
+H_DISCHARGE = "when no further construction can settle the case, record 'Open claim: <claim> — affects: <decision>' and continue the remaining Ground checks"
+H_STALE = ("end the Ground attempt", "or end as below", "Stop only when every remaining action requires a decision the response cannot settle")
 G3 = "'§ ground complete' is emitted only after every required check passes, and work delivered while a claim is unresolved is reported as uncertified. "
-G4 = ("An action is valid when a '§ ground complete' derived for the current request precedes it, or when a 'Ground unresolved:' line for that request precedes it "
-      "and the action does not depend on the unresolved claim. ")
-G4_VOID = "occurs before '§ ground complete' without being independent of every unresolved claim, that action is void"
+G4 = ("An action is valid when a '§ ground complete' derived for the current request precedes it, or when the relevant constraints for it have been evaluated "
+      "and it is valid under every still-possible answer to every open claim recorded for that request. ")
+G4_VOID = "occurs before '§ ground complete' without being valid under every still-possible answer to every open claim, that action is void"
 G4_STALE = "An action is valid only when"
+G4_STALE2 = "a 'Ground unresolved:' line for that request precedes it"
 
 F4B_DISCHARGE = "or the same line ending 'unresolved — <the case that could be neither constructed nor excluded>'"
 F4B_NEVER = "a line ending 'unresolved — <the case>' never counts as 'counterexample: not found'"
@@ -52,7 +57,7 @@ F4B_WITNESS = "or 'unresolved — <the case>'"
 F4B_COMPLETE = "unresolved never counts as complete"
 
 F7_VERDICT = ("A witness that violates only [K] establishes independence. A demonstration that the remaining retained properties entail [K] establishes redundancy, "
-              "and [K] is then resolved by removal or merge as below. If neither is available, emit 'Ground unresolved: <claim and remaining uncertainty>' and end the Ground attempt; "
+              "and [K] is then resolved by removal or merge as below. If neither is available, record 'Open claim: <claim> — affects: <decision>' and continue the remaining Ground checks; "
               "'Ground blocked:' is reserved for a specific missing input, and unresolved never counts as complete. ")
 F7_OLD = "If no W satisfying these conditions can be constructed"
 
@@ -111,11 +116,24 @@ def test_f8_single_constraint_is_atomic_before_step_2():
 
 
 def test_g1_incomplete_alone_never_stops():
-    assert G1 in build_ground_prompt()
+    text = build_ground_prompt()
+    assert G1 in text
+    assert text.index(G1) < text.index(G1B)
 
 
-def test_g2_dependent_actions_are_held_with_a_record():
+def test_g1b_action_proceeds_when_valid_under_every_open_answer():
+    assert G1B in build_ground_prompt()
+
+
+def test_g2_dependent_actions_are_held_and_unresolved_ends_only_when_all_held():
     assert G2 in build_ground_prompt()
+
+
+def test_g5_earlier_checks_record_an_open_claim_instead_of_ending():
+    text = build_ground_prompt()
+    assert H_DISCHARGE in text
+    for stale in H_STALE:
+        assert stale not in text, stale
 
 
 def test_g3_certification_needs_every_check_and_delivery_is_marked():
@@ -125,6 +143,7 @@ def test_g3_certification_needs_every_check_and_delivery_is_marked():
 def test_g4_validity_exempts_actions_independent_of_the_claim():
     text = build_ground_prompt()
     assert G4 in text and G4_VOID in text
+    assert G4_STALE2 not in text
     assert G4_STALE not in text
 
 
@@ -140,5 +159,5 @@ def test_f5_sentence_starts_uppercase():
 
 
 def test_f6_new_wording_domain_agnostic():
-    for s in (F1, F1_RERUN, F2, F3, F4A, F4A_SUFFICIENCY, F7_VERDICT, F8, F9_FORM, F9_LINK, F9_VERDICT, F10, G1, G2, G3, G4, F4B_DISCHARGE, F4B_NEVER, F4B_VERDICT, F4B_WITNESS, F4B_COMPLETE):
+    for s in (F1, F1_RERUN, F2, F3, F4A, F4A_SUFFICIENCY, F7_VERDICT, F8, F9_FORM, F9_LINK, F9_VERDICT, F10, G1, G1B, G2, G3, G4, H_DISCHARGE, F4B_DISCHARGE, F4B_NEVER, F4B_VERDICT, F4B_WITNESS, F4B_COMPLETE):
         assert not AGNOSTIC.search(s), s

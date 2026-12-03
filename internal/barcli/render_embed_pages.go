@@ -1,0 +1,191 @@
+package barcli
+
+import (
+	"fmt"
+	"strings"
+)
+
+const (
+	// embedPageBudget is the byte budget of one page of embedded output. A single
+	// block larger than the budget stays whole on a page of its own.
+	embedPageBudget = 20000
+	// embedDoneLine ends the last page.
+	embedDoneLine = "All token definitions and composition rules are loaded."
+	// embedFooterAllowance reserves room for a page footer when packing.
+	embedFooterAllowance = 300
+	// embedPartReserve leaves room within a page for headers, a part marker and a
+	// footer, so a part cut to budget-embedPartReserve fits a page of its own.
+	embedPartReserve = 1000
+
+	embedDefinitionsContinued  = "=== TOKEN DEFINITIONS 定義 (continued) ==="
+	embedCompositionsContinued = "=== COMPOSITION RULES 合成 (CO-PRESENCE) (continued) ==="
+	embedCompositionsIntro     = "↓ [Additional rules that apply because specific token combinations are co-present. Applied on top of TOKENS.]"
+)
+
+// embedBlock is one indivisible unit of embedded output: a definition row (with
+// its conflict note) or one composition's prose.
+type embedBlock struct {
+	label       string
+	composition bool
+	text        string
+	cont        bool // a later part of a block split to fit the budget
+}
+
+// embedBlocks returns the definition rows then the composition prose, in render order.
+func embedBlocks(result *BuildResult) []embedBlock {
+	var blocks []embedBlock
+	for _, c := range result.HydratedConstraints {
+		axisKey := strings.ToLower(strings.TrimSpace(c.Axis))
+		token := strings.TrimSpace(c.Token)
+		if token == "" {
+			continue
+		}
+		text := fmt.Sprintf("- %s (%s): %s\n", axisKey, token, strings.TrimSpace(c.Description))
+		if c.ConflictNote != "" {
+			text += fmt.Sprintf("  ↳ %s\n", c.ConflictNote)
+		}
+		blocks = append(blocks, embedBlock{label: token, text: text})
+	}
+	if len(result.HydratedPersona) > 0 {
+		var pb strings.Builder
+		writePersonaDefinitionRow(&pb, result.HydratedPersona)
+		for _, line := range strings.Split(strings.TrimRight(pb.String(), "\n"), "\n") {
+			label := line
+			if i := strings.Index(line, ")"); i > 0 {
+				label = strings.TrimPrefix(line[:i], "- ")
+			}
+			blocks = append(blocks, embedBlock{label: label, text: line + "\n"})
+		}
+	}
+	for _, comp := range result.ActiveCompositions {
+		if p := strings.TrimSpace(comp.Prose); p != "" {
+			blocks = append(blocks, embedBlock{label: strings.TrimSpace(comp.Name), composition: true, text: p + "\n\n"})
+		}
+	}
+	return blocks
+}
+
+// embedUnits splits every block larger than limit into parts with the same
+// splitter `bar help token` uses (at the last sentence or line boundary within
+// limit); the parts concatenate to the block. The first part keeps the block's
+// label and later parts are labelled <label>@2, <label>@3, and so on.
+func embedUnits(blocks []embedBlock, limit int) []embedBlock {
+	var units []embedBlock
+	for _, blk := range blocks {
+		if limit < helpPartMinimum || len(blk.text) <= limit {
+			units = append(units, blk)
+			continue
+		}
+		for j, part := range splitHelpBlock(blk.text, limit) {
+			u := blk
+			u.text = part
+			if j > 0 {
+				u.label = fmt.Sprintf("%s@%d", blk.label, j+1)
+				u.cont = true
+			}
+			units = append(units, u)
+		}
+	}
+	return units
+}
+
+// paginateEmbedded renders the embedded output as pages. Page 1 carries the
+// contract (REQUEST, AXES, TOKENS, FORMAT, META) followed by as many blocks as fit
+// in the budget; later pages carry the remaining blocks. Every page but the last
+// ends with a Remaining line and a Next command from next; the last page says
+// everything is loaded. A nil next omits the command.
+func paginateEmbedded(result *BuildResult, budget int, next func(page int) string) []string {
+	var lead strings.Builder
+	writeLeadSections(&lead, result)
+	writeTailSections(&lead, result)
+
+	allowance := embedFooterAllowance
+	if next != nil {
+		allowance += len(next(99))
+	}
+
+	type page struct {
+		text   strings.Builder
+		blocks []embedBlock
+	}
+	pages := []*page{{}}
+	pages[0].text.WriteString(lead.String())
+	sawDefinitions, sawCompositions := false, false
+
+	for _, blk := range embedUnits(embedBlocks(result), budget-embedPartReserve) {
+		cur := pages[len(pages)-1]
+		header := func(fresh bool) string {
+			switch {
+			case blk.composition && !sawCompositions:
+				return sectionCompositionRules + "\n" + embedCompositionsIntro + "\n"
+			case blk.composition && fresh:
+				return embedCompositionsContinued + "\n"
+			case !blk.composition && !sawDefinitions:
+				return sectionTokenDefinitions + "\n"
+			case !blk.composition && fresh:
+				return embedDefinitionsContinued + "\n"
+			}
+			return ""
+		}
+		body := blk.text
+		if blk.cont {
+			body = "[" + blk.label + "]\n" + body
+		}
+		chunk := header(len(cur.blocks) == 0 && cur.text.Len() == 0) + body
+		if len(cur.blocks) > 0 && cur.text.Len()+len(chunk)+allowance > budget {
+			cur = &page{}
+			pages = append(pages, cur)
+			chunk = header(true) + body
+		}
+		cur.text.WriteString(chunk)
+		cur.blocks = append(cur.blocks, blk)
+		if blk.composition {
+			sawCompositions = true
+		} else {
+			sawDefinitions = true
+		}
+	}
+
+	out := make([]string, len(pages))
+	for i, pg := range pages {
+		var b strings.Builder
+		b.WriteString(strings.TrimRight(pg.text.String(), "\n"))
+		b.WriteString("\n")
+		if i < len(pages)-1 {
+			var labels []string
+			for _, later := range pages[i+1:] {
+				for _, blk := range later.blocks {
+					labels = append(labels, blk.label)
+				}
+			}
+			fmt.Fprintf(&b, "\n--- Page %d of %d. Remaining (not loaded): %s\n", i+1, len(pages), strings.Join(labels, ", "))
+			if next != nil {
+				fmt.Fprintf(&b, "Next: %s\n", next(i+2))
+			}
+		} else {
+			fmt.Fprintf(&b, "\n--- Page %d of %d. %s\n", i+1, len(pages), embedDoneLine)
+		}
+		out[i] = b.String()
+	}
+	return out
+}
+
+// shellQuote single-quotes s for display in a Next command.
+func shellQuote(s string) string {
+	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
+}
+
+// fullBuildCommand is the Next command that needs no saved state: the original
+// build arguments plus --embed and the requested page.
+func fullBuildCommand(tokens []string, addendum, subject string, page int) string {
+	parts := []string{"bar", "build"}
+	parts = append(parts, tokens...)
+	if strings.TrimSpace(addendum) != "" {
+		parts = append(parts, "--addendum", shellQuote(addendum))
+	}
+	if strings.TrimSpace(subject) != "" {
+		parts = append(parts, "--subject", shellQuote(subject))
+	}
+	parts = append(parts, "--embed", "--page", fmt.Sprint(page))
+	return strings.Join(parts, " ")
+}

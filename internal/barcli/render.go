@@ -2,6 +2,7 @@ package barcli
 
 import (
 	"fmt"
+	"math"
 	"sort"
 	"strings"
 )
@@ -24,10 +25,9 @@ const (
 	sectionPromptlets       = "Promptlets"
 )
 
-// RenderPlainText builds the human-readable output for the CLI.
-func RenderPlainText(result *BuildResult) string {
-	var b strings.Builder
-
+// writeLeadSections writes the sections that precede definitions: preamble, REQUEST,
+// AXES and TOKENS. In embedded mode the TOKENS rows carry no fetch hints.
+func writeLeadSections(b *strings.Builder, result *BuildResult) {
 	// Preamble: plain user voice constant precedes all sections.
 	if p := strings.TrimSpace(result.Preamble); p != "" {
 		b.WriteString(p)
@@ -55,7 +55,7 @@ func RenderPlainText(result *BuildResult) string {
 	if requestBody == "" {
 		requestBody = subjectPlaceholder
 	}
-	writeSection(&b, sectionSubject, requestBody)
+	writeSection(b, sectionSubject, requestBody)
 
 	// AXES: one bullet per active axis with its role description.
 	b.WriteString(sectionAxes)
@@ -75,13 +75,13 @@ func RenderPlainText(result *BuildResult) string {
 				desc = result.AxisDescriptions[axisKey]
 			}
 			if desc != "" {
-				fmt.Fprintf(&b, "- %s: %s\n", axisKey, desc)
+				fmt.Fprintf(b, "- %s: %s\n", axisKey, desc)
 			} else {
-				fmt.Fprintf(&b, "- %s\n", axisKey)
+				fmt.Fprintf(b, "- %s\n", axisKey)
 			}
 		}
 		if ai := strings.TrimSpace(result.AxisInteraction); ai != "" {
-			fmt.Fprintf(&b, "%s\n", ai)
+			fmt.Fprintf(b, "%s\n", ai)
 		}
 		b.WriteString("\n")
 	}
@@ -100,10 +100,10 @@ func RenderPlainText(result *BuildResult) string {
 			axisKey := strings.ToLower(strings.TrimSpace(constraint.Axis))
 			token := strings.TrimSpace(constraint.Token)
 			kanji := strings.TrimSpace(constraint.Kanji)
-			writeTokenLine(&b, axisKey, token, kanji, result.EmbedDefinitions)
+			writeTokenLine(b, axisKey, token, kanji, result.EmbedDefinitions)
 			// Embedded mode carries the conflict note with the definition below.
 			if !result.EmbedDefinitions && constraint.ConflictNote != "" {
-				fmt.Fprintf(&b, "  ↳ %s\n", constraint.ConflictNote)
+				fmt.Fprintf(b, "  ↳ %s\n", constraint.ConflictNote)
 			}
 		}
 		personaWritten := false
@@ -115,7 +115,7 @@ func RenderPlainText(result *BuildResult) string {
 			tok := strings.TrimSpace(p.Token)
 			pKanji := strings.TrimSpace(p.Kanji)
 			if tok != "" {
-				writeTokenLine(&b, axisKey, tok, pKanji, result.EmbedDefinitions)
+				writeTokenLine(b, axisKey, tok, pKanji, result.EmbedDefinitions)
 				personaWritten = true
 			}
 		}
@@ -125,11 +125,35 @@ func RenderPlainText(result *BuildResult) string {
 		b.WriteString("\n")
 	}
 
-	// Embedded mode (opt-in via --embed): inline each active token's description
-	// in place of the per-token fetch hints.
-	if result.EmbedDefinitions {
-		writeEmbeddedDefinitions(&b, result)
+}
+
+// writeTailSections writes FORMAT, META, and the opt-in seed and mutation sections.
+func writeTailSections(b *strings.Builder, result *BuildResult) {
+	writeSection(b, sectionFormat, result.PlanningDirective)
+	writeSection(b, sectionMeta, result.MetaInterpretationGuidance)
+
+	// LATERAL SEED: opt-in creative seed injected via --seed-words. Emitted only
+	// when words are present, so a build without the flag is byte-identical to before.
+	if len(result.LateralSeed) > 0 {
+		writeSection(b, sectionLateralSeed, lateralSeedBody(result.LateralSeedBodySingular, result.LateralSeedBodyPlural, result.LateralSeed))
 	}
+
+	// MUTATION: opt-in stance perturbation injected via --mutate. Emitted only
+	// when a locus is present, so a build without the flag is byte-identical to before.
+	if result.Mutation != "" {
+		writeSection(b, sectionMutation, mutationBody(result.MutationInstruction, result.Mutation))
+	}
+
+}
+
+// RenderPlainText builds the human-readable output for the CLI. In embedded mode it
+// returns the whole embedded output as a single page.
+func RenderPlainText(result *BuildResult) string {
+	if result.EmbedDefinitions {
+		return paginateEmbedded(result, math.MaxInt32, nil)[0]
+	}
+	var b strings.Builder
+	writeLeadSections(&b, result)
 
 	// ADR-0227: inject COMPOSITION RULES section when token co-presence activates compositions with non-empty prose.
 	var nonEmptyCompositions []Composition
@@ -142,34 +166,15 @@ func RenderPlainText(result *BuildResult) string {
 		b.WriteString(sectionCompositionRules)
 		b.WriteString("\n")
 		b.WriteString("↓ [Additional rules that apply because specific token combinations are co-present. Applied on top of TOKENS.]\n")
-		if result.EmbedDefinitions {
-			for _, comp := range nonEmptyCompositions {
-				fmt.Fprintf(&b, "%s\n\n", strings.TrimSpace(comp.Prose))
-			}
-		} else {
-			b.WriteString(strings.TrimSpace(result.CompositionLoading) + "\n")
-			for _, comp := range nonEmptyCompositions {
-				name := strings.TrimSpace(comp.Name)
-				fmt.Fprintf(&b, "- %s  → bar help composition %s\n", name, name)
-			}
-			b.WriteString("\n")
+		b.WriteString(strings.TrimSpace(result.CompositionLoading) + "\n")
+		for _, comp := range nonEmptyCompositions {
+			name := strings.TrimSpace(comp.Name)
+			fmt.Fprintf(&b, "- %s  → bar help composition %s\n", name, name)
 		}
+		b.WriteString("\n")
 	}
 
-	writeSection(&b, sectionFormat, result.PlanningDirective)
-	writeSection(&b, sectionMeta, result.MetaInterpretationGuidance)
-
-	// LATERAL SEED: opt-in creative seed injected via --seed-words. Emitted only
-	// when words are present, so a build without the flag is byte-identical to before.
-	if len(result.LateralSeed) > 0 {
-		writeSection(&b, sectionLateralSeed, lateralSeedBody(result.LateralSeedBodySingular, result.LateralSeedBodyPlural, result.LateralSeed))
-	}
-
-	// MUTATION: opt-in stance perturbation injected via --mutate. Emitted only
-	// when a locus is present, so a build without the flag is byte-identical to before.
-	if result.Mutation != "" {
-		writeSection(&b, sectionMutation, mutationBody(result.MutationInstruction, result.Mutation))
-	}
+	writeTailSections(&b, result)
 
 	return strings.TrimRight(b.String(), "\n") + "\n"
 }

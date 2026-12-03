@@ -1,0 +1,401 @@
+package barcli
+
+import (
+	"fmt"
+	"regexp"
+	"strings"
+	"testing"
+)
+
+// Guards for paged embedded output. Each test is tagged with the retained Ground
+// property it observes.
+//
+//	[2] every definition row appears whole on exactly one page
+//	[3] every composition's prose appears whole on exactly one page
+//	[4] every page is within the byte budget, or holds a single block
+//	[5] page 1 carries the contract (REQUEST, AXES, TOKENS, FORMAT, META)
+//	[6] non-final pages end with Remaining/Next; the last says everything is loaded
+//	[7] with state saved, Next needs only --page and --id and yields the next page
+//	[8] with state not saved, Next carries the full command and yields the next page
+//	[9] no page carries a bar help fetch instruction
+//	[10] a block over the part limit is cut at sentence or line boundaries into parts within the limit
+
+const (
+	wantPageBudget = 20000
+	wantPartLimit  = 19000
+	wantDoneLine   = "All token definitions and composition rules are loaded."
+	embedSubject   = "the subject text"
+)
+
+// splitShell splits a command line on spaces, honoring single quotes.
+func splitShell(s string) []string {
+	var out []string
+	var cur strings.Builder
+	inQuote, started := false, false
+	for _, r := range s {
+		switch {
+		case r == '\'':
+			inQuote, started = !inQuote, true
+		case r == ' ' && !inQuote:
+			if started {
+				out = append(out, cur.String())
+				cur.Reset()
+				started = false
+			}
+		default:
+			cur.WriteRune(r)
+			started = true
+		}
+	}
+	if started {
+		out = append(out, cur.String())
+	}
+	return out
+}
+
+// nextCommand returns the command on the page's "Next:" line, or "" when absent.
+func nextCommand(page string) string {
+	const marker = "\nNext: "
+	i := strings.LastIndex(page, marker)
+	if i < 0 {
+		return ""
+	}
+	rest := page[i+len(marker):]
+	if j := strings.Index(rest, "\n"); j >= 0 {
+		rest = rest[:j]
+	}
+	return strings.TrimSpace(rest)
+}
+
+// embedSelectorArgs returns the build arguments and environment effect for a selector.
+func embedSelectorArgs(t *testing.T, selector string) []string {
+	t.Helper()
+	t.Setenv("BAR_EMBED", "")
+	switch selector {
+	case "flag":
+		return []string{"--embed"}
+	case "env":
+		t.Setenv("BAR_EMBED", "1")
+	case "page":
+		return []string{"--page", "1"}
+	}
+	return nil
+}
+
+func runCommandArgs(t *testing.T, args []string) string {
+	t.Helper()
+	r := runBuildCLI(t, args, nil)
+	if r.Exit != 0 {
+		t.Fatalf("bar %s: exit %d (stderr: %s)", strings.Join(args, " "), r.Exit, r.Stderr)
+	}
+	return r.Stdout
+}
+
+// embedPagesFor builds the craft pack in a selecting state and follows every
+// Next: command, returning the pages and the Next commands that were followed.
+func embedPagesFor(t *testing.T, selector string, extra ...string) (pages []string, nexts []string) {
+	t.Helper()
+	t.Setenv("BAR_CONFIG_DIR", t.TempDir())
+	args := append(embedBuildArgs(extra...), embedSelectorArgs(t, selector)...)
+	out := runCommandArgs(t, args)
+	pages = []string{out}
+	for len(pages) < 50 {
+		next := nextCommand(out)
+		if next == "" {
+			break
+		}
+		nexts = append(nexts, next)
+		fields := splitShell(next)
+		if len(fields) < 2 || fields[0] != "bar" {
+			t.Fatalf("Next command must start with `bar`, got %q", next)
+		}
+		out = runCommandArgs(t, fields[1:])
+		pages = append(pages, out)
+	}
+	return pages, nexts
+}
+
+var (
+	pageFooterRe = regexp.MustCompile(`\n\n--- Page [^\n]*\n(Next: [^\n]*\n)?$`)
+	pageHeaderRe = regexp.MustCompile(`(?m)^(=== [^\n]*===|↓ \[[^\n]*\])\n`)
+	pageMarkerRe = regexp.MustCompile(`(?m)^\[([^\]\n]+@\d+)\]\n`)
+)
+
+// stripPage removes the footer, section headers and part markers from a page,
+// leaving only block text.
+func stripPage(p string) string {
+	p = pageFooterRe.ReplaceAllString(p, "")
+	p = pageMarkerRe.ReplaceAllString(p, "")
+	return pageHeaderRe.ReplaceAllString(p, "")
+}
+
+// joinStripped concatenates the stripped pages and returns each page's start offset.
+func joinStripped(pages []string) (string, []int) {
+	var b strings.Builder
+	offs := make([]int, len(pages))
+	for i, p := range pages {
+		offs[i] = b.Len()
+		b.WriteString(stripPage(p))
+	}
+	return b.String(), offs
+}
+
+func blockPrefix(text string) string {
+	if len(text) > 40 {
+		return text[:40]
+	}
+	return text
+}
+
+func countPagesContaining(pages []string, text string) (pagesWith, total int) {
+	for _, p := range pages {
+		if n := strings.Count(p, text); n > 0 {
+			pagesWith++
+			total += n
+		}
+	}
+	return
+}
+
+// embedBlocks returns every block's rendered text: definition rows (with notes) and composition prose.
+func embedBlockTexts(result *BuildResult) (rows, proses []string) {
+	for _, c := range result.HydratedConstraints {
+		row := fmt.Sprintf("- %s (%s): %s", strings.ToLower(strings.TrimSpace(c.Axis)), strings.TrimSpace(c.Token), strings.TrimSpace(c.Description))
+		if c.ConflictNote != "" {
+			row += "\n  ↳ " + c.ConflictNote
+		}
+		rows = append(rows, row)
+	}
+	for _, c := range result.ActiveCompositions {
+		if p := strings.TrimSpace(c.Prose); p != "" {
+			proses = append(proses, p)
+		}
+	}
+	return
+}
+
+func requireMultiPage(t *testing.T, pages []string) {
+	t.Helper()
+	if len(pages) < 2 {
+		t.Fatalf("expected the craft pack to span at least two pages, got %d", len(pages))
+	}
+}
+
+// [2]
+func TestPagesHoldEveryDefinitionRowOnce(t *testing.T) {
+	rows, _ := embedBlockTexts(embedCraftResult(t))
+	for _, sel := range embedSelectors {
+		pages, _ := embedPagesFor(t, sel)
+		joined, _ := joinStripped(pages)
+		for _, row := range rows {
+			if n := strings.Count(joined, row); n != 1 {
+				t.Errorf("%s: definition row %.40q must appear contiguously, in order, exactly once across pages (occurrences=%d)", sel, row, n)
+			}
+			if len(row) <= wantPartLimit {
+				if with, total := countPagesContaining(pages, row); with != 1 || total != 1 {
+					t.Errorf("%s: definition row %.40q is within the part limit and must be whole on one page (pages=%d, occurrences=%d)", sel, row, with, total)
+				}
+			}
+		}
+	}
+}
+
+// [3]
+func TestPagesHoldEveryCompositionProseOnce(t *testing.T) {
+	_, proses := embedBlockTexts(embedCraftResult(t))
+	for _, sel := range embedSelectors {
+		pages, _ := embedPagesFor(t, sel)
+		joined, _ := joinStripped(pages)
+		for _, p := range proses {
+			if n := strings.Count(joined, p); n != 1 {
+				t.Errorf("%s: composition prose %.40q must appear contiguously, in order, exactly once across pages (occurrences=%d)", sel, p, n)
+			}
+			if len(p) <= wantPartLimit {
+				if with, total := countPagesContaining(pages, p); with != 1 || total != 1 {
+					t.Errorf("%s: composition prose %.40q is within the part limit and must be whole on one page (pages=%d, occurrences=%d)", sel, p, with, total)
+				}
+			}
+		}
+	}
+}
+
+// [4]
+func TestPagesStayWithinBudget(t *testing.T) {
+	rows, proses := embedBlockTexts(embedCraftResult(t))
+	blocks := append(append([]string{}, rows...), proses...)
+	for _, sel := range embedSelectors {
+		pages, _ := embedPagesFor(t, sel)
+		requireMultiPage(t, pages)
+		for i, page := range pages {
+			units := len(pageMarkerRe.FindAllString(page, -1))
+			for _, b := range blocks {
+				if strings.Contains(page, blockPrefix(b)) {
+					units++
+				}
+			}
+			if len(page) > wantPageBudget && units > 1 {
+				t.Errorf("%s: page %d is %d bytes and holds %d units; budget is %d", sel, i+1, len(page), units, wantPageBudget)
+			}
+		}
+	}
+}
+
+// [5]
+func TestPageOneCarriesContract(t *testing.T) {
+	for _, sel := range embedSelectors {
+		pages, _ := embedPagesFor(t, sel)
+		for _, want := range []string{sectionSubject, sectionAxes, sectionTokens, sectionFormat, sectionMeta} {
+			if !strings.Contains(pages[0], want) {
+				t.Errorf("%s: page 1 must carry %q", sel, want)
+			}
+		}
+	}
+}
+
+// [6]
+func TestPagesEndWithRemainingAndNext(t *testing.T) {
+	result := embedCraftResult(t)
+	rows, proses := embedBlockTexts(result)
+	labelText := map[string]string{}
+	for i, c := range result.HydratedConstraints {
+		labelText[c.Token] = rows[i]
+	}
+	var comps []string
+	for _, c := range result.ActiveCompositions {
+		if strings.TrimSpace(c.Prose) != "" {
+			comps = append(comps, c.Name)
+		}
+	}
+	for i, name := range comps {
+		labelText[name] = proses[i]
+	}
+	for _, sel := range embedSelectors {
+		pages, _ := embedPagesFor(t, sel)
+		requireMultiPage(t, pages)
+		for i, page := range pages[:len(pages)-1] {
+			if !strings.Contains(page, "Remaining (not loaded):") || nextCommand(page) == "" {
+				t.Errorf("%s: page %d must end with a Remaining line and a Next command", sel, i+1)
+				continue
+			}
+			rem := page[strings.LastIndex(page, "Remaining (not loaded):"):]
+			rem = rem[:strings.Index(rem, "\n")]
+			named := map[string]bool{}
+			for _, item := range strings.Split(strings.TrimPrefix(rem, "Remaining (not loaded): "), ", ") {
+				named[item] = true
+			}
+			want := map[string]bool{}
+			for _, later := range pages[i+1:] {
+				for label, text := range labelText {
+					if strings.Contains(later, blockPrefix(text)) {
+						want[label] = true
+					}
+				}
+				for _, m := range pageMarkerRe.FindAllStringSubmatch(later, -1) {
+					want[m[1]] = true
+				}
+			}
+			for label := range want {
+				if !named[label] {
+					t.Errorf("%s: page %d Remaining line must name %q, got %q", sel, i+1, label, rem)
+				}
+			}
+			for label := range named {
+				if !want[label] {
+					t.Errorf("%s: page %d Remaining line names %q, which is not on a later page: %q", sel, i+1, label, rem)
+				}
+			}
+		}
+		last := pages[len(pages)-1]
+		if !strings.Contains(last, wantDoneLine) || nextCommand(last) != "" {
+			t.Errorf("%s: last page must say everything is loaded and carry no Next command", sel)
+		}
+	}
+}
+
+// [7]
+func TestContinuationNeedsOnlyPageAndID(t *testing.T) {
+	pages, nexts := embedPagesFor(t, "flag", "--subject", embedSubject)
+	requireMultiPage(t, pages)
+	for k, next := range nexts {
+		fields := splitShell(next)
+		if len(fields) != 6 || fields[1] != "build" || fields[2] != "--page" || fields[4] != "--id" {
+			t.Errorf("Next command %q must be exactly `bar build --page N --id ID`", next)
+			continue
+		}
+		reference := runCommandArgs(t, embedBuildArgs("--subject", embedSubject, "--page", fmt.Sprint(k+2)))
+		if pages[k+1] != reference {
+			t.Errorf("page %d fetched by %q must equal page %d of the full build", k+2, next, k+2)
+		}
+	}
+}
+
+// [8]
+func TestContinuationFallsBackToFullCommand(t *testing.T) {
+	t.Setenv("BAR_DISABLE_STATE", "1")
+	pages, nexts := embedPagesFor(t, "flag", "--subject", embedSubject)
+	requireMultiPage(t, pages)
+	for k, next := range nexts {
+		if !strings.Contains(next, embedSubject) || !strings.Contains(next, "witness") || !strings.Contains(next, "--page") {
+			t.Errorf("without saved state Next must carry the full command, got %q", next)
+		}
+		reference := runCommandArgs(t, embedBuildArgs("--subject", embedSubject, "--page", fmt.Sprint(k+2)))
+		if pages[k+1] != reference {
+			t.Errorf("page %d fetched by %q must equal page %d of the full build", k+2, next, k+2)
+		}
+	}
+}
+
+// [9]
+func TestPagesCarryNoFetchHints(t *testing.T) {
+	for _, sel := range embedSelectors {
+		pages, _ := embedPagesFor(t, sel)
+		for i, page := range pages {
+			for _, banned := range []string{"bar help token", "bar help composition"} {
+				if strings.Contains(page, banned) {
+					t.Errorf("%s: page %d must not contain %q", sel, i+1, banned)
+				}
+			}
+		}
+	}
+}
+
+// [10]
+func TestSplitPartsCutAtBoundaries(t *testing.T) {
+	rows, proses := embedBlockTexts(embedCraftResult(t))
+	blocks := append(append([]string{}, rows...), proses...)
+	for _, sel := range embedSelectors {
+		pages, _ := embedPagesFor(t, sel)
+		joined, offs := joinStripped(pages)
+		oversized := 0
+		for _, b := range blocks {
+			if len(b) <= wantPartLimit {
+				continue
+			}
+			oversized++
+			start := strings.Index(joined, b)
+			if start < 0 {
+				t.Errorf("%s: oversized block %.40q must be reassemblable from its parts", sel, b)
+				continue
+			}
+			cuts := []int{start}
+			for _, o := range offs {
+				if o > start && o < start+len(b) {
+					cuts = append(cuts, o)
+				}
+			}
+			cuts = append(cuts, start+len(b))
+			for j := 0; j+1 < len(cuts); j++ {
+				piece := joined[cuts[j]:cuts[j+1]]
+				if len(piece) > wantPartLimit {
+					t.Errorf("%s: part %d of %.40q is %d bytes; the part limit is %d", sel, j+1, b, len(piece), wantPartLimit)
+				}
+				if j+2 < len(cuts) && !strings.HasSuffix(piece, ". ") && !strings.HasSuffix(piece, "\n") {
+					t.Errorf("%s: part %d of %.40q must end at a sentence or line boundary", sel, j+1, b)
+				}
+			}
+		}
+		if oversized == 0 {
+			t.Fatalf("%s: the craft pack must contain a block over %d bytes", sel, wantPartLimit)
+		}
+	}
+}

@@ -33,24 +33,18 @@ func embedCraftResult(t *testing.T) *BuildResult {
 // embedSelectors are the states in which embedded mode is selected (X_on).
 var embedSelectors = []string{"flag", "env"}
 
-// runEmbedBuild runs the craft-pack build in the given selector state: "flag"
-// passes --embed, "env" sets BAR_EMBED=1, anything else selects nothing. The
-// environment is always set explicitly so the run is hermetic.
+// runEmbedBuild runs the craft-pack build in the given selector state and returns
+// every page's block text concatenated (headers, markers and footers stripped); "" selects nothing and returns the single output.
 func runEmbedBuild(t *testing.T, selector string) string {
 	t.Helper()
-	t.Setenv("BAR_EMBED", "")
-	var extra []string
-	switch selector {
-	case "flag":
-		extra = []string{"--embed"}
-	case "env":
-		t.Setenv("BAR_EMBED", "1")
+	if selector == "" {
+		t.Setenv("BAR_EMBED", "")
+		t.Setenv("BAR_CONFIG_DIR", t.TempDir())
+		return runCommandArgs(t, embedBuildArgs())
 	}
-	r := runBuildCLI(t, embedBuildArgs(extra...), nil)
-	if r.Exit != 0 {
-		t.Fatalf("bar build %v: exit %d (stderr: %s)", extra, r.Exit, r.Stderr)
-	}
-	return r.Stdout
+	pages, _ := embedPagesFor(t, selector)
+	joined, _ := joinStripped(pages)
+	return joined
 }
 
 // [1] TestEmbedAbsentKeepsFetchHintOutput: without --embed the prompt keeps the
@@ -137,7 +131,8 @@ func TestEmbedInlinesEveryCompositionProse(t *testing.T) {
 // [4] TestEmbedLeavesNoFetchHints: with --embed nothing is left to fetch.
 func TestEmbedLeavesNoFetchHints(t *testing.T) {
 	for _, sel := range embedSelectors {
-		out := runEmbedBuild(t, sel)
+		pages, _ := embedPagesFor(t, sel)
+		out := strings.Join(pages, "\n")
 		for _, banned := range []string{"bar help token", "bar help composition"} {
 			if strings.Contains(out, banned) {
 				t.Errorf("%s: output must not contain %q", sel, banned)

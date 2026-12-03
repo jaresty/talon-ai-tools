@@ -55,6 +55,11 @@ type Config struct {
 	// hints (off by default).
 	Embed bool
 
+	// Page selects one page of the paged embedded output (0 = not given). It
+	// implies embedded mode. ID names a saved build for `--page N --id ID`.
+	Page int
+	ID   string
+
 
 	// install-skills specific flags
 	Location string
@@ -292,6 +297,22 @@ func Parse(args []string) (*Config, error) {
 			cfg.Mutate = true
 		case arg == "--embed":
 			cfg.Embed = true
+		case arg == "--page":
+			i++
+			if i >= len(args) {
+				return nil, fmt.Errorf("--page requires a value")
+			}
+			n, err := strconv.Atoi(args[i])
+			if err != nil || n < 1 {
+				return nil, fmt.Errorf("--page requires a positive integer")
+			}
+			cfg.Page = n
+		case arg == "--id":
+			i++
+			if i >= len(args) {
+				return nil, fmt.Errorf("--id requires a value")
+			}
+			cfg.ID = args[i]
 		case arg == "--include":
 			i++
 			if i >= len(args) {

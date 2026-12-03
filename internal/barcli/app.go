@@ -37,6 +37,7 @@ Options:
   --mutate              Perturb one random active non-task token's stance to generate a variant (off by default).
   --seed S              Seed for a reproducible --seed-words / --mutate selection (echoed to stderr).
   --embed               Inline each active token's description and composition prose instead of bar help fetch hints (off by default; BAR_EMBED=1 does the same).
+  --page N [--id ID]    Select page N of the paged embedded output (implies --embed); the Next: line printed on each page gives the exact command.
   --output FILE         Write the prompt to a file instead of stdout.
   --json                Emit the structured build result as JSON.
   --grammar FILE        Use an alternate grammar JSON.
@@ -351,6 +352,12 @@ func Run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		return 0
 	}
 
+	// Continuation of a saved paged build: `bar build --page N --id ID` needs neither
+	// tokens nor subject, so it runs before the grammar and the prompt are read.
+	if options.ID != "" && options.Page > 0 && len(options.Tokens) == 0 {
+		return runEmbedContinuation(options, stdout, stderr)
+	}
+
 	grammar, loadErr := LoadGrammar(options.GrammarPath)
 
 	if loadErr != nil {
@@ -416,7 +423,7 @@ func Run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	result.Subject = promptBody
 	result.Addendum = strings.TrimSpace(options.Addendum)
 	result.Tokens = append([]string(nil), options.Tokens...)
-	result.EmbedDefinitions = options.Embed || os.Getenv("BAR_EMBED") == "1"
+	result.EmbedDefinitions = options.Embed || options.Page > 0 || os.Getenv("BAR_EMBED") == "1"
 
 	// Lateral seed (opt-in via --seed-words): inject N random curated nouns.
 	// Resolve the seed so an auto-generated run is echoed and thus replayable.
@@ -455,7 +462,29 @@ func Run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		}
 	}
 
-	result.PlainText = RenderPlainText(result)
+	if result.EmbedDefinitions {
+		// Save the build under its content id so the Next: command needs only --page and
+		// --id; without saved state the Next: command carries the full original command.
+		next := func(page int) string {
+			return fullBuildCommand(options.Tokens, result.Addendum, result.Subject, page)
+		}
+		if id := embedBuildID(result); saveEmbedBuild(id, result) == nil {
+			next = func(page int) string { return shortNextCommand(id, page) }
+		}
+		pages := paginateEmbedded(result, embedPageBudget, next)
+		n := options.Page
+		if n == 0 {
+			n = 1
+		}
+		if n > len(pages) {
+			cliErr := &CLIError{Type: "usage", Message: fmt.Sprintf("--page %d is out of range: this build has %d pages", n, len(pages))}
+			emitError(cliErr, options.JSON, stdout, stderr)
+			return 1
+		}
+		result.PlainText = pages[n-1]
+	} else {
+		result.PlainText = RenderPlainText(result)
+	}
 
 	if err := saveLastBuild(result, options.Tokens); err != nil && !errors.Is(err, errStateDisabled) {
 		fmt.Fprintf(stderr, "warning: failed to cache last build: %v\n", err)

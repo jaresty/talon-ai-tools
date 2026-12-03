@@ -7,14 +7,14 @@ import (
 
 // [1] TestHelpLLMDocumentsEmbed: the surfaces of `bar help llm` that serve build-flag
 // documentation (--section advanced and --compact) document the embedded mode: the
-// --embed flag and the BAR_EMBED=1 environment selector.
+// --embed flag, the BAR_EMBED=1 environment selector, and the --page continuation.
 func TestHelpLLMDocumentsEmbed(t *testing.T) {
 	for _, args := range [][]string{{"help", "llm", "--section", "advanced"}, {"help", "llm", "--compact"}} {
 		r := runBuildCLI(t, args, nil)
 		if r.Exit != 0 {
 			t.Fatalf("bar %s: exit %d (stderr: %s)", strings.Join(args, " "), r.Exit, r.Stderr)
 		}
-		for _, want := range []string{"--embed", "BAR_EMBED=1"} {
+		for _, want := range []string{"--embed", "BAR_EMBED=1", "--page"} {
 			if !strings.Contains(r.Stdout, want) {
 				t.Errorf("bar %s must document %q", strings.Join(args, " "), want)
 			}

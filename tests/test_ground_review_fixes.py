@@ -43,6 +43,9 @@ G2 = ("record each action that is not valid under every still-possible answer as
       "If every remaining action is held and no available check can settle a dependency, end with a 'Ground unresolved:' line stating what would allow work to resume. ")
 H_DISCHARGE = "when no further construction can settle the case, record 'Open claim: <claim> — affects: <decision>' and continue the remaining Ground checks"
 H_STALE = ("end the Ground attempt", "or end as below", "Stop only when every remaining action requires a decision the response cannot settle")
+G6 = "Both early exits require that every remaining action is held and no available check can settle a dependency. "
+G6_EVIDENCE = "the line ends the response only when its quoted result appears verbatim at an earlier transcript position. "
+
 G3 = "'§ ground complete' is emitted only after every required check passes, and work delivered while a claim is unresolved is reported as uncertified. "
 G4 = ("An action is valid when a '§ ground complete' derived for the current request precedes it, or when the relevant constraints for it have been evaluated "
       "and it is valid under every still-possible answer to every open claim recorded for that request. ")
@@ -129,6 +132,12 @@ def test_g2_dependent_actions_are_held_and_unresolved_ends_only_when_all_held():
     assert G2 in build_ground_prompt()
 
 
+def test_g6_both_early_exits_share_the_stopping_condition():
+    text = build_ground_prompt()
+    assert G6 in text
+    assert text.index(G6_EVIDENCE) < text.index(G6) < text.index(G1)
+
+
 def test_g5_earlier_checks_record_an_open_claim_instead_of_ending():
     text = build_ground_prompt()
     assert H_DISCHARGE in text
@@ -159,5 +168,5 @@ def test_f5_sentence_starts_uppercase():
 
 
 def test_f6_new_wording_domain_agnostic():
-    for s in (F1, F1_RERUN, F2, F3, F4A, F4A_SUFFICIENCY, F7_VERDICT, F8, F9_FORM, F9_LINK, F9_VERDICT, F10, G1, G1B, G2, G3, G4, H_DISCHARGE, F4B_DISCHARGE, F4B_NEVER, F4B_VERDICT, F4B_WITNESS, F4B_COMPLETE):
+    for s in (F1, F1_RERUN, F2, F3, F4A, F4A_SUFFICIENCY, F7_VERDICT, F8, F9_FORM, F9_LINK, F9_VERDICT, F10, G1, G1B, G2, G3, G4, G6, H_DISCHARGE, F4B_DISCHARGE, F4B_NEVER, F4B_VERDICT, F4B_WITNESS, F4B_COMPLETE):
         assert not AGNOSTIC.search(s), s

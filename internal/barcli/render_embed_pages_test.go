@@ -23,6 +23,7 @@ import (
 //	[12] a page after page 1 is served only with the code printed on the page before it
 //	[13] the Next command carries that code, and each code first appears on its own page
 //	[14] the same page of two different builds prints different codes
+//	[15] the last page carries the terminal text as a line of its own
 
 const (
 	wantPageBudget = 20000
@@ -131,7 +132,7 @@ func embedPagesFor(t *testing.T, selector string, extra ...string) (pages []stri
 }
 
 var (
-	pageFooterRe = regexp.MustCompile(`\n\n--- Page [^\n]*\n(Next: [^\n]*\n)?$`)
+	pageFooterRe = regexp.MustCompile(`\n\n--- Page [^\n]*\n((Next: [^\n]*|All token definitions and composition rules are loaded\.)\n)?$`)
 	pageHeaderRe = regexp.MustCompile(`(?m)^(=== [^\n]*===|↓ \[[^\n]*\])\n`)
 	pageMarkerRe = regexp.MustCompile(`(?m)^\[([^\]\n]+@\d+)\]\n`)
 )
@@ -536,6 +537,26 @@ func TestContinuationCodesDifferAcrossBuilds(t *testing.T) {
 		a, b := nextAfter(firstNexts[k]), nextAfter(secondNexts[k])
 		if a == "" || a == b {
 			t.Errorf("page %d prints code %q in one build and %q in another; they must differ", k+1, a, b)
+		}
+	}
+}
+
+// [15] The loading instruction names an exact line, so some line of the last page must
+// equal it. Containing it as the tail of a longer line does not satisfy the
+// instruction, and a strict reader stops at that mismatch.
+func TestLastPageCarriesTerminalLineOnItsOwn(t *testing.T) {
+	for _, sel := range embedSelectors {
+		pages, _ := embedPagesFor(t, sel)
+		requireMultiPage(t, pages)
+		last := pages[len(pages)-1]
+		found := false
+		for _, line := range strings.Split(last, "\n") {
+			if line == wantDoneLine {
+				found = true
+			}
+		}
+		if !found {
+			t.Errorf("%s: the last page must contain the line %q on its own", sel, wantDoneLine)
 		}
 	}
 }

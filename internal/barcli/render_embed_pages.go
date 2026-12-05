@@ -185,7 +185,7 @@ func paginateEmbeddedPages(result *BuildResult, budget int, next func(page int, 
 				fmt.Fprintf(&b, "Next: %s\n", next(i+2, continuationCode(salt, body)))
 			}
 		} else {
-			fmt.Fprintf(&b, "\n--- Page %d of %d. %s\n", i+1, len(pages), embedDoneLine)
+			fmt.Fprintf(&b, "\n--- Page %d of %d.\n%s\n", i+1, len(pages), embedDoneLine)
 		}
 		out[i] = b.String()
 	}

@@ -31,8 +31,9 @@ F9_STALE = "candidate relaxation"
 F4A_SUFFICIENCY = ("A single accepted result that violates a restriction is enough to remove it; a single rejected result after relaxing a restriction is not enough to keep it, "
                    "because a restriction is kept only when a clause of the request or the chosen interpretation entails it. ")
 
-F10 = ("The response ends before '§ ground complete' only with a 'Ground unresolved: <claim and remaining uncertainty>' line, used only when every remaining action "
-       "is held and no available check can settle a dependency, or with a 'Ground blocked:' line that quotes the Ground step needing an input")
+F10 = ("The response ends before '§ ground complete' only with a 'Ground unresolved:' line followed by one '<claim> — attempted: <the check run to settle it> — "
+       "result: <text quoted from an earlier tool result>' line per open claim that a 'Held:' line depends on, where the quoted result leaves the claim unsettled, "
+       "used only when every remaining action is held and no available check can settle a dependency, or with a 'Ground blocked:' line that quotes the Ground step needing an input")
 F10_STALE = "The one other early end is"
 F10_STALE2 = "used when a verdict stays unresolved after every available construction and demonstration"
 
@@ -40,7 +41,7 @@ G1 = ("'Ground incomplete' alone never authorizes an early stop. When a check re
       "and continue the remaining Ground checks. ")
 G1B = ("Once the relevant constraints for an action have been evaluated, perform it if it is valid under every still-possible answer to every open claim; ")
 G2 = ("record each action that is not valid under every still-possible answer as 'Held: <action> — depends on: <claim> — answers: <how each possible answer would change the action> — resumes when: <what would settle it>'. "
-      "If every remaining action is held and no available check can settle a dependency, end with a 'Ground unresolved:' line stating what would allow work to resume. ")
+      "If every remaining action is held and no available check can settle a dependency, end with the 'Ground unresolved:' lines above, stating what would allow work to resume; ")
 H_DISCHARGE = "when no further construction can settle the case, record 'Open claim: <claim> — affects: <decision>' and continue the remaining Ground checks"
 H_STALE = ("end the Ground attempt", "or end as below", "Stop only when every remaining action requires a decision the response cannot settle")
 G6 = "Both early exits require that every remaining action is held and no available check can settle a dependency. "

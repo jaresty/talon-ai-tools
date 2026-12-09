@@ -856,6 +856,7 @@ class MethodAxisMetadataTests(unittest.TestCase):
         "falsify",
         "gap",
         "gate",
+        "guard",
         "gloss",
         "grain",
         "ground",

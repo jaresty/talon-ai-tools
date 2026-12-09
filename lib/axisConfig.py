@@ -819,6 +819,9 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "as terminating the response.",
         "grove": "The response enhances the task by naming at least one mechanism by which an effect named earlier in the response produces an effect named later through feedback loops, network "
         "effects, or iterative growth — asking not just what fails or succeeds, but naming the mechanism by which failures or successes accumulate.",
+        "guard": "The response enhances the task by designing each unit so that it states what it requires of its inputs at its boundary, checks those requirements at the first point the input "
+        "enters, and on a violation rejects at once — naming the requirement broken and the offending input — instead of repairing, defaulting, or passing it on; the interior past the "
+        "boundary is then free to assume the requirement holds.",
         "hollow": "The response applies the root criterion to each clause that governs model behavior in the subject instruction, in any domain where instructions govern model behavior — first "
         "classify each clause: a clause governs model behavior if compliance requires a specific string or structural property to be present or absent in the transcript; a "
         "concept-description clause names what the token means, the reasoning move it performs, or the output shape it produces and does not require any transcript state — apply the "
@@ -1376,6 +1379,7 @@ AXIS_KEY_TO_LABEL: Dict[str, Dict[str, str]] = {
         "grain": "Find latent structural direction; distinguish real from illusory optionality",
         "ground": "Establish correctness through evidence protocols",
         "grove": "Accumulation and rate-of-change effects",
+        "guard": "Check at the boundary; reject violations at once",
         "hollow": "Identify structural escape routes in prompts",
         "induce": "Generalize patterns from examples",
         "inversion": "Reason from catastrophic outcomes back",
@@ -1664,6 +1668,7 @@ AXIS_KEY_TO_KANJI: Dict[str, Union[Dict[str, str], Dict[str, Dict[str, str]]]] =
         "grain": "纹",
         "ground": "地",
         "grove": "蓄",
+        "guard": "衛",
         "hollow": "殻",
         "induce": "帰",
         "inversion": "逆",
@@ -1902,6 +1907,7 @@ AXIS_KEY_TO_CATEGORY: Dict[str, Dict[str, str]] = {
         "grain": "Diagnostic",
         "ground": "Process",
         "grove": "Generative",
+        "guard": "Structural",
         "hollow": "Diagnostic",
         "induce": "Reasoning",
         "inversion": "Diagnostic",
@@ -2172,6 +2178,7 @@ AXIS_KEY_TO_ROUTING_CONCEPT: Dict[str, Dict[str, str]] = {
         "grain": "Latent structural direction / real vs illusory optionality",
         "ground": "Establish correctness through evidence",
         "grove": "Compounding effects",
+        "guard": "Fail early at the boundary",
         "hollow": "Identify structural escape routes in prompts",
         "induce": "Generalise from examples",
         "inversion": "Start from failure",
@@ -2263,7 +2270,7 @@ AXIS_KEY_TO_ROUTING_CONCEPT: Dict[str, Dict[str, str]] = {
         "percept": "Perceptual presentation",
         "product": "Audience and value exchange",
         "relations": "Connections / relationships between things",
-        "stable": "Invariants/stable states",
+        "stable": "Self-maintaining, persistent states",
         "storage": "Durable state and storage layer",
         "struct": "Entities/boundaries",
         "thing": "Entities/boundaries",
@@ -7117,6 +7124,10 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         "bound": {
             "distinctions": [
                 {
+                    "note": "bound = limits how far a unit's effects spread to the rest of the system; guard = stops violating input from entering a unit",
+                    "token": "guard",
+                },
+                {
                     "note": "depends = trace all dependencies; bound = limit how far they spread",
                     "token": "depends",
                 },
@@ -7773,6 +7784,11 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         "enforce": {
             "distinctions": [
                 {
+                    "note": "enforce = converting procedural requirements into steps that need real output before the next step; guard = what a unit does when its input breaks "
+                    "a requirement",
+                    "token": "guard",
+                },
+                {
                     "note": "enforce converts procedural requirements into structural dependencies; gate blocks action on unmet conditions; falsify requires attributable "
                     "failing and passing observations",
                     "token": "gate",
@@ -8039,6 +8055,11 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         "gate": {
             "distinctions": [
                 {
+                    "note": "gate = a hard-blocking checkpoint that holds an action until a tool-executed result shows a condition met; guard = each unit rejects a violating input "
+                    "at its own boundary instead of repairing or passing it on",
+                    "token": "guard",
+                },
+                {
                     "note": "gate is a general hard-blocking checkpoint; falsify requires attributable observations distinguishing violating and satisfying states. Their "
                     "composition can enforce that attributable evidence exists before the governed action when the blocking condition requires that evidence.",
                     "token": "falsify",
@@ -8239,6 +8260,63 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
                 "how do small coupling violations accumulate into architectural problems",
             ],
         },
+        "guard": {
+            "distinctions": [
+                {
+                    "note": "guard = each unit rejects a violating input at its own boundary instead of repairing or passing it on; gate = a hard-blocking checkpoint that holds "
+                    "an action until a tool-executed result shows a condition met",
+                    "token": "gate",
+                },
+                {
+                    "note": "guard = stops violating input from entering a unit; bound = limits how far a unit's effects spread to the rest of the system",
+                    "token": "bound",
+                },
+                {
+                    "note": "guard = reject on violation; presume = act on a stated assumption and revise on contrary evidence",
+                    "token": "presume",
+                },
+                {
+                    "note": "guard = check at the first point the input enters; lazy = resolve each choice only when a step first needs it",
+                    "token": "lazy",
+                },
+                {
+                    "note": "guard = what a unit does when its input breaks a requirement; enforce = converting procedural requirements into steps that need real output before "
+                    "the next step",
+                    "token": "enforce",
+                },
+                {
+                    "note": "guard = the policy for a violation at a seam, reject at the boundary; snag = surfacing the coupled domains and seams where responsibilities are "
+                    "intermixed",
+                    "token": "snag",
+                },
+                {
+                    "note": "guard = reject at the boundary and trust the interior; melody = rating a seam's coupling by visibility, scope, and volatility",
+                    "token": "melody",
+                },
+                {
+                    "note": "guard (method) = rejects a violation at the boundary and trusts the interior; must (scope) = what the subject must always satisfy and what follows "
+                    "when it stops holding",
+                    "token": "must",
+                },
+                {
+                    "note": "guard (method) = check at the point input enters and reject there; dam (scope) = where the boundary is drawn between what is inside and outside a "
+                    "defined scope",
+                    "token": "dam",
+                },
+            ],
+            "heuristics": [
+                "fail fast",
+                "fail early",
+                "validate at the boundary",
+                "reject invalid input immediately",
+                "guard clause",
+                "design by contract",
+                "check preconditions up front",
+                "don't repair bad input",
+                "trusted interior",
+                "parse don't validate",
+            ],
+        },
         "hollow": {
             "distinctions": [
                 {
@@ -8419,6 +8497,10 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         "lazy": {
             "distinctions": [
                 {
+                    "note": "lazy = resolve each choice only when a step first needs it; guard = check at the first point the input enters",
+                    "token": "guard",
+                },
+                {
                     "note": "lazy = decide a choice only at the step that first needs it and record the rest as pending; presume = decide an open choice now without waiting for "
                     "approval and revise it on contrary evidence",
                     "token": "presume",
@@ -8533,6 +8615,10 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         },
         "melody": {
             "distinctions": [
+                {
+                    "note": "melody = rating a seam's coupling by visibility, scope, and volatility; guard = reject at the boundary and trust the interior",
+                    "token": "guard",
+                },
                 {
                     "note": "melody = rate the pressure on a seam between units; knit = rate how strongly the parts inside one unit belong together",
                     "token": "knit",
@@ -9175,6 +9261,10 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         },
         "presume": {
             "distinctions": [
+                {
+                    "note": "presume = act on a stated assumption and revise on contrary evidence; guard = reject on violation",
+                    "token": "guard",
+                },
                 {
                     "note": "yield = take the minimal intervention and let the system's own dynamics resolve the rest; presume = commit to one option now and revise it when "
                     "evidence contradicts it",
@@ -9894,6 +9984,11 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         },
         "snag": {
             "distinctions": [
+                {
+                    "note": "snag = surfacing the coupled domains and seams where responsibilities are intermixed; guard = the policy for a violation at a seam, reject at the "
+                    "boundary",
+                    "token": "guard",
+                },
                 {
                     "note": "mesh = describe how coupling propagates; snag = surface where the coupling seams are",
                     "token": "mesh",
@@ -10695,6 +10790,11 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         "dam": {
             "distinctions": [
                 {
+                    "note": "dam (scope) = where the boundary is drawn between what is inside and outside a defined scope; guard (method) = check at the point input enters and "
+                    "reject there",
+                    "token": "guard",
+                },
+                {
                     "note": "dam = where the boundary is drawn between what is inside and outside a defined scope; must = what the subject is required to satisfy",
                     "token": "must",
                 },
@@ -11021,6 +11121,11 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         },
         "must": {
             "distinctions": [
+                {
+                    "note": "must (scope) = what the subject must always satisfy and what follows when it stops holding; guard (method) = rejects a violation at the boundary and "
+                    "trusts the interior",
+                    "token": "guard",
+                },
                 {
                     "note": "must = what the subject is required to satisfy, including limits placed on what it may consume; cost = what is consumed and what it displaces",
                     "token": "cost",

@@ -1138,6 +1138,10 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "assume": "The response focuses on explicit or implicit premises that must hold for the reasoning, system, or argument to function.",
         "authority": "The response explains outcomes in terms of identifiable actors with the capacity to select among alternatives, specifying who can act, what options are available, and how "
         "their choices influence results.",
+        "cause": "The response focuses on what produces what in the subject — the causes, the effects, and the mechanisms linking them, in either direction — separating a link that is established "
+        "from one that is only assumed, and a cause that is necessary from one that merely contributes.",
+        "cost": "The response focuses on what the subject consumes and who bears it — the resources, effort, time, or attention spent, the rate at which each is spent, and what is given up by "
+        "spending it there instead of elsewhere.",
         "cross": "The response focuses on concerns or forces that propagate across otherwise distinct units, layers, or domains—examining how they traverse boundaries or become distributed across "
         "partitions.",
         "dam": "The response focuses on containment boundaries — what remains within defined limits, what is explicitly excluded or kept out, and where boundaries are drawn between what belongs "
@@ -1156,10 +1160,12 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "deliberate intervention.",
         "mean": "The response focuses on how something is conceptually framed or understood—its purpose, interpretation, definitions, categorization, or theoretical role.",
         "motifs": "The response focuses on recurring structural or thematic forms that appear in multiple places, identifying repeated configurations or isomorphic patterns.",
+        "must": "The response focuses on what the subject must always satisfy, whether imposed on it from outside (limits, requirements, rules) or guaranteed by it from inside (invariants, "
+        "contracts at its boundaries) — naming each, what it protects, and what follows at the point it stops holding.",
         "percept": "The response focuses on how the subject presents to a perceiver — what is noticed first, what recedes or groups together, and how that arrangement of salience directs "
         "attention and shapes what is easy or hard to take in.",
-        "product": "The response focuses on the subject through a product lens — features, user needs, and value propositions — suppressing concerns that do not bear on what users want, what the "
-        "product does, and why it matters to them.",
+        "product": "The response focuses on the people or parties the subject serves — what each needs from it, what it gives them, and why that matters to them — suppressing concerns that do not "
+        "bear on that exchange.",
         "relations": "The response treats the connections between entities as the primary object of study. It names each relationship type present, characterizes what each type asserts, and "
         "examines how the relationship structure as a whole enables or constrains the entities it connects.",
         "stable": "The response focuses on equilibrium, persistence, and self-reinforcing states within a system—identifying configurations that maintain themselves, and the properties preserved "
@@ -1445,6 +1451,8 @@ AXIS_KEY_TO_LABEL: Dict[str, Dict[str, str]] = {
         "afford": "Available actions and what shapes them",
         "assume": "Premises and preconditions",
         "authority": "Actors with authority and decision-making",
+        "cause": "What produces what, and by what mechanism",
+        "cost": "What is consumed, by whom, at what rate",
         "cross": "Cross-cutting concerns spanning modules",
         "dam": "Containment boundaries and limits",
         "fail": "Breakdowns and failure modes",
@@ -1454,8 +1462,9 @@ AXIS_KEY_TO_LABEL: Dict[str, Dict[str, str]] = {
         "lever": "Intervention points that shift equilibrium",
         "mean": "Conceptual meaning and framing",
         "motifs": "Recurring patterns and themes",
+        "must": "Constraints, invariants, and guarantees that must hold",
         "percept": "Perceptual presentation and attention",
-        "product": "Product lens — features, users, value",
+        "product": "Who it serves, what they need and receive",
         "relations": "Connections between entities as primary object",
         "stable": "Stability and persistence of states",
         "storage": "Durable state and storage layer",
@@ -1793,6 +1802,8 @@ AXIS_KEY_TO_KANJI: Dict[str, Union[Dict[str, str], Dict[str, Dict[str, str]]]] =
         "afford": "構",
         "assume": "仮",
         "authority": "主",
+        "cause": "由",
+        "cost": "費",
         "cross": "横",
         "dam": "圏",
         "fail": "敗",
@@ -1802,6 +1813,7 @@ AXIS_KEY_TO_KANJI: Dict[str, Union[Dict[str, str], Dict[str, Dict[str, str]]]] =
         "lever": "梃",
         "mean": "意",
         "motifs": "紋",
+        "must": "必",
         "percept": "覚",
         "product": "商",
         "relations": "縁",
@@ -2236,6 +2248,8 @@ AXIS_KEY_TO_ROUTING_CONCEPT: Dict[str, Dict[str, str]] = {
         "afford": "Available action space",
         "assume": "Premises/preconditions",
         "authority": "Actors with authority",
+        "cause": "Causes, effects, mechanisms",
+        "cost": "Resources spent and tradeoffs",
         "cross": "Cross-cutting concerns",
         "dam": "Containment and boundaries",
         "fail": "Failure modes",
@@ -2245,8 +2259,9 @@ AXIS_KEY_TO_ROUTING_CONCEPT: Dict[str, Dict[str, str]] = {
         "lever": "Intervention/leverage points",
         "mean": "Understanding/meaning",
         "motifs": "Recurring patterns",
+        "must": "What must always hold",
         "percept": "Perceptual presentation",
-        "product": "Product lens",
+        "product": "Audience and value exchange",
         "relations": "Connections / relationships between things",
         "stable": "Invariants/stable states",
         "storage": "Durable state and storage layer",
@@ -10505,6 +10520,11 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         "assume": {
             "distinctions": [
                 {
+                    "note": "assume = premises about the inputs or context that must hold for the reasoning to function; must = conditions the subject itself maintains or is "
+                    "bound by",
+                    "token": "must",
+                },
+                {
                     "note": "assume = the premises that must hold for it to function; lacuna = what the present structure implies but does not contain",
                     "token": "lacuna",
                 },
@@ -10532,6 +10552,10 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         },
         "authority": {
             "distinctions": [
+                {
+                    "note": "authority = outcomes explained by identifiable actors choosing among alternatives; cause = what produces what whatever the kind of cause",
+                    "token": "cause",
+                },
                 {
                     "note": "authority = which actors hold the capacity to choose among alternatives; afford = which actions the configuration makes available and salient",
                     "token": "afford",
@@ -10571,6 +10595,73 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
                 "who is responsible",
             ],
         },
+        "cause": {
+            "distinctions": [
+                {
+                    "note": "cause = what produces what, found by tracing the links; lever = which element's change moves the outcome most, found by sensitivity",
+                    "token": "lever",
+                },
+                {
+                    "note": "cause = why and how one thing produces another; time = when things occur and in what sequence, without asserting that one produced the other",
+                    "token": "time",
+                },
+                {
+                    "note": "cause = the producing relation between elements; struct = how the parts are arranged and related, whether or not one produces another",
+                    "token": "struct",
+                },
+                {
+                    "note": "cause = what produces what whatever the kind of cause; authority = outcomes explained by identifiable actors choosing among alternatives",
+                    "token": "authority",
+                },
+                {
+                    "note": "cause = the links by which one thing produces another, including one-way chains; stable = configurations that maintain themselves and what returns "
+                    "after a disturbance",
+                    "token": "stable",
+                },
+            ],
+            "heuristics": [
+                "what causes this",
+                "why does this happen",
+                "what does this lead to",
+                "what produces what",
+                "mechanism",
+                "cause and effect",
+                "necessary or merely contributing",
+                "established or only assumed",
+                "what would happen if this changed",
+            ],
+        },
+        "cost": {
+            "distinctions": [
+                {
+                    "note": "cost = what is consumed, who bears it, and what is forgone; jobs = the outcome sought and the pressures that persist behind it",
+                    "token": "jobs",
+                },
+                {
+                    "note": "cost = what spending a resource uses up and gives up; lever = which element's change moves the outcome most, found by sensitivity",
+                    "token": "lever",
+                },
+                {
+                    "note": "cost = what is spent in normal operation; fail = the conditions and modes under which something stops working",
+                    "token": "fail",
+                },
+                {
+                    "note": "cost = what is consumed and what it displaces; must = what the subject is required to satisfy, including limits placed on what it may consume",
+                    "token": "must",
+                },
+            ],
+            "heuristics": [
+                "what does this cost",
+                "who pays",
+                "what does this consume",
+                "resource usage",
+                "effort required",
+                "what is given up",
+                "opportunity cost",
+                "overhead",
+                "how expensive is this",
+            ],
+        },
         "cross": {
             "distinctions": [
                 {
@@ -10604,6 +10695,10 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         "dam": {
             "distinctions": [
                 {
+                    "note": "dam = where the boundary is drawn between what is inside and outside a defined scope; must = what the subject is required to satisfy",
+                    "token": "must",
+                },
+                {
                     "note": "dam = containment boundaries describing what stays in/out; bound (method) = introducing or reinforcing limits on propagation",
                     "token": "bound",
                 },
@@ -10626,6 +10721,14 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         },
         "fail": {
             "distinctions": [
+                {
+                    "note": "fail = the conditions and modes under which something stops working; cost = what is spent in normal operation",
+                    "token": "cost",
+                },
+                {
+                    "note": "fail = the conditions and modes under which something stops working; must = what has to hold and what follows when it stops",
+                    "token": "must",
+                },
                 {
                     "note": "fail = the conditions under which something stops working; lacuna = what the present structure leaves unoccupied",
                     "token": "lacuna",
@@ -10718,12 +10821,21 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         "jobs": {
             "distinctions": [
                 {
-                    "note": "product = features, user needs, value propositions broadly; jobs = specifically the outcome/progress users seek and the forces blocking or enabling it",
+                    "note": "jobs = the outcome sought and the pressures that persist behind it; cost = what is consumed, who bears it, and what is forgone",
+                    "token": "cost",
+                },
+                {
+                    "note": "product = who the subject serves and what each party needs and receives; jobs = specifically the outcome/progress they seek and the pressures that "
+                    "persist behind it",
                     "token": "product",
                 },
                 {
                     "note": "jobs = the outcome sought, independent of any current activity; act = the activity presently being performed",
                     "token": "act",
+                },
+                {
+                    "note": "jobs = the outcome sought and the pressures that persist behind it; mean = how the subject is understood, defined, or categorized",
+                    "token": "mean",
                 },
                 {
                     "note": "jobs = analyze outcomes users want and forces shaping choices; behave = model capability/opportunity/motivation to diagnose why a behavior occurs or "
@@ -10794,6 +10906,14 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         "lever": {
             "distinctions": [
                 {
+                    "note": "lever = which element's change moves the outcome most, found by sensitivity; cost = what spending a resource uses up and gives up",
+                    "token": "cost",
+                },
+                {
+                    "note": "lever = which element's change moves the outcome most, found by sensitivity; cause = what produces what, found by tracing the links",
+                    "token": "cause",
+                },
+                {
                     "note": "lever = the points where applied force shifts the system's equilibrium; afford = the set of actions open under the structure",
                     "token": "afford",
                 },
@@ -10854,6 +10974,15 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
                     "note": "scope:mean = focus the entire response on conceptual framing before evaluation or action; fog = push an existing response toward the abstract/general",
                     "token": "fog",
                 },
+                {
+                    "note": "mean = how the subject is understood, defined, or categorized, with no audience required; product = who the subject serves and what each party needs "
+                    "and receives",
+                    "token": "product",
+                },
+                {
+                    "note": "mean = how the subject is understood, defined, or categorized; jobs = the outcome sought and the pressures that persist behind it",
+                    "token": "jobs",
+                },
             ],
             "heuristics": [
                 "what does X mean",
@@ -10888,6 +11017,46 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
                 "common idioms",
                 "what keeps showing up",
                 "same pattern in different places",
+            ],
+        },
+        "must": {
+            "distinctions": [
+                {
+                    "note": "must = what the subject is required to satisfy, including limits placed on what it may consume; cost = what is consumed and what it displaces",
+                    "token": "cost",
+                },
+                {
+                    "note": "must = rules the subject must satisfy, imposed or guaranteed; stable = configurations that maintain themselves and what returns after a disturbance",
+                    "token": "stable",
+                },
+                {
+                    "note": "must = conditions the subject itself maintains or is bound by; assume = premises about the inputs or context that must hold for the reasoning to "
+                    "function",
+                    "token": "assume",
+                },
+                {
+                    "note": "must = the restrictions and guarantees as the object of study; struct = how the parts are arranged and related, of which constraints are one part",
+                    "token": "struct",
+                },
+                {
+                    "note": "must = what the subject is required to satisfy; dam = where the boundary is drawn between what is inside and outside a defined scope",
+                    "token": "dam",
+                },
+                {
+                    "note": "must = what has to hold and what follows when it stops; fail = the conditions and modes under which something stops working",
+                    "token": "fail",
+                },
+            ],
+            "heuristics": [
+                "what must always be true",
+                "invariants",
+                "what are the constraints",
+                "what rules bind this",
+                "what does this guarantee",
+                "contract at the boundary",
+                "what can never happen",
+                "requirements this must satisfy",
+                "what has to hold",
             ],
         },
         "percept": {
@@ -10931,9 +11100,14 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         "product": {
             "distinctions": [
                 {
-                    "note": "jobs = outcomes users seek and forces shaping adoption; product = broader product lens including features and value propositions",
+                    "note": "jobs = outcomes users seek and forces shaping adoption; product = who the subject serves and what each party needs and receives",
                     "token": "jobs",
-                }
+                },
+                {
+                    "note": "product = who the subject serves and what each party receives, which needs an audience; mean = how the subject is understood, defined, or "
+                    "categorized, which needs none",
+                    "token": "mean",
+                },
             ],
             "heuristics": [
                 "product perspective",
@@ -10943,6 +11117,8 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
                 "product strategy",
                 "what does the product offer",
                 "user needs analysis",
+                "who is this for and what do they get",
+                "what does each party need from this",
                 "product thinking",
                 "view this technical decision through a product lens",
                 "what is the user-facing impact of this implementation choice",
@@ -10987,6 +11163,15 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         },
         "stable": {
             "distinctions": [
+                {
+                    "note": "stable = configurations that maintain themselves and what returns after a disturbance; cause = the links by which one thing produces another, "
+                    "including one-way chains",
+                    "token": "cause",
+                },
+                {
+                    "note": "stable = configurations that maintain themselves and what returns after a disturbance; must = rules the subject must satisfy, imposed or guaranteed",
+                    "token": "must",
+                },
                 {
                     "note": "stable = which states maintain themselves after a disturbance; polar = what behavior is drawn toward or pushed away from by reward and penalty",
                     "token": "polar",
@@ -11054,6 +11239,14 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         },
         "struct": {
             "distinctions": [
+                {
+                    "note": "struct = how the parts are arranged and related, whether or not one produces another; cause = the producing relation between elements",
+                    "token": "cause",
+                },
+                {
+                    "note": "struct = how the parts are arranged and related, of which constraints are one part; must = the restrictions and guarantees as the object of study",
+                    "token": "must",
+                },
                 {
                     "note": "struct = how the parts are arranged and related; lacuna = what the arrangement of present parts leaves unoccupied",
                     "token": "lacuna",
@@ -11153,6 +11346,10 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         },
         "time": {
             "distinctions": [
+                {
+                    "note": "time = when things occur and in what sequence, without asserting that one produced the other; cause = why and how one thing produces another",
+                    "token": "cause",
+                },
                 {
                     "note": "time = how things evolve; stable = what persists (often paired)",
                     "token": "stable",

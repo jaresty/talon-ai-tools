@@ -1149,6 +1149,8 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "partitions.",
         "dam": "The response focuses on containment boundaries — what remains within defined limits, what is explicitly excluded or kept out, and where boundaries are drawn between what belongs "
         "inside versus outside a defined scope.",
+        "edges": "The response focuses on the edges of the subject's life — what it needs in order to start, what is true when it stops (and how a clean stop differs from an interrupted one), and "
+        "what crosses at each end and in what state, including work still in flight when the edge is reached.",
         "fail": "The response focuses on breakdowns, stress, uncertainty, or limits by examining how and under what conditions something stops working—risks, edge cases, fragility, or failure "
         "modes.",
         "good": "The response focuses on the criteria, metrics, standards, or values by which the subject is judged — assuming a framing for what counts as success, drawn from the subject's "
@@ -1459,6 +1461,7 @@ AXIS_KEY_TO_LABEL: Dict[str, Dict[str, str]] = {
         "cost": "What is consumed, by whom, at what rate",
         "cross": "Cross-cutting concerns spanning modules",
         "dam": "Containment boundaries and limits",
+        "edges": "Start, stop, and what crosses at each end",
         "fail": "Breakdowns and failure modes",
         "good": "Quality criteria and success standards",
         "jobs": "Outcomes users seek and non-negotiable pressures",
@@ -1811,6 +1814,7 @@ AXIS_KEY_TO_KANJI: Dict[str, Union[Dict[str, str], Dict[str, Dict[str, str]]]] =
         "cost": "費",
         "cross": "横",
         "dam": "圏",
+        "edges": "端",
         "fail": "敗",
         "good": "良",
         "jobs": "需",
@@ -2259,6 +2263,7 @@ AXIS_KEY_TO_ROUTING_CONCEPT: Dict[str, Dict[str, str]] = {
         "cost": "Resources spent and tradeoffs",
         "cross": "Cross-cutting concerns",
         "dam": "Containment and boundaries",
+        "edges": "Entry, exit, and handoff",
         "fail": "Failure modes",
         "good": "Quality/criteria",
         "jobs": "User outcomes and adoption pressures",
@@ -8263,6 +8268,11 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         "guard": {
             "distinctions": [
                 {
+                    "note": "guard (method) = check requirements at the first point input enters and reject a violation there; edges (scope) = what the subject needs at its start "
+                    "and hands over at its end",
+                    "token": "edges",
+                },
+                {
                     "note": "guard = each unit rejects a violating input at its own boundary instead of repairing or passing it on; gate = a hard-blocking checkpoint that holds "
                     "an action until a tool-executed result shows a condition met",
                     "token": "gate",
@@ -10615,6 +10625,10 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         "assume": {
             "distinctions": [
                 {
+                    "note": "assume = the premises that must hold for the reasoning to function; edges = what the subject needs to start and leaves behind when it stops",
+                    "token": "edges",
+                },
+                {
                     "note": "assume = premises about the inputs or context that must hold for the reasoning to function; must = conditions the subject itself maintains or is "
                     "bound by",
                     "token": "must",
@@ -10760,6 +10774,11 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         "cross": {
             "distinctions": [
                 {
+                    "note": "cross = concerns that propagate across otherwise distinct units, layers, or domains; edges = the start and stop of one unit of work and what is handed "
+                    "across",
+                    "token": "edges",
+                },
+                {
                     "note": "cross = concerns that propagate and span across module boundaries; motifs = structural patterns that repeat",
                     "token": "motifs",
                 },
@@ -10790,6 +10809,10 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         "dam": {
             "distinctions": [
                 {
+                    "note": "dam = where the boundary is drawn between what is inside and outside a defined scope; edges = what enters and leaves at the ends and in what state",
+                    "token": "edges",
+                },
+                {
                     "note": "dam (scope) = where the boundary is drawn between what is inside and outside a defined scope; guard (method) = check at the point input enters and "
                     "reject there",
                     "token": "guard",
@@ -10817,6 +10840,48 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
                 "what belongs in this domain",
                 "what's excluded",
                 "where do we draw the line",
+            ],
+        },
+        "edges": {
+            "distinctions": [
+                {
+                    "note": "edges = what enters and leaves at the ends and in what state; dam = where the boundary is drawn between what is inside and outside a defined scope",
+                    "token": "dam",
+                },
+                {
+                    "note": "edges = the first and last moments and what crosses there; time = when things occur and how they change in between",
+                    "token": "time",
+                },
+                {
+                    "note": "edges = the transition at each end, including the starting condition, the stopping condition, and the handoff; must = the rules the subject must "
+                    "satisfy, which at the ends are its pre- and post-conditions",
+                    "token": "must",
+                },
+                {
+                    "note": "edges = what the subject needs to start and leaves behind when it stops; assume = the premises that must hold for the reasoning to function",
+                    "token": "assume",
+                },
+                {
+                    "note": "edges = the start and stop of one unit of work and what is handed across; cross = concerns that propagate across otherwise distinct units, layers, or "
+                    "domains",
+                    "token": "cross",
+                },
+                {
+                    "note": "edges (scope) = what the subject needs at its start and hands over at its end; guard (method) = check requirements at the first point input enters and "
+                    "reject a violation there",
+                    "token": "guard",
+                },
+            ],
+            "heuristics": [
+                "what happens at startup and shutdown",
+                "entry and exit conditions",
+                "what gets handed off",
+                "what is in flight when it stops",
+                "clean stop versus crash",
+                "initial and terminal state",
+                "handover",
+                "what does it need to begin",
+                "what is left behind when it ends",
             ],
         },
         "fail": {
@@ -11121,6 +11186,11 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         },
         "must": {
             "distinctions": [
+                {
+                    "note": "must = the rules the subject must satisfy, which at the ends are its pre- and post-conditions; edges = the transition at each end, including the "
+                    "starting condition, the stopping condition, and the handoff",
+                    "token": "edges",
+                },
                 {
                     "note": "must (scope) = what the subject must always satisfy and what follows when it stops holding; guard (method) = rejects a violation at the boundary and "
                     "trusts the interior",
@@ -11451,6 +11521,10 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         },
         "time": {
             "distinctions": [
+                {
+                    "note": "time = when things occur and how they change in between; edges = the first and last moments and what crosses there",
+                    "token": "edges",
+                },
                 {
                     "note": "time = when things occur and in what sequence, without asserting that one produced the other; cause = why and how one thing produces another",
                     "token": "cause",

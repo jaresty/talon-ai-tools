@@ -335,6 +335,7 @@ class ScopeAxisMetadataTests(unittest.TestCase):
         "assume",
         "cross",
         "dam",
+        "edges",
         "fail",
         "good",
         "jobs",

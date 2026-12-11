@@ -32,6 +32,12 @@ class PinchMethodTokenTests(unittest.TestCase):
     def test_definition_requires_constraints_named_before_assessment(self):
         self.assertIn("before assessing any of them", self._definition())
 
+    def test_definition_counts_limits_of_what_holds_the_subject(self):
+        self.assertIn(
+            "including the limits of whatever must hold, carry out, or receive it",
+            self._definition(),
+        )
+
     def test_definition_requires_margin_line_per_constraint(self):
         self.assertIn("Margin: <constraint>", self._definition())
 

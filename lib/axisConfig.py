@@ -954,11 +954,12 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "An absence across the whole subject counts as an observation. A claim with no recorded observation is labelled inferred or hypothesized and is never stated as fact. It earns its "
         "keep where access to the subject is indirect, such as a black-box system, an interview, or field notes. For software the observation is an input with its output or trace; for a "
         "source or experiment it is the passage, measurement, or session record.",
-        "pinch": "The response names every constraint the subject operates under before assessing any of them, then gives each constraint one line 'Margin: <constraint> — <distance between the "
-        "demand placed on it and its limit, with the basis for both>'. A margin is a quantity when the limit and the demand are both stated or derivable, and an ordering (tight, "
-        "moderate, or loose) with a stated reason otherwise. A constraint whose limit or demand is missing gets 'Margin unknown: <constraint> — <what is missing>' and is not ranked. "
-        "When relaxing one constraint reduces another's margin, that dependency is named on both lines. After the last margin line, the response states 'Binding: <constraint> — <what "
-        "the subject can no longer do once its margin is spent>' for the constraint with the least margin, or 'Binding: none ranked' when no constraint has a known margin.",
+        "pinch": "The response names every constraint the subject operates under — including the limits of whatever must hold, carry out, or receive it — before assessing any of them, then gives "
+        "each constraint one line 'Margin: <constraint> — <distance between the demand placed on it and its limit, with the basis for both>'. A margin is a quantity when the limit and "
+        "the demand are both stated or derivable, and an ordering (tight, moderate, or loose) with a stated reason otherwise. A constraint whose limit or demand is missing gets 'Margin "
+        "unknown: <constraint> — <what is missing>' and is not ranked. When relaxing one constraint reduces another's margin, that dependency is named on both lines. After the last "
+        "margin line, the response states 'Binding: <constraint> — <what the subject can no longer do once its margin is spent>' for the constraint with the least margin, or 'Binding: "
+        "none ranked' when no constraint has a known margin.",
         "polar": "The response models behavior as shaped by what it is drawn toward (desired or rewarded states) and what it is pushed away from (avoided or penalized states), distinguishing "
         "pursuit from avoidance.",
         "preserve": "The response modifies the task by naming each existing interface or assumption the change touches and showing that no named interface or assumption is absent from the "

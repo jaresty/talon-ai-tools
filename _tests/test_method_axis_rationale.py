@@ -30,9 +30,9 @@ GATING = "is not deferred to reach the task faster"
 NOSUMMARY = "carried out, not replaced by a summary, paraphrase, or key principles derived from them"
 
 
-def test_p3_merged_gating_and_no_summary_rules():
+def test_p3_no_summary_rule_without_axis_gate():
     desc = AXIS_KEY_TO_AXIS_DESC["method"]
-    assert GATING in desc and NOSUMMARY in desc
+    assert NOSUMMARY in desc and GATING not in desc
 
 
 def test_p6_method_text_domain_agnostic():

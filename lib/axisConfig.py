@@ -1161,6 +1161,8 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "lacuna": "The response focuses on what the subject's present structure leaves unoccupied. It first names the elements that are present, then identifies each region those elements bound "
         "and imply but do not fill, stating for each the surrounding elements that define it and what would occupy it. A region counts only when the present elements imply it; an "
         "absence the structure does not outline is not named.",
+        "lag": "The response focuses on the return path from an action to the one who took it — for each action, the result that reports back on it, where that result becomes observable to the "
+        "actor, how much time or how many intervening steps pass before it does, and what lengthens, blurs, or shortens that interval.",
         "lever": "The response focuses on intervention points—places in the system where applied force shifts equilibrium; identifying feedback loops, constraints, delays, rules, or parameters "
         "whose change propagates to alter which stable states the system settles into. Includes load-bearing elements whose change disproportionately alters the outcome, even before any "
         "deliberate intervention.",
@@ -1467,6 +1469,7 @@ AXIS_KEY_TO_LABEL: Dict[str, Dict[str, str]] = {
         "good": "Quality criteria and success standards",
         "jobs": "Outcomes users seek and non-negotiable pressures",
         "lacuna": "Absences implied by what is present",
+        "lag": "Time from action to observed result",
         "lever": "Intervention points that shift equilibrium",
         "mean": "Conceptual meaning and framing",
         "motifs": "Recurring patterns and themes",
@@ -1820,6 +1823,7 @@ AXIS_KEY_TO_KANJI: Dict[str, Union[Dict[str, str], Dict[str, Dict[str, str]]]] =
         "good": "良",
         "jobs": "需",
         "lacuna": "欠",
+        "lag": "遅",
         "lever": "梃",
         "mean": "意",
         "motifs": "紋",
@@ -2269,6 +2273,7 @@ AXIS_KEY_TO_ROUTING_CONCEPT: Dict[str, Dict[str, str]] = {
         "good": "Quality/criteria",
         "jobs": "User outcomes and adoption pressures",
         "lacuna": "Implied absences",
+        "lag": "Feedback latency",
         "lever": "Intervention/leverage points",
         "mean": "Understanding/meaning",
         "motifs": "Recurring patterns",
@@ -9111,6 +9116,10 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         "pilot": {
             "distinctions": [
                 {
+                    "note": "pilot (method) = orders steps by uncertainty resolved per unit of wait; lag (scope) = makes that wait the object of attention",
+                    "token": "lag",
+                },
+                {
                     "note": "pilot = ranks steps and options by how fast they resolve uncertainty; presume = acts on a plausible option without asking and revises on contrary "
                     "evidence",
                     "token": "presume",
@@ -9450,6 +9459,10 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         },
         "pulse": {
             "distinctions": [
+                {
+                    "note": "pulse (method) = analyses a transfer as a channel; lag (scope) = attends to the return path from an action to the actor",
+                    "token": "lag",
+                },
                 {
                     "note": "pulse = where signal degrades or gets lost in transmission and what detects it; probability = what can be inferred about an underlying value despite "
                     "noise",
@@ -10707,6 +10720,10 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         "cause": {
             "distinctions": [
                 {
+                    "note": "cause = what produces what; lag = when the produced effect becomes observable to the one who acted",
+                    "token": "lag",
+                },
+                {
                     "note": "cause = what produces what, found by tracing the links; lever = which element's change moves the outcome most, found by sensitivity",
                     "token": "lever",
                 },
@@ -10742,6 +10759,10 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         },
         "cost": {
             "distinctions": [
+                {
+                    "note": "cost = what is spent and by whom; lag = how long the actor waits to learn the outcome",
+                    "token": "lag",
+                },
                 {
                     "note": "cost = what is consumed, who bears it, and what is forgone; jobs = the outcome sought and the pressures that persist behind it",
                     "token": "jobs",
@@ -11068,8 +11089,50 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
                 "what is conspicuously absent",
             ],
         },
+        "lag": {
+            "distinctions": [
+                {
+                    "note": "lag = the interval between an action and the actor observing its result; time = when things occur and how they change over time",
+                    "token": "time",
+                },
+                {
+                    "note": "lag = when an effect becomes observable to the one who acted; cause = what produces what",
+                    "token": "cause",
+                },
+                {
+                    "note": "lag = the return interval of one actor's actions; lever = where intervention shifts equilibrium, delays included",
+                    "token": "lever",
+                },
+                {
+                    "note": "lag = how long the actor waits to learn the outcome; cost = what is spent and by whom",
+                    "token": "cost",
+                },
+                {
+                    "note": "lag (scope) = attends to the return path from an action to the actor; pulse (method) = analyses a transfer as a channel",
+                    "token": "pulse",
+                },
+                {
+                    "note": "lag (scope) = makes the wait for a result the object of attention; pilot (method) = orders steps by uncertainty resolved per unit of wait",
+                    "token": "pilot",
+                },
+            ],
+            "heuristics": [
+                "how long until I find out",
+                "how fast do I learn if this worked",
+                "tighten the feedback loop",
+                "slow feedback",
+                "when will we know",
+                "time to signal",
+                "shorten the loop",
+                "am I getting feedback fast enough",
+            ],
+        },
         "lever": {
             "distinctions": [
+                {
+                    "note": "lever = where intervention shifts equilibrium, delays included; lag = the return interval of one actor's actions",
+                    "token": "lag",
+                },
                 {
                     "note": "lever = which element's change moves the outcome most, found by sensitivity; cost = what spending a resource uses up and gives up",
                     "token": "cost",
@@ -11521,6 +11584,10 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         },
         "time": {
             "distinctions": [
+                {
+                    "note": "time = when things occur and how they change over time; lag = the interval between an action and the actor observing its result",
+                    "token": "lag",
+                },
                 {
                     "note": "time = when things occur and how they change in between; edges = the first and last moments and what crosses there",
                     "token": "edges",

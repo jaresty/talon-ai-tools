@@ -339,6 +339,7 @@ class ScopeAxisMetadataTests(unittest.TestCase):
         "fail",
         "good",
         "jobs",
+        "lag",
         "mean",
         "motifs",
         "percept",
@@ -394,6 +395,39 @@ class ScopeAxisMetadataTests(unittest.TestCase):
         self.assertIn(
             "motifs", distinction_tokens, "cross must distinguish from motifs"
         )
+
+    def test_lag_definition_label_kanji_routing(self):
+        """lag focuses on the return path from an action to the one who took it."""
+        from lib.axisConfig import (
+            AXIS_KEY_TO_KANJI,
+            AXIS_KEY_TO_LABEL,
+            AXIS_KEY_TO_ROUTING_CONCEPT,
+            AXIS_KEY_TO_VALUE,
+        )
+
+        self.assertIn(
+            "the return path from an action to the one who took it",
+            AXIS_KEY_TO_VALUE["scope"].get("lag", ""),
+        )
+        self.assertEqual(
+            AXIS_KEY_TO_LABEL["scope"].get("lag"), "Time from action to observed result"
+        )
+        self.assertEqual(AXIS_KEY_TO_KANJI["scope"].get("lag"), "遅")
+        self.assertEqual(
+            AXIS_KEY_TO_ROUTING_CONCEPT["scope"].get("lag"), "Feedback latency"
+        )
+
+    def test_lag_reciprocal_distinctions(self):
+        """lag and its neighbours (time, cause, lever, cost, pulse, pilot) name each other."""
+        method_meta = _AXIS_TOKEN_METADATA.get("method", {})
+        lag_targets = {d["token"] for d in self.meta.get("lag", {}).get("distinctions", [])}
+        for other in ("time", "cause", "lever", "cost", "pulse", "pilot"):
+            with self.subTest(other=other):
+                self.assertIn(other, lag_targets)
+                entry = self.meta.get(other) or method_meta.get(other, {})
+                self.assertIn(
+                    "lag", {d["token"] for d in entry.get("distinctions", [])}
+                )
 
     def test_storage_distinguishes_from_stable(self):
         """storage must distinguish from stable (storage=what must be made durable; stable=what IS currently stable)."""

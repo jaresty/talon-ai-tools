@@ -368,7 +368,8 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "clearly. A code or notation channel renders the hierarchy as a type system of interfaces, enums and hierarchies; a channel with a nesting construct as nested structure.",
         "template": "The response is a reusable artifact in which every position whose content varies between uses is a labeled slot of the form [ContentType], where ContentType is a noun-phrase "
         "naming the type of content expected. Each slot's content is absent from the response — no slot is pre-filled, even where the input supplies a value for one particular use. "
-        "Content that stays the same across every use may appear as fixed text; nothing that varies between uses appears outside a slot. The artifact contains at least two slots.",
+        "Structural connectors (headings, separators, relational phrases) and any other content that stays the same across every use may appear as fixed text; nothing that varies "
+        "between uses appears outside a slot. The artifact contains at least two slots.",
         "test": "The response presents each case as a self-contained unit made of two distinguishable parts: everything the case depends on (inputs, starting state, context), and the outcome that "
         "follows from it. All cases share one encoding, chosen so that correctness can be judged by inspection and so that two versions of a case differ only where their outcomes differ.",
         "tight": "The response is as small and dense as it can be while still fully serving the request — no filler, padding, or redundant elaboration — governing volume and density within "

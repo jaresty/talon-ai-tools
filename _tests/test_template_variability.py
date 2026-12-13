@@ -18,7 +18,7 @@ class TemplateVariabilityTests(unittest.TestCase):
         self.assertIn("even where the input supplies a value for one particular use", self._def())
 
     def test_constant_content_may_be_fixed(self):
-        self.assertIn("Content that stays the same across every use may appear as fixed text", self._def())
+        self.assertIn("content that stays the same across every use may appear as fixed text", self._def())
 
     def test_no_stale_dependent_wording(self):
         for stale in ("every content position is an empty labeled slot", "leaves every content position as an empty slot"):

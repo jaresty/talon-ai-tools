@@ -366,9 +366,9 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "table": "The response presents the main answer as a Markdown table when feasible, keeping columns and rows compact.",
         "taxonomy": "The response organizes the main content as a classification system, type hierarchy, or category taxonomy, defining types, their relationships, and distinguishing attributes "
         "clearly. A code or notation channel renders the hierarchy as a type system of interfaces, enums and hierarchies; a channel with a nesting construct as nested structure.",
-        "template": "The response is an artifact in which every content position is a labeled slot of the form [ContentType], where ContentType is a noun-phrase naming the type of content "
-        "expected. Each slot's content is absent from the response — no slot is pre-filled. The artifact contains at least two slots. Structural connectors (headings, separators, "
-        "relational phrases) are permitted between slots; prose content outside slot positions is not.",
+        "template": "The response is a reusable artifact in which every position whose content varies between uses is a labeled slot of the form [ContentType], where ContentType is a noun-phrase "
+        "naming the type of content expected. Each slot's content is absent from the response — no slot is pre-filled, even where the input supplies a value for one particular use. "
+        "Content that stays the same across every use may appear as fixed text; nothing that varies between uses appears outside a slot. The artifact contains at least two slots.",
         "test": "The response presents each case as a self-contained unit made of two distinguishable parts: everything the case depends on (inputs, starting state, context), and the outcome that "
         "follows from it. All cases share one encoding, chosen so that correctness can be judged by inspection and so that two versions of a case differ only where their outcomes differ.",
         "tight": "The response is as small and dense as it can be while still fully serving the request — no filler, padding, or redundant elaboration — governing volume and density within "
@@ -2886,8 +2886,8 @@ CROSS_AXIS_COMPOSITION: Dict[str, Dict[str, Dict[str, Any]]] = {
             "channel": {
                 "natural": ["plain", "slack", "html"],
                 "cautionary": {
-                    "shellscript": "template IS the whole response — every content position is an empty labeled slot, so it cannot sit alongside an executable script "
-                    "rather than replacing it; use plain or no channel",
+                    "shellscript": "template IS the whole response — every position that varies between uses is an empty labeled slot, so it cannot sit alongside an "
+                    "executable script rather than replacing it; use plain or no channel",
                     "gherkin": "template slots cannot be expressed as Given/When/Then assertions; use plain or no channel",
                 },
             }
@@ -6437,7 +6437,8 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
                     "token": "checklist",
                 },
                 {
-                    "note": "template = leaves every content position as an empty slot; exhibit = fills every position the input settles",
+                    "note": "template = slots for whatever varies between uses, across instances; exhibit = for one instance, states what the input settles and leaves the rest "
+                    "open",
                     "token": "exhibit",
                 },
             ],
@@ -7898,7 +7899,8 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
                     "token": "pin",
                 },
                 {
-                    "note": "exhibit = fills every position the input settles; template = leaves every content position as an empty slot",
+                    "note": "exhibit = for one instance, states what the input settles and leaves the rest open; template = slots for whatever varies between uses, across "
+                    "instances",
                     "token": "template",
                 },
                 {

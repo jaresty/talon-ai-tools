@@ -883,6 +883,7 @@ class MethodAxisMetadataTests(unittest.TestCase):
         "eliminate",
         "enforce",
         "enter",
+        "exhibit",
         "experimental",
         "field",
         "flow",

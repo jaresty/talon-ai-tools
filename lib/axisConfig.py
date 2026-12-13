@@ -369,8 +369,8 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "template": "The response is an artifact in which every content position is a labeled slot of the form [ContentType], where ContentType is a noun-phrase naming the type of content "
         "expected. Each slot's content is absent from the response — no slot is pre-filled. The artifact contains at least two slots. Structural connectors (headings, separators, "
         "relational phrases) are permitted between slots; prose content outside slot positions is not.",
-        "test": "The response presents test cases in a structured format with clear setup, execution, and assertion sections, organized by scenario type (happy path, edge cases, errors, "
-        "boundaries) and including descriptive test names.",
+        "test": "The response presents each case as a self-contained unit made of two distinguishable parts: everything the case depends on (inputs, starting state, context), and the outcome that "
+        "follows from it. All cases share one encoding, chosen so that correctness can be judged by inspection and so that two versions of a case differ only where their outcomes differ.",
         "tight": "The response is as small and dense as it can be while still fully serving the request — no filler, padding, or redundant elaboration — governing volume and density within "
         "whatever format the other tokens set, not the format itself.",
         "timeline": "The response structures the output as a timeline or sequence layout — stages, events, or steps arranged in temporal order with explicit markers for when each occurs.",
@@ -484,6 +484,9 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "enter": "The response enhances the task by moving into the direction of an incoming force, argument, or structure — joining its momentum rather than opposing it — and redirecting the "
         "outcome from within. Contact precedes transformation: the response cites at least one premise from the incoming structure's own stated logic that, when followed, produces the "
         "redirected outcome — the redirection is derived from a named premise of the incoming structure, not introduced externally.",
+        "exhibit": "The response enhances the task by deciding, for each concrete thing it specifies, which parts the input determines and which it leaves open. Determined parts are stated as "
+        "they would actually appear, in place of a description of properties they would have; open parts are left visibly open, never invented, and what marks an open part may name "
+        "what belongs there.",
         "experimental": "The response treats an open question as something to settle by intervention. It names the competing explanations or options the question separates, proposes the smallest "
         "action that would tell them apart, states the observable outcome each would predict, and says how each outcome would change the conclusion or next step. A check counts "
         "only if different results lead to different conclusions; confirming something already decided is verification, not experiment. If no decision-relevant uncertainty "
@@ -1324,7 +1327,7 @@ AXIS_KEY_TO_LABEL: Dict[str, Dict[str, str]] = {
         "table": "Markdown table presentation",
         "taxonomy": "Classification or type hierarchy",
         "template": "Fill-in-the-blank structured artifact",
-        "test": "Structured test cases",
+        "test": "Self-contained cases: conditions and outcome",
         "tight": "Concise dense prose",
         "timeline": "Timeline or sequence layout",
         "twin": "Side-by-side comparison layout",
@@ -1373,6 +1376,7 @@ AXIS_KEY_TO_LABEL: Dict[str, Dict[str, str]] = {
         "eliminate": "Rule out rivals by defeater",
         "enforce": "Convert procedural to structural dependencies",
         "enter": "Enter the argument's direction and redirect from within",
+        "exhibit": "State what the input settles; leave the rest open",
         "experimental": "Propose concrete experiments",
         "falsify": "Attributable falsification witness",
         "field": "Model interaction as a shared structured medium",
@@ -1664,6 +1668,7 @@ AXIS_KEY_TO_KANJI: Dict[str, Union[Dict[str, str], Dict[str, Dict[str, str]]]] =
         "eliminate": "除",
         "enforce": "拘",
         "enter": "入",
+        "exhibit": "呈",
         "experimental": "実",
         "falsify": "偽",
         "field": "場",
@@ -2176,6 +2181,7 @@ AXIS_KEY_TO_ROUTING_CONCEPT: Dict[str, Dict[str, str]] = {
         "eliminate": "Rule out rivals by defeater",
         "enforce": "Convert procedural to structural dependencies",
         "enter": "Step into a frame or perspective",
+        "exhibit": "Literal outcomes, open gaps",
         "experimental": "Design experiments",
         "falsify": "Attributable failing and passing observations",
         "field": "Structural field effects",
@@ -2335,7 +2341,9 @@ AXIS_KEY_TO_AXIS_DESC: Dict[str, str] = {
     "method (which selects the reasoning approach). Use to push the response angle: abstract↑ concrete↓ reflect← act→. jog is the null directional (no push). Compound tokens span the "
     "spectrum in their combined directions simultaneously — not alternating or sequential. fig (fog + dig) spans the full vertical range; bog (rog + ong) spans the full horizontal range. "
     "Three prefix families encode vertical orientation: fly prefix = fog (abstract); dip prefix = dig (concrete); fip prefix = fig (full vertical span, abstract + concrete). The second "
-    "component (rog, ong, bog) adds horizontal orientation independently — so fly-rog = abstract + structural/reflective; dip-ong = concrete + acting; fip-bog = all four directions.",
+    "component (rog, ong, bog) adds horizontal orientation independently — so fly-rog = abstract + structural/reflective; dip-ong = concrete + acting; fip-bog = all four directions. A "
+    "directional changes the angle from which the subject is treated, never the facts about it: it introduces no detail about the subject that the subject or input does not supply, "
+    "except where that detail is presented as an illustration rather than as part of the subject.",
     "form": "Output structure — how the response is organised (bullets, table, recipe, story, map, etc.). When a form and a channel are both active, the channel defines the output format and the form "
     "describes the conceptual organisation within that format. Where the channel has a construct that can carry the form, the form is expressed through that construct rather than as prose "
     "alongside the artifact; where it has none, the form's content goes in a block adjacent to the artifact. A composition rule for the specific pair governs over this default.",
@@ -3867,6 +3875,10 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
                     "note": "formal (channel) = governs notation style; axiom (form) = governs content structure — what constraints are named and what each rules out",
                     "token": "axiom",
                 },
+                {
+                    "note": "formal = states properties the thing must satisfy; exhibit = states the thing itself",
+                    "token": "exhibit",
+                },
             ],
             "heuristics": [
                 "formal notation",
@@ -3886,7 +3898,11 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
                 {
                     "note": "gherkin = scenario notation as the complete output; jira = Jira markup dialect applied to the content",
                     "token": "jira",
-                }
+                },
+                {
+                    "note": "gherkin = fixed Given/When/Then notation; test = any encoding, outcome given as the case presents it",
+                    "token": "test",
+                },
             ],
             "heuristics": [
                 "Gherkin format",
@@ -4868,7 +4884,11 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
                 {
                     "note": "dig = stay concrete and grounded; fog = orient toward the abstract principle",
                     "token": "fog",
-                }
+                },
+                {
+                    "note": "dig = leans toward concrete detail and may illustrate; exhibit = states what the input settles and leaves the rest open",
+                    "token": "exhibit",
+                },
             ],
             "heuristics": [
                 "be concrete",
@@ -5373,12 +5393,12 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
                     "token": "template",
                 },
                 {
-                    "note": "checklist = imperative tasks to complete; test = structured test scenarios with setup/execute/assert structure",
-                    "token": "test",
-                },
-                {
                     "note": "checklist = imperative action items designed to be ticked off; bullets = general bullet-point organization, not necessarily imperative",
                     "token": "bullets",
+                },
+                {
+                    "note": "checklist = imperative items to complete; test = cases pairing conditions with their outcome",
+                    "token": "test",
                 },
             ],
             "heuristics": [
@@ -6359,6 +6379,10 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
                     "note": "table = tabular grid for structured multi-attribute comparison; twin = layout form for direct comparison",
                     "token": "twin",
                 },
+                {
+                    "note": "table = rows and columns; test = each case kept whole and comparable across versions, and may take table shape",
+                    "token": "test",
+                },
             ],
             "heuristics": [
                 "table format",
@@ -6412,6 +6436,10 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
                     "note": "checklist = verifiable action items to tick off; template = labeled slots to fill in, producing a completed artifact",
                     "token": "checklist",
                 },
+                {
+                    "note": "template = leaves every content position as an empty slot; exhibit = fills every position the input settles",
+                    "token": "exhibit",
+                },
             ],
             "heuristics": [
                 "fill in the blank",
@@ -6431,9 +6459,17 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         "test": {
             "distinctions": [
                 {
-                    "note": "checklist = imperative tasks to complete; test = structured test scenarios with setup/execute/assert structure",
+                    "note": "test = cases pairing conditions with their outcome; checklist = imperative items to complete",
                     "token": "checklist",
-                }
+                },
+                {
+                    "note": "test = any encoding, outcome given as the case presents it; gherkin = fixed Given/When/Then notation",
+                    "token": "gherkin",
+                },
+                {
+                    "note": "test = each case kept whole and comparable across versions; table = rows and columns, one shape test can take",
+                    "token": "table",
+                },
             ],
             "heuristics": [
                 "write test cases",
@@ -6443,6 +6479,11 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
                 "test scenarios",
                 "write the tests",
                 "test case format with setup and assertion",
+                "input and expected output",
+                "golden master",
+                "approval cases",
+                "worked cases with results",
+                "scenario and result",
             ],
         },
         "tight": {
@@ -7846,6 +7887,36 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
                 "engage rather than confront",
             ],
         },
+        "exhibit": {
+            "distinctions": [
+                {
+                    "note": "exhibit = states what the input settles and leaves the rest open; dig = leans toward concrete detail and may illustrate",
+                    "token": "dig",
+                },
+                {
+                    "note": "exhibit = sorts concrete parts by whether the input determines them; pin = sorts claims by whether they were observed",
+                    "token": "pin",
+                },
+                {
+                    "note": "exhibit = fills every position the input settles; template = leaves every content position as an empty slot",
+                    "token": "template",
+                },
+                {
+                    "note": "exhibit = states the thing itself; formal = states properties the thing must satisfy",
+                    "token": "formal",
+                },
+            ],
+            "heuristics": [
+                "approval test",
+                "snapshot",
+                "golden master",
+                "expected output exactly",
+                "show me exactly what it outputs",
+                "don't make anything up",
+                "fill in what we know, leave the rest blank",
+                "example-driven spec",
+            ],
+        },
         "experimental": {
             "distinctions": [
                 {
@@ -9175,6 +9246,10 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
                     "note": "pin (method) = tie each claim about the subject to a quoted observation and label it observed, inferred or hypothesized; ibis (form) = the shape of a "
                     "deliberation as typed nodes and parent relations. Use both to see which nodes the subject states and which are inferred",
                     "token": "ibis",
+                },
+                {
+                    "note": "pin = sorts claims by whether they were observed; exhibit = sorts concrete parts by whether the input determines them",
+                    "token": "exhibit",
                 },
             ],
             "heuristics": [

@@ -1528,7 +1528,7 @@ func renderAdvancedFeatures(w io.Writer, compact bool) {
 	fmt.Fprintf(w, "`bar help token` / `bar help composition` fetch hint and an instruction to load them. With\n")
 	fmt.Fprintf(w, "`--embed`, or `BAR_EMBED=1` in the environment, the output instead carries a TOKEN\n")
 	fmt.Fprintf(w, "DEFINITIONS section and the full text of every active composition inline, with no fetch\n")
-	fmt.Fprintf(w, "hints. The output is much larger, so it is delivered in pages of at most about 8KB, split\n")
+	fmt.Fprintf(w, "hints. The output is much larger, so it is delivered in pages of at most about 20KB, split\n")
 	fmt.Fprintf(w, "at whole definitions and compositions; a definition longer than that is cut at a sentence\n")
 	fmt.Fprintf(w, "boundary into parts named `name@2`, `name@3`.\n\n")
 	fmt.Fprintf(w, "Page 1 carries the request, axes, token list, format and interpretation sections first, then\n")

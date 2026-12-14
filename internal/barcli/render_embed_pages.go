@@ -9,10 +9,11 @@ import (
 )
 
 const (
-	// embedPageBudget is the byte budget of one page of embedded output, kept small
-	// enough that several pages joined into one tool result still fit common output
-	// limits. A single block larger than the budget stays whole on a page of its own.
-	embedPageBudget = 8000
+	// embedPageBudget is the byte budget of one page of embedded output, kept below
+	// the size at which Claude Code stores a tool result out of line (25,010 bytes
+	// arrived inline, 30,010 did not); pi cuts at 50KB. A single block larger than
+	// the budget stays whole on a page of its own.
+	embedPageBudget = 20000
 	// embedDoneLine ends the last page.
 	embedDoneLine = "All token definitions and composition rules are loaded."
 	// embedFooterAllowance reserves room for a page footer when packing.

@@ -102,15 +102,15 @@ func TestHelpTokenBudgetNoFooterWhenAllFit(t *testing.T) {
 // TestHelpTokenBudgetStopsOnlyWhenNextWouldExceed specifies that emission continues while
 // the next block still fits and stops once it would not (Ground property 3).
 func TestHelpTokenBudgetStopsOnlyWhenNextWouldExceed(t *testing.T) {
-	out, _, _ := runHelpToken(t, "gate", "full")
+	out, _, _ := runHelpToken(t, "falsify", "full")
 	if !strings.Contains(out, "# Token: full") || len(footerLines(out)) != 0 {
 		t.Fatalf("expected a second block that still fits to be emitted without a footer")
 	}
-	out, _, _ = runHelpToken(t, "gate", "witness", "atomic")
-	if !strings.Contains(out, "# Token: gate") {
+	out, _, _ = runHelpToken(t, "falsify", "witness", "gate")
+	if !strings.Contains(out, "# Token: falsify") {
 		t.Fatalf("expected the first block to be emitted")
 	}
-	if strings.Contains(out, "# Token: witness") && strings.Contains(out, "# Token: atomic") {
+	if strings.Contains(out, "# Token: witness") && strings.Contains(out, "# Token: gate") {
 		t.Fatalf("expected emission to stop before the batch exceeds the default budget")
 	}
 	if len(footerLines(out)) != 1 {

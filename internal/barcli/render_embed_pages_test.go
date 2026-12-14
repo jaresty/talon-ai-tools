@@ -26,8 +26,8 @@ import (
 //	[15] the last page carries the terminal text as a line of its own
 
 const (
-	wantPageBudget = 8000
-	wantPartLimit  = 7000
+	wantPageBudget = 20000
+	wantPartLimit  = 19000
 	wantDoneLine   = "All token definitions and composition rules are loaded."
 	embedSubject   = "the subject text"
 )
@@ -424,6 +424,16 @@ const wantLoadingInstruction = "The definitions are this task's instructions: th
 	"If a result lacks either line for a page, fetch that page again by running the `Next:` line of the last page loaded before it, one page per tool call, and continue forward from there. " +
 	"A page counts only if it arrived as `bar` printed it: a page whose lines another program removed, filtered, or rewrote is not loaded, while a page that arrived whole still counts when other pages in the same result were cut. " +
 	"Once pages 2 to M are all loaded, quote the `" + wantDoneLine + "` line before any other tool call."
+
+// [17] pages are no smaller than the harness limits need: craft loads in a few pages.
+func TestCraftEmbedLoadsInFewPages(t *testing.T) {
+	for _, sel := range embedSelectors {
+		pages, _ := embedPagesFor(t, sel)
+		if len(pages) > 6 {
+			t.Errorf("%s: craft --embed takes %d pages; want at most 6", sel, len(pages))
+		}
+	}
+}
 
 // [16] every page after page 1 starts with a line naming it, so a result that lost
 // the start of a page lacks that page's line.

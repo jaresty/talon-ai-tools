@@ -48,9 +48,18 @@ func TestHelpTokenEndLineAfterFinalPart(t *testing.T) {
 	}
 }
 
-// wantHelpTokenBudget keeps several lookups joined into one tool result under
-// common output limits, so a length cut is less likely to drop a part.
-const wantHelpTokenBudget = 8192
+// wantHelpTokenBudget keeps one call under the size at which Claude Code stores a
+// tool result out of line (25,010 bytes arrived inline, 30,010 did not) and well
+// under pi's 50KB cut.
+const wantHelpTokenBudget = 20480
+
+// TestHelpTokenGroundLoadsInFewCalls: a budget far below the harness limits only
+// multiplies calls, and many identical calls invite a script that joins them.
+func TestHelpTokenGroundLoadsInFewCalls(t *testing.T) {
+	if n := len(collectParts(t, "ground")); n > 3 {
+		t.Fatalf("ground takes %d help calls; want at most 3", n)
+	}
+}
 
 // TestHelpTokenEveryCallWithinBudget specifies property [2].
 func TestHelpTokenEveryCallWithinBudget(t *testing.T) {

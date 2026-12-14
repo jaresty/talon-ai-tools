@@ -325,7 +325,12 @@ TOKEN_LOADING: str = (
     "Look up the definition of each token in the list below before any other tool call, whatever the call is for. "
     "Use `bar help token <slug>`; several slugs can go in one call: "
     "`bar help token <slug> <slug> ...`. "
-    "A definition is loaded when its text through its closing `— end token: <slug> —` line appears in a tool result that follows this build's output. "
+    "A definition is loaded when, for each of its parts, one tool result that follows this build's output contains both "
+    "the part's heading line, which begins `# Token: <slug>`, and the line that ends that part: the next `# Token:` heading, "
+    "a `Remaining (not loaded): ...` line, or the closing `— end token: <slug> —` line, which ends the definition's last part. "
+    "If a result lacks either line for a part, run `bar help token <name>` for that part alone, where `<name>` is `<slug>` "
+    "for the first part and `<slug>@N` for part N. "
+    "A tool result counts only as the `bar` command itself printed it, not as output another program shortened, filtered, or rewrote. "
     "If the output ends with a `Remaining (not loaded): ...` line, repeat the call with the remaining slugs "
     "until that line no longer appears; a name such as `<slug>@2` is the next part of a long definition. "
     "Once the definitions are in hand, go ahead with the task, use each token while writing the answer, and finish with the "
@@ -336,7 +341,11 @@ TOKEN_LOADING: str = (
 COMPOSITION_LOADING: str = (
     "Some token combinations in this build have extra rules. Look up each composition listed below in the same lookup stage as the token definitions, before any other tool call, whatever the call is for, "
     "with `bar help composition <slug>`, or several in one call: `bar help composition <slug> <slug> ...`. "
-    "A composition is loaded when its text through its closing `— end composition: <slug> —` line appears in a tool result that follows this build's output. "
+    "A composition is loaded when, for each of its parts, one tool result that follows this build's output contains both "
+    "the part's heading line, which begins `# Composition: <slug>`, and the line that ends that part: the next `# Composition:` heading, "
+    "a `Remaining (not loaded): ...` line, or the closing `— end composition: <slug> —` line, which ends the composition's last part. "
+    "If a result lacks either line for a part, run `bar help composition <name>` for that part alone, where `<name>` is `<slug>` "
+    "for the first part and `<slug>@N` for part N. "
     "If the output ends with a `Remaining (not loaded): ...` line, repeat the call with the remaining names; "
     "a name such as `<slug>@2` is the next part of a long definition. "
     "The rules apply throughout the answer."
@@ -346,9 +355,14 @@ COMPOSITION_LOADING: str = (
 # multi-page build carries it; {done} is replaced with the continuation's terminal
 # line, so the instruction names the exact string that ends the sequence.
 EMBED_LOADING: str = (
-    "This output is paged. Before any other tool call, run the command on the last `Next:` line, "
+    "This output is paged. Before any other tool call, run the command on the last `Next:` line of this output, "
     "then the command on the `Next:` line of that result, and continue until a tool result contains "
-    "the exact line `{done}`; then quote that line before the next action."
+    "the exact line `{done}`. "
+    "A page is loaded when one tool result contains both its first line, `--- Page N of M begins ---`, "
+    "and its last line, which is a `Next:` line or `{done}`. "
+    "If a result lacks either line for a page, run again the `Next:` command that fetched that page. "
+    "A tool result counts only as the `bar` command itself printed it, not as output another program shortened, filtered, or rewrote. "
+    "Once pages 2 to M are all loaded, quote the `{done}` line before any other tool call."
 )
 
 # Used by `bar sequence show` / `bar sequence list` (Go CLI). Same functional markers as

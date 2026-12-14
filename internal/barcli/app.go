@@ -1917,8 +1917,9 @@ func writeError(w io.Writer, message string) {
 }
 
 // defaultHelpTokenBudget bounds the block text a single `bar help token` call
-// emits, kept below the size at which a tool result is stored out of line.
-const defaultHelpTokenBudget = 20480
+// emits, kept small enough that several calls joined into one tool result still
+// fit common output limits, so a length cut is less likely to drop a part.
+const defaultHelpTokenBudget = 8192
 
 // helpBatch describes a multi-operand help call whose blocks are emitted whole,
 // in argument order, under a shared byte budget.

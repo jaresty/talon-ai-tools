@@ -26,8 +26,8 @@ import (
 //	[15] the last page carries the terminal text as a line of its own
 
 const (
-	wantPageBudget = 20000
-	wantPartLimit  = 19000
+	wantPageBudget = 8000
+	wantPartLimit  = 7000
 	wantDoneLine   = "All token definitions and composition rules are loaded."
 	embedSubject   = "the subject text"
 )
@@ -133,7 +133,7 @@ func embedPagesFor(t *testing.T, selector string, extra ...string) (pages []stri
 
 var (
 	pageFooterRe = regexp.MustCompile(`\n\n--- Page [^\n]*\n((Next: [^\n]*|All token definitions and composition rules are loaded\.)\n)?$`)
-	pageHeaderRe = regexp.MustCompile(`(?m)^(=== [^\n]*===|↓ \[[^\n]*\])\n`)
+	pageHeaderRe = regexp.MustCompile(`(?m)^(=== [^\n]*===|↓ \[[^\n]*\]|--- Page \d+ of \d+ begins ---)\n`)
 	pageMarkerRe = regexp.MustCompile(`(?m)^\[([^\]\n]+@\d+)\]\n`)
 )
 
@@ -417,7 +417,27 @@ func TestSplitPartsCutAtBoundaries(t *testing.T) {
 }
 
 // wantLoadingInstruction is the instruction page 1 of a multi-page build carries.
-const wantLoadingInstruction = "This output is paged. Before any other tool call, run the command on the last `Next:` line, then the command on the `Next:` line of that result, and continue until a tool result contains the exact line `" + wantDoneLine + "`; then quote that line before the next action."
+const wantLoadingInstruction = "This output is paged. Before any other tool call, run the command on the last `Next:` line of this output, " +
+	"then the command on the `Next:` line of that result, and continue until a tool result contains the exact line `" + wantDoneLine + "`. " +
+	"A page is loaded when one tool result contains both its first line, `--- Page N of M begins ---`, and its last line, which is a `Next:` line or `" + wantDoneLine + "`. " +
+	"If a result lacks either line for a page, run again the `Next:` command that fetched that page. " +
+	"A tool result counts only as the `bar` command itself printed it, not as output another program shortened, filtered, or rewrote. " +
+	"Once pages 2 to M are all loaded, quote the `" + wantDoneLine + "` line before any other tool call."
+
+// [16] every page after page 1 starts with a line naming it, so a result that lost
+// the start of a page lacks that page's line.
+func TestPagesAfterOneStartWithTheirPageLine(t *testing.T) {
+	for _, sel := range embedSelectors {
+		pages, _ := embedPagesFor(t, sel)
+		requireMultiPage(t, pages)
+		for i, page := range pages[1:] {
+			want := fmt.Sprintf("--- Page %d of %d begins ---\n", i+2, len(pages))
+			if !strings.HasPrefix(page, want) {
+				t.Errorf("%s: page %d must start with %q, starts with %.60q", sel, i+2, want, page)
+			}
+		}
+	}
+}
 
 // [11]
 func TestPageOneCarriesLoadingInstruction(t *testing.T) {

@@ -76,7 +76,7 @@ def test_plain_token_loading_is_a_light_lookup_instruction():
     assert "Loaded:" not in text and "does not satisfy" not in text
     assert "invalidates the run" not in text
     assert not CJK.search(text)
-    assert len(text) < 1200
+    assert len(text) < 1300, "raised from 1200 for the heading+ending loaded criterion and the as-printed result clause"
 
 
 def test_plain_composition_loading_is_a_light_lookup_instruction():
@@ -88,7 +88,7 @@ def test_plain_composition_loading_is_a_light_lookup_instruction():
     assert "Composition active:" not in text and "Loaded:" not in text
     assert "does not satisfy" not in text
     assert not CJK.search(text)
-    assert len(text) < 1000
+    assert len(text) < 1100, "raised from 1000 for the heading+ending loaded criterion and its named re-lookup"
 
 
 SEQUENCE_KEYS = (
@@ -266,15 +266,32 @@ def test_directional_policy_is_not_stated_on_universal_surfaces():
         assert "do not name" not in low and "name or label" not in low and "do not describe, name" not in low
 
 
-def test_loading_defines_loaded_by_end_line_in_tool_result():
-    """help-parts Ground property [4]: a definition counts as loaded only through its end line in a tool result."""
+def test_loading_defines_loaded_by_heading_and_ending_in_one_tool_result():
+    """A part counts as loaded only when its heading and ending line share one tool result: a closing line
+    alone passed a head-truncated result whose earlier parts never arrived."""
     import re
     from lib.metaPromptConfig import TOKEN_LOADING, COMPOSITION_LOADING
-    for text, noun in ((TOKEN_LOADING, "token"), (COMPOSITION_LOADING, "composition")):
-        assert f"its closing `— end {noun}: <slug> —` line appears in a tool result that follows this build's output" in text
+    for text, noun, heading in ((TOKEN_LOADING, "token", "# Token: <slug>"), (COMPOSITION_LOADING, "composition", "# Composition: <slug>")):
+        assert (
+            "for each of its parts, one tool result that follows this build's output contains both "
+            f"the part's heading line, which begins `{heading}`"
+        ) in text
+        assert (
+            f"run `bar help {noun} <name>` for that part alone, where `<name>` is `<slug>` for the first part and `<slug>@N` for part N"
+        ) in text
+        assert f"its closing `— end {noun}: <slug> —` line appears in a tool result" not in text
         assert "in this transcript" not in text
         assert "`<slug>@2` is the next part of a long definition" in text
         assert not re.search(r"\b(tests?|code|files?|edits?|implementation)\b", text, re.I)
+
+
+def test_lookup_result_counts_only_as_the_command_printed_it():
+    """A program that runs the lookups can cut or filter their output; only bar's own output counts."""
+    from lib.metaPromptConfig import TOKEN_LOADING
+    assert (
+        "A tool result counts only as the `bar` command itself printed it, "
+        "not as output another program shortened, filtered, or rewrote."
+    ) in TOKEN_LOADING
 
 
 def test_composition_lookup_shares_the_token_lookup_stage():

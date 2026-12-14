@@ -9,9 +9,10 @@ import (
 )
 
 const (
-	// embedPageBudget is the byte budget of one page of embedded output. A single
-	// block larger than the budget stays whole on a page of its own.
-	embedPageBudget = 20000
+	// embedPageBudget is the byte budget of one page of embedded output, kept small
+	// enough that several pages joined into one tool result still fit common output
+	// limits. A single block larger than the budget stays whole on a page of its own.
+	embedPageBudget = 8000
 	// embedDoneLine ends the last page.
 	embedDoneLine = "All token definitions and composition rules are loaded."
 	// embedFooterAllowance reserves room for a page footer when packing.
@@ -170,6 +171,11 @@ func paginateEmbeddedPages(result *BuildResult, budget int, next func(page int, 
 	out := make([]string, len(pages))
 	for i, pg := range pages {
 		var b strings.Builder
+		if i > 0 {
+			// A page's first line names it, so a result that lost the start of a page
+			// lacks that page's line.
+			fmt.Fprintf(&b, "--- Page %d of %d begins ---\n", i+1, len(pages))
+		}
 		b.WriteString(strings.TrimRight(pg.text.String(), "\n"))
 		b.WriteString("\n")
 		body := b.String()

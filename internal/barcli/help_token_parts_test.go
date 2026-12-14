@@ -48,12 +48,16 @@ func TestHelpTokenEndLineAfterFinalPart(t *testing.T) {
 	}
 }
 
+// wantHelpTokenBudget keeps several lookups joined into one tool result under
+// common output limits, so a length cut is less likely to drop a part.
+const wantHelpTokenBudget = 8192
+
 // TestHelpTokenEveryCallWithinBudget specifies property [2].
 func TestHelpTokenEveryCallWithinBudget(t *testing.T) {
 	for _, out := range collectParts(t, "ground") {
 		body := strings.Split(out, "\nRemaining (not loaded):")[0]
-		if len(body) > defaultHelpTokenBudget {
-			t.Fatalf("call emitted %d bytes of block text, budget %d", len(body), defaultHelpTokenBudget)
+		if len(body) > wantHelpTokenBudget {
+			t.Fatalf("call emitted %d bytes of block text, budget %d", len(body), wantHelpTokenBudget)
 		}
 	}
 }

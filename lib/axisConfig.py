@@ -1186,6 +1186,9 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "guarantees, and the conditions under which it can be lost or corrupted.",
         "struct": "The response focuses on how parts of a system are arranged and related—dependencies, coordination, constraints, incentives, or organizing configurations—analyzing the internal "
         "topology of units.",
+        "sym": "The response focuses on what can be exchanged without making a difference. It names parts of the subject, or of what it describes, that can be swapped, reordered, or relabeled "
+        "without changing it for the purpose at hand, and what that sameness lets one conclude. It then names parts that look alike but cannot be exchanged, and what that difference "
+        "reveals.",
         "thing": "The response focuses on what entities are in view—objects, people, roles, systems, domains, or bounded units—and what is excluded.",
         "time": "The response focuses on when things occur and how they change over time—sequences, evolution, history, phases, or temporal dynamics.",
         "view": "The response focuses on how the subject appears from a specific role or positional perspective, making that viewpoint explicit without asserting it as definitive.",
@@ -1485,6 +1488,7 @@ AXIS_KEY_TO_LABEL: Dict[str, Dict[str, str]] = {
         "stable": "Stability and persistence of states",
         "storage": "Durable state and storage layer",
         "struct": "Arrangement and relationships",
+        "sym": "What can be exchanged without making a difference",
         "thing": "Entities and bounded units",
         "time": "Sequences and temporal change",
         "view": "Positional perspective",
@@ -1840,6 +1844,7 @@ AXIS_KEY_TO_KANJI: Dict[str, Union[Dict[str, str], Dict[str, Dict[str, str]]]] =
         "stable": "安",
         "storage": "庫",
         "struct": "造",
+        "sym": "称",
         "thing": "物",
         "time": "時",
         "view": "視",
@@ -2291,6 +2296,7 @@ AXIS_KEY_TO_ROUTING_CONCEPT: Dict[str, Dict[str, str]] = {
         "stable": "Self-maintaining, persistent states",
         "storage": "Durable state and storage layer",
         "struct": "Entities/boundaries",
+        "sym": "Symmetry and where it breaks",
         "thing": "Entities/boundaries",
         "time": "Sequences/change",
         "view": "Perspectives",
@@ -9042,6 +9048,10 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         "orbit": {
             "distinctions": [
                 {
+                    "note": "orbit (method) = the form behavior tends toward across varied starts; sym (scope) = which exchanges of parts leave the subject unchanged",
+                    "token": "sym",
+                },
+                {
                     "note": "simulation = project one scenario forward over time; orbit = vary starting conditions across many trajectories to find invariant attractor geometry",
                     "token": "simulation",
                 },
@@ -9576,6 +9586,10 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         },
         "rebase": {
             "distinctions": [
+                {
+                    "note": "rebase (method) = re-expresses every item under one new basis; sym (scope) = attends to which exchanges of parts make no difference",
+                    "token": "sym",
+                },
                 {
                     "note": "crystal = prescriptively restructures the artifact; rebase = descriptively re-expresses existing items under a new frame without altering them",
                     "token": "crystal",
@@ -11304,6 +11318,10 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         "motifs": {
             "distinctions": [
                 {
+                    "note": "motifs = forms that recur in several places; sym = parts that can trade places without making a difference",
+                    "token": "sym",
+                },
+                {
                     "note": "motifs = patterns that repeat across the system; struct = one system's internal arrangement",
                     "token": "struct",
                 },
@@ -11327,6 +11345,10 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         },
         "must": {
             "distinctions": [
+                {
+                    "note": "must = what the subject must always satisfy; sym = what can be exchanged within it without making a difference, and what cannot",
+                    "token": "sym",
+                },
                 {
                     "note": "must = the rules the subject must satisfy, which at the ends are its pre- and post-conditions; edges = the transition at each end, including the "
                     "starting condition, the stopping condition, and the handoff",
@@ -11480,6 +11502,10 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         "stable": {
             "distinctions": [
                 {
+                    "note": "stable = configurations that maintain themselves after a disturbance; sym = exchanges of parts that make no difference at all",
+                    "token": "sym",
+                },
+                {
                     "note": "stable = configurations that maintain themselves and what returns after a disturbance; cause = the links by which one thing produces another, "
                     "including one-way chains",
                     "token": "cause",
@@ -11624,6 +11650,40 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
                 "how do the parts relate",
                 "what holds it together",
                 "the coordination and constraints inside",
+            ],
+        },
+        "sym": {
+            "distinctions": [
+                {
+                    "note": "sym = what can be exchanged without making a difference, and what cannot; must = what the subject must always satisfy",
+                    "token": "must",
+                },
+                {
+                    "note": "sym = exchanges of parts that make no difference; stable = configurations that maintain themselves after a disturbance",
+                    "token": "stable",
+                },
+                {
+                    "note": "sym = parts that can trade places without making a difference; motifs = forms that recur in several places",
+                    "token": "motifs",
+                },
+                {
+                    "note": "sym (scope) = attends to which exchanges of parts make no difference; rebase (method) = re-expresses every item under one new basis",
+                    "token": "rebase",
+                },
+                {
+                    "note": "sym (scope) = which exchanges of parts leave the subject unchanged; orbit (method) = the form behavior tends toward across varied starts",
+                    "token": "orbit",
+                },
+            ],
+            "heuristics": [
+                "what symmetries does this have",
+                "without loss of generality",
+                "what can be swapped without changing anything",
+                "does the order matter",
+                "are these interchangeable",
+                "where does the symmetry break",
+                "which cases reduce to one",
+                "these look the same but are they really",
             ],
         },
         "thing": {

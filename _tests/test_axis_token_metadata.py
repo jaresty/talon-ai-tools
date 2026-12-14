@@ -340,6 +340,7 @@ class ScopeAxisMetadataTests(unittest.TestCase):
         "good",
         "jobs",
         "lag",
+        "sym",
         "mean",
         "motifs",
         "percept",
@@ -416,6 +417,36 @@ class ScopeAxisMetadataTests(unittest.TestCase):
         self.assertEqual(
             AXIS_KEY_TO_ROUTING_CONCEPT["scope"].get("lag"), "Feedback latency"
         )
+
+    def test_sym_definition_label_kanji_routing(self):
+        """sym focuses on what can be exchanged without making a difference, and where that fails."""
+        from lib.axisConfig import (
+            AXIS_KEY_TO_KANJI,
+            AXIS_KEY_TO_LABEL,
+            AXIS_KEY_TO_ROUTING_CONCEPT,
+            AXIS_KEY_TO_VALUE,
+        )
+
+        desc = AXIS_KEY_TO_VALUE["scope"].get("sym", "")
+        self.assertIn("what can be exchanged without making a difference", desc)
+        self.assertIn("parts that look alike but cannot be exchanged", desc)
+        self.assertEqual(
+            AXIS_KEY_TO_LABEL["scope"].get("sym"), "What can be exchanged without making a difference"
+        )
+        self.assertEqual(AXIS_KEY_TO_KANJI["scope"].get("sym"), "称")
+        self.assertEqual(
+            AXIS_KEY_TO_ROUTING_CONCEPT["scope"].get("sym"), "Symmetry and where it breaks"
+        )
+
+    def test_sym_reciprocal_distinctions(self):
+        """sym and its neighbours (must, stable, motifs, rebase, orbit) name each other."""
+        method_meta = _AXIS_TOKEN_METADATA.get("method", {})
+        targets = {d["token"] for d in self.meta.get("sym", {}).get("distinctions", [])}
+        for other in ("must", "stable", "motifs", "rebase", "orbit"):
+            with self.subTest(other=other):
+                self.assertIn(other, targets)
+                entry = self.meta.get(other) or method_meta.get(other, {})
+                self.assertIn("sym", {d["token"] for d in entry.get("distinctions", [])})
 
     def test_lag_reciprocal_distinctions(self):
         """lag and its neighbours (time, cause, lever, cost, pulse, pilot) name each other."""

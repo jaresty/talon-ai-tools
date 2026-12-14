@@ -76,7 +76,7 @@ def test_plain_token_loading_is_a_light_lookup_instruction():
     assert "Loaded:" not in text and "does not satisfy" not in text
     assert "invalidates the run" not in text
     assert not CJK.search(text)
-    assert len(text) < 1300, "raised from 1200 for the heading+ending loaded criterion and the as-printed result clause"
+    assert len(text) < 1700, "raised for the heading+ending criterion, the per-part as-printed clause, and the reason sentence"
 
 
 def test_plain_composition_loading_is_a_light_lookup_instruction():
@@ -285,16 +285,48 @@ def test_loading_defines_loaded_by_heading_and_ending_in_one_tool_result():
         assert not re.search(r"\b(tests?|code|files?|edits?|implementation)\b", text, re.I)
 
 
-def test_lookup_result_counts_only_as_the_command_printed_it():
-    """A program that runs the lookups can cut or filter their output; only bar's own output counts."""
-    from lib.metaPromptConfig import TOKEN_LOADING
-    assert (
-        "A tool result counts only as the `bar` command itself printed it, "
-        "not as output another program shortened, filtered, or rewrote."
-    ) in TOKEN_LOADING
-
-
 def test_composition_lookup_shares_the_token_lookup_stage():
     """loading-stage Ground property [2]: one lookup stage, not two competing 'before any other tool call' rules."""
     from lib.metaPromptConfig import COMPOSITION_LOADING
     assert "in the same lookup stage as the token definitions, before any other tool call" in COMPOSITION_LOADING
+
+
+REASON = (
+    "The definitions are this task's instructions: they change between versions, and a definition's later parts "
+    "often carry the steps and checks the response is held to, so knowing a token's name or an earlier version of "
+    "its text does not stand in for reading this text in full."
+)
+
+
+def test_loading_states_why_the_whole_text_is_read():
+    """Familiarity stood in for reading on pi; the reason names that case and rules it out."""
+    from lib.metaPromptConfig import TOKEN_LOADING, EMBED_LOADING
+    assert TOKEN_LOADING.startswith(REASON)
+    assert EMBED_LOADING.startswith(REASON)
+
+
+def test_embed_recovery_walks_forward_from_the_last_loaded_page():
+    """After a cut, a lost page's fetch command was printed on the page before it, which may be lost too."""
+    from lib.metaPromptConfig import EMBED_LOADING
+    assert (
+        "fetch that page again by running the `Next:` line of the last page loaded before it, "
+        "one page per tool call, and continue forward from there"
+    ) in EMBED_LOADING
+    assert "run again the `Next:` command that fetched that page" not in EMBED_LOADING
+
+
+def test_as_printed_applies_per_part_and_page():
+    """A page passed through whole still counts when other pages in the same result were cut."""
+    from lib.metaPromptConfig import TOKEN_LOADING, EMBED_LOADING
+    for text, unit, units in ((TOKEN_LOADING, "part", "parts"), (EMBED_LOADING, "page", "pages")):
+        assert (
+            f"A {unit} counts only if it arrived as `bar` printed it: a {unit} whose lines another program removed, "
+            f"filtered, or rewrote is not loaded, while a {unit} that arrived whole still counts when other {units} "
+            "in the same result were cut."
+        ) in text
+        assert "A tool result counts only as the `bar` command itself printed it" not in text
+
+
+def test_token_loading_shows_a_later_part_heading():
+    from lib.metaPromptConfig import TOKEN_LOADING
+    assert "(a later part's reads `# Token: <slug> (part N of M)`)" in TOKEN_LOADING

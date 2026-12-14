@@ -322,15 +322,19 @@ def first_meta_preview_line(meta_text: str) -> str:
 # standard token-loading ceremony with a plain lookup instruction; the checkable
 # record is the closing "## Token application" section, not the loading step.
 TOKEN_LOADING: str = (
+    "The definitions are this task's instructions: they change between versions, and a definition's later parts "
+    "often carry the steps and checks the response is held to, so knowing a token's name or an earlier version of "
+    "its text does not stand in for reading this text in full. "
     "Look up the definition of each token in the list below before any other tool call, whatever the call is for. "
     "Use `bar help token <slug>`; several slugs can go in one call: "
     "`bar help token <slug> <slug> ...`. "
     "A definition is loaded when, for each of its parts, one tool result that follows this build's output contains both "
-    "the part's heading line, which begins `# Token: <slug>`, and the line that ends that part: the next `# Token:` heading, "
+    "the part's heading line, which begins `# Token: <slug>` (a later part's reads `# Token: <slug> (part N of M)`), and the line that ends that part: the next `# Token:` heading, "
     "a `Remaining (not loaded): ...` line, or the closing `— end token: <slug> —` line, which ends the definition's last part. "
     "If a result lacks either line for a part, run `bar help token <name>` for that part alone, where `<name>` is `<slug>` "
     "for the first part and `<slug>@N` for part N. "
-    "A tool result counts only as the `bar` command itself printed it, not as output another program shortened, filtered, or rewrote. "
+    "A part counts only if it arrived as `bar` printed it: a part whose lines another program removed, filtered, or rewrote "
+    "is not loaded, while a part that arrived whole still counts when other parts in the same result were cut. "
     "If the output ends with a `Remaining (not loaded): ...` line, repeat the call with the remaining slugs "
     "until that line no longer appears; a name such as `<slug>@2` is the next part of a long definition. "
     "Once the definitions are in hand, go ahead with the task, use each token while writing the answer, and finish with the "
@@ -355,13 +359,18 @@ COMPOSITION_LOADING: str = (
 # multi-page build carries it; {done} is replaced with the continuation's terminal
 # line, so the instruction names the exact string that ends the sequence.
 EMBED_LOADING: str = (
+    "The definitions are this task's instructions: they change between versions, and a definition's later parts "
+    "often carry the steps and checks the response is held to, so knowing a token's name or an earlier version of "
+    "its text does not stand in for reading this text in full. "
     "This output is paged. Before any other tool call, run the command on the last `Next:` line of this output, "
     "then the command on the `Next:` line of that result, and continue until a tool result contains "
     "the exact line `{done}`. "
     "A page is loaded when one tool result contains both its first line, `--- Page N of M begins ---`, "
     "and its last line, which is a `Next:` line or `{done}`. "
-    "If a result lacks either line for a page, run again the `Next:` command that fetched that page. "
-    "A tool result counts only as the `bar` command itself printed it, not as output another program shortened, filtered, or rewrote. "
+    "If a result lacks either line for a page, fetch that page again by running the `Next:` line of the last page loaded before it, "
+    "one page per tool call, and continue forward from there. "
+    "A page counts only if it arrived as `bar` printed it: a page whose lines another program removed, filtered, or rewrote "
+    "is not loaded, while a page that arrived whole still counts when other pages in the same result were cut. "
     "Once pages 2 to M are all loaded, quote the `{done}` line before any other tool call."
 )
 

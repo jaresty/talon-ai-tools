@@ -174,3 +174,15 @@ func compositionGateParagraph(t *testing.T) string {
 	}
 	return rest
 }
+
+// TestHelpCompositionSingleLookupCarriesHeading: the loading rule counts a part only
+// with its heading in the result, so a one-name lookup must carry it too.
+func TestHelpCompositionSingleLookupCarriesHeading(t *testing.T) {
+	out, errOut, exit := runHelpComposition("gate+atomic")
+	if exit != 0 {
+		t.Fatalf("exit %d: %.200s", exit, errOut)
+	}
+	if !strings.HasPrefix(out, "# Composition: gate+atomic\n") {
+		t.Fatalf("single lookup must start with its heading, got %.60q", out)
+	}
+}

@@ -815,9 +815,9 @@ func runHelp(opts *cli.Config, stdout, stderr io.Writer) int {
 			skip:   opts.Skip,
 			budget: opts.MaxBytes,
 			render: func(w io.Writer, name string) error { return renderHelpComposition(w, grammar, name) },
-			// A lone name keeps its historical bare form; a batch labels each
-			// block so the caller can tell where one ends and the next begins.
-			label: len(operands) > 1,
+			// Every block is labelled, a lone name included: the loading rule counts
+			// a part only when its heading appears in the same result as its end.
+			label: true,
 		})
 	case "dispatch":
 		sequenceName := ""

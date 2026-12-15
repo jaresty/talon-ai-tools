@@ -341,6 +341,7 @@ class ScopeAxisMetadataTests(unittest.TestCase):
         "jobs",
         "lag",
         "swap",
+        "same",
         "mean",
         "motifs",
         "percept",
@@ -417,6 +418,33 @@ class ScopeAxisMetadataTests(unittest.TestCase):
         self.assertEqual(
             AXIS_KEY_TO_ROUTING_CONCEPT["scope"].get("lag"), "Feedback latency"
         )
+
+    def test_same_definition_label_kanji_routing(self):
+        """same focuses on what makes something one and the same entity."""
+        from lib.axisConfig import (
+            AXIS_KEY_TO_KANJI,
+            AXIS_KEY_TO_LABEL,
+            AXIS_KEY_TO_ROUTING_CONCEPT,
+            AXIS_KEY_TO_VALUE,
+        )
+
+        desc = AXIS_KEY_TO_VALUE["scope"].get("same", "")
+        self.assertIn("what makes something one and the same", desc)
+        self.assertIn("a pair from the subject that looks alike but is two", desc)
+        self.assertEqual(AXIS_KEY_TO_LABEL["scope"].get("same"), "Identity and sameness")
+        self.assertEqual(AXIS_KEY_TO_KANJI["scope"].get("same"), "同")
+        self.assertEqual(
+            AXIS_KEY_TO_ROUTING_CONCEPT["scope"].get("same"), "Identity and sameness"
+        )
+
+    def test_same_reciprocal_distinctions(self):
+        """same and its neighbours (thing, swap, stable, mean) name each other."""
+        targets = {d["token"] for d in self.meta.get("same", {}).get("distinctions", [])}
+        for other in ("thing", "swap", "stable", "mean"):
+            with self.subTest(other=other):
+                self.assertIn(other, targets)
+                entry = self.meta.get(other, {})
+                self.assertIn("same", {d["token"] for d in entry.get("distinctions", [])})
 
     def test_swap_definition_label_kanji_routing(self):
         """swap focuses on what can be exchanged without making a difference, and where that fails."""

@@ -923,6 +923,9 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "bear on that exchange.",
         "relations": "The response treats the connections between entities as the primary object of study. It names each relationship type present, characterizes what each type asserts, and "
         "examines how the relationship structure as a whole enables or constrains the entities it connects.",
+        "same": "The response focuses on what makes something one and the same. It names the criterion by which two encounters count as one entity rather than two alike, and whose criterion it is "
+        "where parties differ. It then names a pair from the subject that looks alike but is two under that criterion, a change the entity survives, a change that ends it, and where one "
+        "entity wears several forms or one form covers several.",
         "stable": "The response focuses on equilibrium, persistence, and self-reinforcing states within a system—identifying configurations that maintain themselves, and the properties preserved "
         "as the system changes — what returns to itself after a disturbance.",
         "storage": "The response focuses on the storage dimension — what state or output must survive beyond the current operation, what medium it is stored in, the lifetime and recovery "
@@ -1228,6 +1231,7 @@ AXIS_KEY_TO_LABEL: Dict[str, Dict[str, str]] = {
         "percept": "Perceptual presentation and attention",
         "product": "Who it serves, what they need and receive",
         "relations": "Connections between entities as primary object",
+        "same": "Identity and sameness",
         "stable": "Stability and persistence of states",
         "storage": "Durable state and storage layer",
         "struct": "Arrangement and relationships",
@@ -1584,6 +1588,7 @@ AXIS_KEY_TO_KANJI: Dict[str, Union[Dict[str, str], Dict[str, Dict[str, str]]]] =
         "percept": "覚",
         "product": "商",
         "relations": "縁",
+        "same": "同",
         "stable": "安",
         "storage": "庫",
         "struct": "造",
@@ -2036,6 +2041,7 @@ AXIS_KEY_TO_ROUTING_CONCEPT: Dict[str, Dict[str, str]] = {
         "percept": "Perceptual presentation",
         "product": "Audience and value exchange",
         "relations": "Connections / relationships between things",
+        "same": "Identity and sameness",
         "stable": "Self-maintaining, persistent states",
         "storage": "Durable state and storage layer",
         "struct": "Entities/boundaries",
@@ -11018,6 +11024,10 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         "mean": {
             "distinctions": [
                 {
+                    "note": "mean = how something is understood, defined, or categorized; same = which one it is and what makes it that one",
+                    "token": "same",
+                },
+                {
                     "note": "mean = conceptual framing before evaluation; good = how to judge quality",
                     "token": "good",
                 },
@@ -11242,8 +11252,47 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
                 "I care about the links, not just the nodes",
             ],
         },
+        "same": {
+            "distinctions": [
+                {
+                    "note": "same = what makes an entity one and the same across encounters; thing = which entities are in view",
+                    "token": "thing",
+                },
+                {
+                    "note": "same = whether two encounters are one entity, even when two entities are exchangeable; swap = exchanges that make no difference for the purpose at hand",
+                    "token": "swap",
+                },
+                {
+                    "note": "same = which changes an entity survives as itself and which make it a different one; stable = configurations that maintain themselves after a "
+                    "disturbance",
+                    "token": "stable",
+                },
+                {
+                    "note": "same = which one it is and what makes it that one; mean = how something is understood, defined, or categorized",
+                    "token": "mean",
+                },
+            ],
+            "heuristics": [
+                "is this the same one",
+                "same thing or just alike",
+                "identity",
+                "what makes it the same",
+                "is it still the same after the change",
+                "equality vs identity",
+                "are these duplicates",
+                "one thing under two names",
+                "two things under one name",
+                "ship of Theseus",
+                "when does it become a different one",
+            ],
+        },
         "stable": {
             "distinctions": [
+                {
+                    "note": "stable = configurations that maintain themselves after a disturbance; same = which changes an entity survives as itself and which make it a different "
+                    "one",
+                    "token": "same",
+                },
                 {
                     "note": "stable = configurations that maintain themselves after a disturbance; swap = exchanges of parts that make no difference at all",
                     "token": "swap",
@@ -11398,6 +11447,10 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         "swap": {
             "distinctions": [
                 {
+                    "note": "swap = exchanges that make no difference for the purpose at hand; same = whether two encounters are one entity, even when two entities are exchangeable",
+                    "token": "same",
+                },
+                {
                     "note": "swap = what can be exchanged without making a difference, and what cannot; must = what the subject must always satisfy",
                     "token": "must",
                 },
@@ -11431,6 +11484,10 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         },
         "thing": {
             "distinctions": [
+                {
+                    "note": "thing = which entities are in view; same = what makes an entity one and the same across encounters",
+                    "token": "same",
+                },
                 {
                     "note": "thing = what entities exist and their boundaries; lacuna = what the present entities imply but do not include",
                     "token": "lacuna",

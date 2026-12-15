@@ -42,19 +42,6 @@ def test_falsify_atomic_entry_present():
     assert len(prose) > 0
 
 
-def test_falsify_atomic_carries_round_trip_economy():
-    """falsify+atomic must name the round-trip economy without aggregating per-assertion observations."""
-    prose = _get_entry("falsify+atomic")
-    assert "one round-trip per step" in prose
-    assert "does not aggregate the observations" in prose
-
-
-def test_falsify_atomic_is_economy_not_skip_licence():
-    """The economy must not read as a licence to skip constructing an unestablished sequence."""
-    prose = _get_entry("falsify+atomic")
-    assert "not a licence to skip constructing the sequence" in prose
-
-
 def test_atomic_ground_entry_absent():
     """atomic+ground composition entry was removed."""
     assert _get_entry("atomic+ground") is None

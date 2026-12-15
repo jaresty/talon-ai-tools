@@ -133,7 +133,7 @@ func TestHelpCompositionUnknownOperandReported(t *testing.T) {
 // TestHelpCompositionSkipAppliesPerOperand specifies that --skip is evaluated against
 // each operand: the matching one collapses, the other renders in full (Ground property 8).
 func TestHelpCompositionSkipAppliesPerOperand(t *testing.T) {
-	phrase := "when the assertions or their perturbations are not yet established"
+	phrase := "The script is not retained"
 	out, errOut, exit := runHelpComposition("falsify+atomic", "gate+atomic", "--skip", phrase)
 	if exit != 0 {
 		t.Fatalf("expected exit 0, got %d: %.200s", exit, errOut)

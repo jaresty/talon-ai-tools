@@ -26,22 +26,7 @@ COMPOSITIONS: list[dict[str, Any]] = [
     {
         "name": "falsify+atomic",
         "tokens": ["falsify", "atomic"],
-        "prose": (
-            "falsify + atomic: when a falsification sequence's assertions, perturbations, and "
-            "expected discriminating results are already established, the "
-            "observe → perturb → observe → restore → observe cycle for a given assertion may be "
-            "driven from a single script so all its results return in one execution rather than "
-            "one round-trip per step. That runner is ephemeral orchestration over the "
-            "already-established guards — it is scratch tooling, not a durable artifact to "
-            "retain: the guards it drives are what persist, the runner itself is discarded after "
-            "the batched observations are recorded. Each perturb/restore pair still witnesses "
-            "its own assertion — the runner does not aggregate the observations, it only "
-            "collapses the round-trips — and the resulting records witness the same as any "
-            "addressable execution. This is an economy for an already-established sequence, not "
-            "a licence to skip constructing the sequence: when the assertions or their "
-            "perturbations are not yet established, construct them one observable step at a time "
-            "as usual."
-        ),
+        "prose": "When falsify and atomic are both active, Check(A) = not found for every A in a set N ⊆ E may be resolved by one script that, for each A ∈ N, changes a to a′ with res_A(G(a′)) = fail ∧ ∀B ≠ A: res_B(G(a′)) = pass, applies G, restores a, applies G, and prints each record with A's identity. Each printed record is a record of G on a for the Record check of its A. A change that fails more than one assertion witnesses none of them. The script is not retained; the guards it drives are.",
     },
     {
         "name": "falsify+chain",

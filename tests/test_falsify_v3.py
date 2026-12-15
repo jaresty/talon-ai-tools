@@ -25,7 +25,7 @@ def test_formal_targets_lead():
     assert "E = { A : res_A(r₀) ≠ ⊥ }" in text
     assert "Witness(A) ⇔ ∃ ℓ: Cites(ℓ, A), where the record in ℓ's pass slot is the last record" in text
     assert "Structural(A) ⇔ no admissible change to a changes res_A" in text
-    assert "Complete ⇔ ∀A ∈ E: Witness(A) ∨ Structural(A), and the last Overreach line is 'Overreach: not found'" in text
+    assert "Complete ⇔ ∀A ∈ E: Witness(A) ∨ Structural(A), ∀ behavioral A ∈ E: Check(A) = found, and the last Overreach line is 'Overreach: not found'" in text
 
 
 def test_lines_carry_quoted_values():
@@ -47,7 +47,7 @@ def test_perturbation_is_on_the_artifact_itself():
 
 def test_short_and_domain_agnostic():
     text = _text()
-    assert len(text) < 4000
+    assert len(text) < 4500
     for s in re.split(r"(?<=[.;])\s+", text):
         assert not AGNOSTIC.search(s), s
 
@@ -69,3 +69,11 @@ def test_witness_is_defined_by_cited_records():
     assert "Cites(ℓ, A) ⇔ for each slot σ ∈ {fail, pass} of Failure line ℓ: σ names a record r of G on a, quote(σ) ⊑ text(r), and res_A(r) = σ" in text
     assert "Witness(A) ⇔ ∃ ℓ: Cites(ℓ, A)" in text
     assert "a slot describing a state that was not run names no record, so its assertion is Unwitnessed" in text
+
+
+def test_record_check_corrective_protocol_is_formal():
+    text = _text()
+    assert "Check(A) is the last line 'Record check: \"<A>\" — fail: found — <tool call> \"<quoted result line>\"' or 'Record check: \"<A>\" — fail: not found' before the terminal" in text
+    assert "found ⇔ the quoted line ⊑ that tool call's record of G on a ∧ it reports A failing" in text
+    assert "Check(A) = not found ⇒ change a to a′ with res_A(G(a′)) = fail ∧ ∀B ≠ A: res_B(G(a′)) = pass, apply G, restore a, apply G, and write a new Record check for A" in text
+    assert "∀ behavioral A ∈ E: Check(A) = found" in text

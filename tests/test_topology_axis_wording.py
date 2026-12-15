@@ -18,3 +18,17 @@ def test_topology_axis_drops_reasoning_externalisation_wording():
     desc = AXIS_KEY_TO_AXIS_DESC["topology"]
     assert "reasoning is externalised" not in desc
     assert "must therefore be visible in the output" not in desc
+
+
+def test_method_axis_describes_the_work_not_the_thinking():
+    desc = AXIS_KEY_TO_AXIS_DESC["method"]
+    assert desc.startswith("Approach — how the work is carried out.")
+    assert "its steps are performed rather than summarized" in desc
+    assert "A record that a step is complete counts only when the evidence it relies on appears in the transcript." in desc
+    assert "how to think through the problem" not in desc and "planning and intermediate steps" not in desc
+
+
+def test_preamble_is_not_a_first_person_request():
+    from lib.metaPromptConfig import PREAMBLE
+    assert PREAMBLE.startswith("Responses end with a short note on how each token shaped the work.")
+    assert "I want my responses" not in PREAMBLE

@@ -2098,9 +2098,9 @@ AXIS_KEY_TO_AXIS_DESC: Dict[str, str] = {
     "describes the conceptual organisation within that format. Where the channel has a construct that can carry the form, the form is expressed through that construct rather than as prose "
     "alongside the artifact; where it has none, the form's content goes in a block adjacent to the artifact. A composition rule for the specific pair governs over this default.",
     "intent": "The purpose of the response — the motivation the speaker has.",
-    "method": "Reasoning approach — how to think through the problem. Up to five can be combined. A method governs planning and intermediate steps, not only the final output. A method's steps are "
-    "carried out, not replaced by a summary, paraphrase, or key principles derived from them. How much a method step is compressed is set by the completeness token, never by how obvious the "
-    "conclusion seems. Where a method has the response record that a step is complete, that record stands in for the step only when the evidence it relies on appears in the transcript.",
+    "method": "Approach — how the work is carried out. Up to five can be combined. A method shapes how the task is done, not only the final output; its steps are performed rather than summarized. How "
+    "much a step is compressed is set by the completeness token, never by how obvious the result seems. A record that a step is complete counts only when the evidence it relies on appears in "
+    "the transcript.",
     "persona": "Communication style — who speaks, for whom, and in what tone.",
     "persona_preset": "A bundled preset combining voice, audience, and tone in one choice.",
     "scope": "Which dimension of the topic to focus on (entities, structure, meaning, actions, quality). Up to three.",

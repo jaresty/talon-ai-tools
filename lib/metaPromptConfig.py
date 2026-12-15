@@ -204,7 +204,7 @@ def prompt_reference_key_as_text() -> str:
     return "".join(parts)
 
 PREAMBLE: str = (
-    "I want my responses to end with a short record of how each token shaped the answer. "
+    "Responses end with a short note on how each token shaped the work. "
     "The axis and token definitions below are the ones to use."
 )
 

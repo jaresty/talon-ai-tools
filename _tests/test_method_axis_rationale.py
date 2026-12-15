@@ -3,9 +3,8 @@ import re
 
 from lib.axisConfig import AXIS_KEY_TO_AXIS_DESC, AXIS_KEY_TO_VALUE
 
-OBVIOUS = "How much a method step is compressed is set by the completeness token, never by how obvious the conclusion seems."
-RECORD = ("Where a method has the response record that a step is complete, that record stands in for the step "
-          "only when the evidence it relies on appears in the transcript.")
+OBVIOUS = "How much a step is compressed is set by the completeness token, never by how obvious the result seems."
+RECORD = "A record that a step is complete counts only when the evidence it relies on appears in the transcript."
 
 
 def test_p1_obviousness_does_not_set_compression():
@@ -27,7 +26,7 @@ def test_p4_rationale_is_domain_agnostic():
         assert not re.search(r"\b(tests?|implementation|code|files?|edits?)\b", s, re.I)
 
 GATING = "is not deferred to reach the task faster"
-NOSUMMARY = "carried out, not replaced by a summary, paraphrase, or key principles derived from them"
+NOSUMMARY = "are performed rather than summarized"
 
 
 def test_p3_no_summary_rule_without_axis_gate():

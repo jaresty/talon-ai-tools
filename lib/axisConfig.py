@@ -499,12 +499,12 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "each slot σ ∈ {fail, pass} of Failure line ℓ: σ names a record r of G on a, quote(σ) ⊑ text(r), and res_A(r) = σ, where ⊑ is verbatim containment; a slot describing a state "
         "that was not run names no record, so its assertion is Unwitnessed; - Witness(A) ⇔ ∃ ℓ: Cites(ℓ, A), where the record in ℓ's pass slot is the last record and shows a as "
         "delivered; - Structural(A) ⇔ no admissible change to a changes res_A; any other assertion is behavioral; - Minimal(a) ⇔ every attempted smaller artifact a′ has a record of G "
-        'in which some res_A = fail; - Check(A) is the last line \'Record check: "<A>" — fail: found — <tool call> "<quoted result line>"\' or \'Record check: "<A>" — fail: not '
-        "found' before the terminal, where found ⇔ the quoted line ⊑ that tool call's record of G on a ∧ it reports A failing; - Check(A) = not found ⇒ change a to a′ with "
-        "res_A(G(a′)) = fail ∧ ∀B ≠ A: res_B(G(a′)) = pass, apply G, restore a, apply G, and write a new Record check for A; - Complete ⇔ ∀A ∈ E: Witness(A) ∨ Structural(A), ∀ "
-        "behavioral A ∈ E: Check(A) = found, and the last Overreach line is 'Overreach: not found' with its quoted failing result. Write 'Artifact: <identifier of a>' and 'Guard "
-        "record: <the tool call that produced r₀>', then one 'Assertion: <verbatim>' line per member of E, quoted from r₀; the number of Assertion lines equals the number of "
-        "assertions r₀ reports. Each record cited below names the tool call that produced it, applies G to the identifier on the Artifact line, and quotes A's result line from it "
+        'in which some res_A = fail; - Check(A) is the last line \'Record check: "<A>" — failing run: found — <tool call> "<quoted line reporting A failing>"\' or \'Record check: '
+        "\"<A>\" — failing run: not found' before the terminal, where found ⇔ the quoted line ⊑ that tool call's record of G on a ∧ it reports A failing; - Check(A) = not found ⇒ "
+        "change a to a′ with res_A(G(a′)) = fail ∧ ∀B ≠ A: res_B(G(a′)) = pass, apply G, restore a, apply G, and write a new Record check for A; - Complete ⇔ ∀A ∈ E: Witness(A) ∨ "
+        "Structural(A), ∀ behavioral A ∈ E: Check(A) = found, and the last Overreach line is 'Overreach: not found' with its quoted failing result. Write 'Artifact: <identifier of a>' "
+        "and 'Guard record: <the tool call that produced r₀>', then one 'Assertion: <verbatim>' line per member of E, quoted from r₀; the number of Assertion lines equals the number "
+        "of assertions r₀ reports. Each record cited below names the tool call that produced it, applies G to the identifier on the Artifact line, and quotes A's result line from it "
         "verbatim. When a already passes A, change a itself minimally, at the identifier on the Artifact line and not in a copy, so that A alone fails, apply G, restore a, and apply G "
         'again. Each verdict is one line and records the values it depends on: - \'Failure: assertion "<A>" — fail: <record> "<A\'s quoted result line>" / pass: <record> "<A\'s quoted '
         'result line>"\'; - \'Unobservable: assertion "<A>" — structural: <why no admissible change to a changes res_A>\'; - \'Unwitnessed: assertion "<A>" — observation unavailable: '

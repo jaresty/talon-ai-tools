@@ -73,7 +73,7 @@ def test_witness_is_defined_by_cited_records():
 
 def test_record_check_corrective_protocol_is_formal():
     text = _text()
-    assert "Check(A) is the last line 'Record check: \"<A>\" — fail: found — <tool call> \"<quoted result line>\"' or 'Record check: \"<A>\" — fail: not found' before the terminal" in text
+    assert "Check(A) is the last line 'Record check: \"<A>\" — failing run: found — <tool call> \"<quoted line reporting A failing>\"' or 'Record check: \"<A>\" — failing run: not found' before the terminal" in text
     assert "found ⇔ the quoted line ⊑ that tool call's record of G on a ∧ it reports A failing" in text
     assert "Check(A) = not found ⇒ change a to a′ with res_A(G(a′)) = fail ∧ ∀B ≠ A: res_B(G(a′)) = pass, apply G, restore a, apply G, and write a new Record check for A" in text
     assert "∀ behavioral A ∈ E: Check(A) = found" in text

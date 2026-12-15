@@ -41,6 +41,10 @@ print('\n'.join(lines))
   fi
 fi
 
+echo "=== Definition loading (a run is void unless every definition arrived whole) ==="
+python3 "$(dirname "$0")/load_checks.py" "$(dirname "$TRANSCRIPT")/transcript.jsonl"
+echo ""
+
 echo "=== Sentinel extraction (three-gate falsify): scenario $SCENARIO ==="
 echo ""
 

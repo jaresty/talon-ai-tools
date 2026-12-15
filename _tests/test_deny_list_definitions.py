@@ -54,12 +54,11 @@ CLEARED = {
         "A response in which a point meets the trigger emits an invocation whose disposition lines establish that its frame set was chosen rather than inherited.",
     ),
     ("method", "falsify"): (
-        "'Overreach: not found' is a claim that no such reduction exists, so it is valid only after an attempted reduction",
-        "completeness is read from the matching of each enumerated Assertion line to its outcome line",
-        "coverage is complete exactly when every enumerated Assertion line has a matching outcome line",
-        "a verdict is valid only when it cites a qualifying result record",
-        "Gate 1 ends with an 'Overreach: found — <modification or path>', 'Overreach: not found', or 'Overreach: untested — observation unavailable' line, which appears in the transcript before 'Coverage:'.",
-        "an assertion carrying an 'Unwitnessed: assertion \"<verbatim assertion>\" — observation unavailable' line is open and takes 'Coverage: incomplete — observation unavailable'",
+        "Complete ⇔ ∀A ∈ E: Witness(A) ∨ Structural(A), and the last Overreach line is 'Overreach: not found' with its quoted failing result.",
+        "the number of Assertion lines equals the number of assertions r₀ reports.",
+        "A line's verdict follows from the values it quotes:",
+        "an 'Overreach: not found' line whose quoted result shows every assertion passing is 'Overreach: found'.",
+        "a guard that can be applied and has not been is applied;",
     ),
     ("method", "ground"): (
         "This evaluation precedes any action that produces or modifies the requested outcome or a mechanism that observes it;",

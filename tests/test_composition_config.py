@@ -307,7 +307,7 @@ def test_ground_falsify_adequacy_provenance_and_foreign_key():
 def test_ground_falsify_p11_assertion_tagged_with_property():
     """P11: each enumerated assertion must name the retained Pᵢ it tests."""
     prose = _get_entry("ground+falsify")
-    assert "tag each 'Assertion:' line enumerated in Gate 2 with the retained Pᵢ" in prose
+    assert "tag each 'Assertion:' line enumerated by falsify's Witness step with the retained Pᵢ" in prose
 
 
 def test_ground_falsify_p11_bijection_both_directions():

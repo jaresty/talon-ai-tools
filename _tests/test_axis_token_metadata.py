@@ -1050,7 +1050,7 @@ class MethodAxisMetadataTests(unittest.TestCase):
         falsify = self.meta.get("falsify", {})
         definition = falsify.get("definition", "")
         self.assertIn(
-            "The relative order of observation, guard establishment, and artifact implementation does not affect whether the assertion is witnessed.",
+            "The order in which guard, artifact, and records are produced does not matter.",
             definition,
         )
         self.assertNotIn("before it is closed", definition)
@@ -1061,7 +1061,7 @@ class MethodAxisMetadataTests(unittest.TestCase):
         """A witness may come from another worker when its provenance is retained."""
         definition = self.meta.get("falsify", {}).get("definition", "")
         self.assertIn(
-            "A qualifying observation record may originate in the current execution or an addressable parent, child, or sibling execution",
+            "a record may come from this execution or an addressable parent, child, or sibling execution",
             definition,
         )
 

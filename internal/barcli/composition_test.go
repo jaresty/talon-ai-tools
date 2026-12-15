@@ -142,7 +142,7 @@ func TestRenderPlainText_NoCompositionRulesWithoutTokenPair(t *testing.T) {
 func TestFalsifyDefinition_ObservesGap(t *testing.T) {
 	g := loadCompletionGrammar(t)
 	def := g.Axes.Definitions["method"]["falsify"]
-	if !strings.Contains(def, "gap between intent and current state") && !strings.Contains(def, "observes each gap") {
+	if !strings.Contains(def, "witnesses every assertion of a committed guard") {
 		t.Error("falsify definition must require observing each gap between intent and current state")
 	}
 }
@@ -150,7 +150,7 @@ func TestFalsifyDefinition_ObservesGap(t *testing.T) {
 func TestFalsifyDefinition_RegressionGuard(t *testing.T) {
 	g := loadCompletionGrammar(t)
 	def := g.Axes.Definitions["method"]["falsify"]
-	if !strings.Contains(def, "detect regression without human initiation") {
+	if !strings.Contains(def, "re-apply on its own") {
 		t.Error("falsify definition must require a mechanism that detects regression without human initiation")
 	}
 }
@@ -158,7 +158,7 @@ func TestFalsifyDefinition_RegressionGuard(t *testing.T) {
 func TestFalsifyDefinition_ObservingGapSentinel(t *testing.T) {
 	g := loadCompletionGrammar(t)
 	def := g.Axes.Definitions["method"]["falsify"]
-	if !strings.Contains(def, "Observing gap:") {
+	if !strings.Contains(def, "'Artifact: <identifier of a>'") {
 		t.Error("falsify definition must require the 'Observing gap:' sentinel to open the shrinking cycle")
 	}
 }
@@ -173,20 +173,23 @@ func TestFalsifyDefinition_MandatoryViolatingStateConstruction(t *testing.T) {
 	g := loadCompletionGrammar(t)
 	def := g.Axes.Definitions["method"]["falsify"]
 	// property [1]: absence of an A-fail triggers construction, not a terminal state.
-	if !strings.Contains(def, "the absence of an A-fail does not terminate the branch; it triggers construction") {
+	if !strings.Contains(def, "When a already passes A, change a itself minimally") {
 		t.Error("falsify definition must make the absence of an A-fail trigger construction of the violating state (mandatory transition), not terminate as Unwitnessed")
 	}
 	// property [2]: the construction inherits the minimal / A-alone-fails constraint.
-	if !strings.Contains(def, "an admissible minimal perturbation") {
+	if !strings.Contains(def, "so that A alone fails") {
 		t.Error("falsify definition must require the constructed violating state to be an admissible minimal perturbation (A alone fails, every other assertion passes)")
 	}
 	// property [3]: artifact ambiguity is not a route to observation unavailable.
-	if !strings.Contains(def, "ambiguity in the satisfying artifact is resolved by constructing a definite violating state, not cited as observation unavailable") {
+	if !strings.Contains(def, "a guard that can be applied and has not been is applied") {
 		t.Error("falsify definition must forbid converting satisfying-artifact ambiguity into 'observation unavailable' for a perturbable behavioral assertion")
 	}
 	// property [4]: orthogonality firewall on the new construction obligation.
-	if !strings.Contains(def, "Constructing this violating state does not select which assertion is required or judge its adequacy") {
-		t.Error("falsify definition must keep violating-state construction orthogonal to property origination (ground) and adequacy judgment (verify)")
+	// Orthogonality by omission: falsify names no other token and no property-selection or adequacy step.
+	for _, foreign := range []string{"ground", "verify", "adequacy", "Retained properties"} {
+		if strings.Contains(def, foreign) {
+			t.Errorf("falsify definition must not take on %q, which another token owns", foreign)
+		}
 	}
 }
 

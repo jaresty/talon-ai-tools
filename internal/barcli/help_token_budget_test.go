@@ -122,7 +122,7 @@ func TestHelpTokenBudgetStopsOnlyWhenNextWouldExceed(t *testing.T) {
 	if !strings.Contains(out, "# Token: full") || len(footerLines(out)) != 0 {
 		t.Fatalf("expected a second block that still fits to be emitted without a footer")
 	}
-	out, _, _ = runHelpToken(t, "falsify", "witness", "gate")
+	out, _, _ = runHelpToken(t, "falsify", "shoshin", "hollow", "quiz", "witness", "gate")
 	if !strings.Contains(out, "# Token: falsify") {
 		t.Fatalf("expected the first block to be emitted")
 	}

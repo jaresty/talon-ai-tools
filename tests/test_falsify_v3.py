@@ -75,5 +75,19 @@ def test_record_check_corrective_protocol_is_formal():
     text = _text()
     assert "Check(A) is the last line 'Record check: \"<A>\" — failing run: found — <tool call> \"<quoted line reporting A failing>\"' or 'Record check: \"<A>\" — failing run: not found' before the terminal" in text
     assert "found ⇔ the quoted line ⊑ that tool call's record of G on a ∧ it reports A failing" in text
-    assert "Check(A) = not found ⇒ change a to a′ with res_A(G(a′)) = fail ∧ ∀B ≠ A: res_B(G(a′)) = pass, apply G, restore a, apply G, and write a new Record check for A" in text
+    assert "Check(A) = not found ⇒" not in text
     assert "∀ behavioral A ∈ E: Check(A) = found" in text
+
+
+def test_construction_is_triggered_by_record_state():
+    text = _text()
+    assert "F(A) = { r of G on a : res_A(r) = fail } and P(A) = { r of G on a : res_A(r) = pass }" in text
+    assert "F(A) = ∅ ⇒ the next action on A is a change of a to a′ with res_A(G(a′)) = fail ∧ ∀B ≠ A: res_B(G(a′)) = pass, then apply G" in text
+    assert "no line about A establishes membership in F(A) or P(A)" in text
+
+
+def test_baseline_observation_before_first_change():
+    text = _text()
+    assert "a will be changed ∧ G exists ⇒ before the first change to a, apply G to a and retain its record r_base" in text
+    assert "r_base ∈ F(A) for every A with res_A(r_base) = fail" in text
+    assert "not an order on writing guards and artifacts" in text

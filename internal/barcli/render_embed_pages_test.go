@@ -377,6 +377,7 @@ func TestPagesCarryNoFetchHints(t *testing.T) {
 
 // [10]
 func TestSplitPartsCutAtBoundaries(t *testing.T) {
+	withOversizedGround(t)
 	rows, proses := embedBlockTexts(embedCraftResult(t))
 	blocks := append(append([]string{}, rows...), proses...)
 	for _, sel := range embedSelectors {

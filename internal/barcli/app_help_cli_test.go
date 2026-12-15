@@ -1018,12 +1018,12 @@ func TestHelpTokenSkipNoMatchEmitsFullOutput(t *testing.T) {
 func TestHelpCompositionSkipMatchEmitsConfirmation(t *testing.T) {
 	stdout := &bytes.Buffer{}
 	stderr := &bytes.Buffer{}
-	exit := Run([]string{"help", "composition", "ground+falsify", "--skip", "Ground properties:"}, os.Stdin, stdout, stderr)
+	exit := Run([]string{"help", "composition", "ground+falsify", "--skip", "Retained properties:"}, os.Stdin, stdout, stderr)
 	if exit != 0 {
 		t.Fatalf("expected exit 0, got %d; stderr: %s", exit, stderr.String())
 	}
 	out := stdout.String()
-	want := "# Composition: ground+falsify (confirmed: \"Ground properties:\")\n"
+	want := "# Composition: ground+falsify (confirmed: \"Retained properties:\")\n"
 	if out != want {
 		t.Errorf("composition skip match: got %q, want %q", out, want)
 	}

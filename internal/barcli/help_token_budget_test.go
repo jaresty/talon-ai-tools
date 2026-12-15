@@ -2,6 +2,7 @@ package barcli
 
 import (
 	"bytes"
+	"fmt"
 	"os"
 	"strings"
 	"testing"
@@ -14,6 +15,19 @@ func runHelpToken(t *testing.T, args ...string) (string, string, int) {
 	stderr := &bytes.Buffer{}
 	exit := Run(append([]string{"help", "token"}, args...), os.Stdin, stdout, stderr)
 	return stdout.String(), stderr.String(), exit
+}
+
+// withOversizedGround replaces ground's definition with a synthetic one larger than the
+// part limit, so budget and part-splitting tests keep an oversized block now that no
+// shipped definition exceeds the limit.
+func withOversizedGround(t *testing.T) {
+	t.Helper()
+	var b strings.Builder
+	for i := 0; b.Len() < 28000; i++ {
+		fmt.Fprintf(&b, "The response states oversized fixture sentence %d. ", i)
+	}
+	t.Setenv(envGrammarPath, "")
+	t.Setenv(envExtraGrammarPath, writeTemp(t, "method:\n  ground:\n    definition: \""+strings.TrimSpace(b.String())+"\"\n", ".yaml"))
 }
 
 const remainingPrefix = "Remaining (not loaded):"
@@ -38,6 +52,7 @@ func lastNonEmptyLine(out string) string {
 // naming the unprinted tokens in order plus the exact rerun command, and exits 0
 // (Ground properties 1, 3, 4, 5).
 func TestHelpTokenBudgetPartialBatchFooter(t *testing.T) {
+	withOversizedGround(t)
 	out, errOut, exit := runHelpToken(t, "witness", "ground", "gate")
 	if exit != 0 {
 		t.Fatalf("expected exit 0 on a partial batch, got %d: %s", exit, errOut)
@@ -67,6 +82,7 @@ func TestHelpTokenBudgetPartialBatchFooter(t *testing.T) {
 // delivered as its first part, with the footer naming its next part before later operands
 // (help-parts Ground property [2], superseding whole-block emission of oversized definitions).
 func TestHelpTokenBudgetOversizedFirstSplitIntoParts(t *testing.T) {
+	withOversizedGround(t)
 	out, errOut, exit := runHelpToken(t, "ground", "witness")
 	if exit != 0 {
 		t.Fatalf("expected exit 0, got %d: %s", exit, errOut)

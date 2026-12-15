@@ -262,7 +262,7 @@ def test_ground_falsify_p29_adequacy_verdict_is_three_way():
     prose = _get_entry("ground+falsify")
     assert "Adequacy: refuted" in prose
     assert "Adequacy: established" in prose
-    assert "Adequacy: untested — property [N]: no distinguishing state constructed" in prose
+    assert "Adequacy: untested — Pᵢ: no distinguishing state constructed" in prose
     # the old passive 'unrefuted' verdict must be gone
     assert "adequacy is unrefuted by that attempt" not in prose
 
@@ -292,22 +292,22 @@ def test_ground_falsify_cross_layer_identity_foreign_key():
 def test_ground_falsify_adequacy_conditional_theorem():
     """P22 (honest boundary): the whole result is machine-grounded conditional on the semantic interpretation of P over S."""
     prose = _get_entry("ground+falsify")
-    assert "machine-grounded conditional on the semantic interpretation of the retained formal property over the constructed candidate state" in prose
+    assert "machine-grounded conditional on the semantic interpretation of the retained property's definition over the constructed candidate state" in prose
 
 
 def test_ground_falsify_adequacy_provenance_and_foreign_key():
-    """P23c: R_A and the cited property [N] must quote verbatim the tool-result / Retained properties: text — the cross-layer foreign key."""
+    """P23c: R_A and the cited Pᵢ must quote verbatim the tool-result / Retained properties: text — the cross-layer foreign key."""
     prose = _get_entry("ground+falsify")
     assert "Provenance closure applies here too" in prose
-    assert "a cited property [N] with no matching entry on the 'Retained properties:' line" in prose
+    assert "a cited Pᵢ with no matching entry on the 'Retained properties:' line" in prose
 
 
 # --- P11: assertion↔property map — each assertion tagged with the property it tests; bijection ---
 
 def test_ground_falsify_p11_assertion_tagged_with_property():
-    """P11: each enumerated assertion must name the retained property [N] it tests."""
+    """P11: each enumerated assertion must name the retained Pᵢ it tests."""
     prose = _get_entry("ground+falsify")
-    assert "tag each 'Assertion:' line enumerated in Gate 2 with the retained property" in prose
+    assert "tag each 'Assertion:' line enumerated in Gate 2 with the retained Pᵢ" in prose
 
 
 def test_ground_falsify_p11_bijection_both_directions():

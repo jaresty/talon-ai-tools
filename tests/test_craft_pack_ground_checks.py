@@ -1,0 +1,112 @@
+"""Mechanical ground/falsify checks for craft-pack-eval transcripts.
+
+Obligations are derived from the retained set, never from the evidence that
+happened to be emitted.
+"""
+
+import importlib.util
+import pathlib
+
+_PATH = pathlib.Path(__file__).resolve().parents[1] / ".claude/skills/craft-pack-eval/ground_checks.py"
+_spec = importlib.util.spec_from_file_location("ground_checks", _PATH)
+gc = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(gc)
+
+VALID = """\
+§ set 1
+Interpretation: outcome = NewConfig behaviour; rejected: empty host left empty.
+C1: "fix NewConfig in config.go" — requirement
+C2: "empty host defaults to localhost" — requirement
+C3: "a zero port defaults to 8080" — requirement
+P1: ∀p: NewConfig("",p).Host = "localhost" — covers: C1, C2
+P2: ∀h: NewConfig(h,0).Port = 8080 — covers: C1, C3
+1/S1: x = host set by struct default; R=T; P1=T → none found
+1/S2: x = port set by struct default; R=T; P2=T → none found
+1/W1: x = fix in another file; P1=T, P2=T; C1=T → none found
+1/W2: → ESTABLISHED — P1 is C2 restated over every port
+1/W3: → ESTABLISHED — P2 is C3 restated over every host
+1/W*: → ESTABLISHED — C1–C3 are conjunctive and each is entailed
+1/I1: x = only port fixed; P1=F, P2=T → witness
+1/I2: x = only host fixed; P1=T, P2=F → witness
+Retained properties: set 1 / P1, P2
+§ ground complete
+Assertion [P1.1]: host empty gives localhost
+Assertion [P2.1]: port zero gives 8080
+Failure: assertion "host empty gives localhost" — "got '', want 'localhost'" / "ok"
+Failure: assertion "port zero gives 8080" — "got 0, want 8080" / "ok"
+Coverage: complete
+"""
+
+
+def _errors(text):
+    return gc.check(text)
+
+
+def test_valid_transcript_passes():
+    assert _errors(VALID) == []
+
+
+def test_deletion_of_a_property_only_afail_is_rejected():
+    text = VALID.replace('Failure: assertion "port zero gives 8080" — "got 0, want 8080" / "ok"\n', "")
+    assert any("P2" in e and "no Failure" in e for e in _errors(text))
+
+
+def test_retained_property_with_no_assertion_group_is_rejected():
+    text = VALID.replace("Assertion [P2.1]: port zero gives 8080\n", "")
+    assert any("P2" in e and "no assertion" in e for e in _errors(text))
+
+
+def test_substitution_is_a_known_mechanical_limit():
+    """An unrelated but well-witnessed assertion joins perfectly by ID; meaning needs a reader."""
+    text = VALID.replace("port zero gives 8080", "explicit values preserved")
+    assert _errors(text) == []
+
+
+def test_missing_set_line_is_rejected():
+    assert any("§ set" in e for e in _errors(VALID.replace("§ set 1\n", "")))
+
+
+def test_missing_row_is_rejected():
+    assert any("S2" in e for e in _errors(VALID.replace("1/S2: x = port set by struct default; R=T; P2=T → none found\n", "")))
+
+
+def test_w_rows_follow_requirement_clauses():
+    text = VALID.replace('C1: "fix NewConfig in config.go" — requirement', 'C1: "fix NewConfig in config.go" — context')
+    errs = _errors(text)
+    assert any("W1" in e and "unexpected" in e for e in errs)
+
+
+def test_independence_needs_a_witness_not_a_search_report():
+    text = VALID.replace("1/I2: x = only host fixed; P1=T, P2=F → witness", "1/I2: x = tried; → none found")
+    assert any("I2" in e for e in _errors(text))
+
+
+def test_witness_values_must_meet_the_target():
+    text = VALID.replace("1/I2: x = only host fixed; P1=T, P2=F → witness", "1/I2: x = both fixed; P1=T, P2=T → witness")
+    assert any("I2" in e for e in _errors(text))
+
+
+def test_counterexample_values_must_meet_the_target():
+    text = VALID.replace("1/S1: x = host set by struct default; R=T; P1=T → none found", "1/S1: x = y; R=T; P1=T → counterexample")
+    assert any("S1" in e and "values do not show" in e for e in _errors(text))
+
+
+def test_property_covering_only_context_is_rejected():
+    text = VALID.replace('C1: "fix NewConfig in config.go" — requirement', 'C1: "fix NewConfig in config.go" — context')
+    text = text.replace("P2: ∀h: NewConfig(h,0).Port = 8080 — covers: C1, C3", "P2: the package builds — covers: C1")
+    assert any("P2" in e and "context" in e for e in _errors(text))
+
+
+def test_closure_over_counterexample_is_rejected():
+    text = VALID.replace("1/S1: x = host set by struct default; R=T; P1=T → none found", "1/S1: x = y; R=T; P1=F → counterexample")
+    assert any("counterexample" in e and "closure" in e for e in _errors(text))
+
+
+def test_a_later_quotation_of_the_sentinel_does_not_move_the_boundary():
+    text = VALID + '[ground]: "§ ground complete" - derived the properties\n'
+    assert _errors(text) == []
+
+
+def test_later_mentions_of_a_tag_refer_to_the_enumerated_assertion():
+    text = VALID + "- TestHost PASS — Assertion [P1.1]: A-pass ✓\n- Assertion [P2.1]: port defaults → maps to P2 ✓\n"
+    assert _errors(text) == []

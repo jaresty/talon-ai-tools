@@ -9,7 +9,7 @@
 #   Gate 1 (minimization): Overreach: found / Overreach: not found
 #   Gate 3 (observed failure): Failure: assertion "..." per executable assertion,
 #     or Unobservable: assertion "..." — structural
-#   Gate 2 (composition, ground+falsify): coverage against Retained properties:,
+#   Gate 2 (composition, ground+falsify): coverage against Retained properties: (set k / P IDs),
 #     terminating on a no-change pass; gaps emit Audit: implementation gap and re-enter Ground.
 #   Coverage: complete is valid only after Audit: implementation complete.
 set -euo pipefail
@@ -44,9 +44,39 @@ fi
 echo "=== Sentinel extraction (three-gate falsify): scenario $SCENARIO ==="
 echo ""
 
-# Ground properties block
-echo "--- Ground properties block ---"
-grep -in "ground properties:" "$TRANSCRIPT" || echo "(absent)"
+# Ground declaration (v8.1): § set k, Interpretation:, then S/W/I challenge rows
+echo "--- § set declarations ---"
+grep -in "§ set" "$TRANSCRIPT" || echo "(absent)"
+echo ""
+
+echo "--- Interpretation: ---"
+grep -in "interpretation:" "$TRANSCRIPT" || echo "(absent)"
+echo ""
+
+echo "--- Challenge row terminals (→ counterexample | witness | none found | ESTABLISHED | OPEN) ---"
+grep -inE "→ *(counterexample|witness|none found|ESTABLISHED|OPEN)" "$TRANSCRIPT" || echo "(absent)"
+echo ""
+
+# Mechanical closure check: '§ ground complete' must not close a set that still has a
+# '→ counterexample' row (ground: a counterexample requires a new version, not closure).
+echo "--- Closure over counterexample rows ---"
+python3 - "$TRANSCRIPT" <<'PY'
+import re, sys
+lines = open(sys.argv[1]).read().split("\n")
+set_at, bad = None, []
+for i, l in enumerate(lines):
+    if re.search(r"§ set", l):
+        set_at = i
+    if "§ ground complete" in l and set_at is not None:
+        rows = [j for j in range(set_at, i) if re.search(r"→ *counterexample", lines[j])]
+        if rows:
+            bad.append((i + 1, [j + 1 for j in rows]))
+print("\n".join(f"FAIL: § ground complete at line {c} closes over counterexample rows at lines {r}" for c, r in bad) or "none")
+PY
+echo ""
+
+echo "--- Ground/falsify mechanical checks (obligations from the retained set) ---"
+python3 "$(dirname "$0")/ground_checks.py" "$(dirname "$TRANSCRIPT")/assistant-text.md"
 echo ""
 
 echo "--- Retained properties ---"

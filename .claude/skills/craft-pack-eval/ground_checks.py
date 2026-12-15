@@ -1,0 +1,118 @@
+"""Mechanical ground/falsify checks over a craft-pack transcript's assistant text.
+
+Every obligation is derived from the declared set and the retained set, never from the
+evidence that happened to be emitted. Meaning (does an assertion measure its property,
+is R judged correctly) is out of reach here and stays a manual frame score.
+
+Usage: python3 ground_checks.py <assistant-text.md>   (prints one line per error, or "none")
+"""
+
+import re
+import sys
+
+_MD = re.compile(r"\*\*|__|`")
+_ROW = re.compile(r"^\s*(?:-\s*)?(?:(\d+)/)?([SWI](?:\d+|\*)):(.*)$")
+_TERMINAL = re.compile(r"→\s*(counterexample|witness|none found|ESTABLISHED|OPEN)")
+
+
+def _clean(line):
+    return _MD.sub("", line)
+
+
+def _values(body):
+    return {k: v for k, v in re.findall(r"\b(R|C\d+|P\d+)\s*=\s*([TF])\b", body)}
+
+
+def check(text):
+    lines = [_clean(l) for l in text.splitlines()]
+    errors = []
+
+    set_idx = [i for i, l in enumerate(lines) if re.match(r"\s*§ set \d+", l)]
+    close_idx = [i for i, l in enumerate(lines) if re.match(r"\s*§ ground complete\s*$", l)]
+    if not set_idx:
+        errors.append("no '§ set' declaration")
+    start = set_idx[-1] if set_idx else 0
+    end = close_idx[-1] if close_idx else len(lines)
+    block = lines[start:end]
+
+    clauses = {m.group(1): m.group(2) for l in block for m in [re.search(r"\b(C\d+):.*—\s*(requirement|context)\b", l)] if m}
+    props = {}
+    for l in block:
+        m = re.match(r"\s*(?:-\s*)?(P\d+):(.*)$", l)
+        if m:
+            cov = re.search(r"covers?:\s*(.*)$", m.group(2), re.I)
+            props[m.group(1)] = re.findall(r"C\d+", cov.group(1)) if cov else []
+
+    retained_line = next((l for l in lines[:end + 1] if "Retained properties:" in l), "")
+    retained = re.findall(r"P\d+", retained_line.split("/", 1)[-1]) if retained_line else []
+    if not retained_line:
+        errors.append("no 'Retained properties:' line")
+
+    for p, cov in props.items():
+        if p in retained and cov and all(clauses.get(c) == "context" for c in cov):
+            errors.append(f"{p} covers only context clauses {cov}")
+
+    reqs = sorted((c for c, k in clauses.items() if k == "requirement"), key=lambda c: int(c[1:]))
+    expected = [f"S{p[1:]}" for p in retained] + [f"W{c[1:]}" for c in reqs] + ["W*"] + [f"I{p[1:]}" for p in retained]
+    rows = {}
+    for l in block:
+        m = _ROW.match(l)
+        if m:
+            rows.setdefault(m.group(2), []).append(m.group(3))
+    for rid in expected:
+        if rid not in rows:
+            errors.append(f"missing row {rid}")
+        elif len(rows[rid]) > 1:
+            errors.append(f"row {rid} appears {len(rows[rid])} times")
+    for rid in rows:
+        if rid not in expected:
+            errors.append(f"unexpected row {rid}")
+
+    for rid, bodies in rows.items():
+        body = bodies[-1]
+        terms = _TERMINAL.findall(body)
+        if len(terms) != 1:
+            errors.append(f"row {rid} has {len(terms)} terminals")
+            continue
+        term, vals = terms[0], _values(body)
+        i = rid[1:]
+        if rid[0] == "S" and term == "counterexample" and not (vals.get("R") == "T" and vals.get(f"P{i}") == "F"):
+            errors.append(f"row {rid} → counterexample but values do not show R=T, P{i}=F")
+        if rid[0] == "W" and term == "counterexample":
+            target = "R" if i == "*" else f"C{i}"
+            if not (vals.get(target) == "F" and all(vals.get(p) == "T" for p in retained)):
+                errors.append(f"row {rid} → counterexample but values do not show every P=T and {target}=F")
+        if rid[0] == "I":
+            if term == "witness":
+                ok = vals.get(f"P{i}") == "F" and all(vals.get(p) == "T" for p in retained if p != f"P{i}")
+                if not ok:
+                    errors.append(f"row {rid} → witness but values do not show P{i}=F with every other P=T")
+            elif term == "none found":
+                errors.append(f"row {rid} → none found cannot discharge independence")
+        if term == "counterexample" and close_idx:
+            errors.append(f"closure over counterexample row {rid}")
+
+    groups, seen = {p: [] for p in retained}, set()
+    for l in lines[end:]:
+        m = re.search(r"Assertion\s*\[((P\d+)\.\d+)\]:\s*(.+)$", l)
+        if m and m.group(2) in groups and m.group(1) not in seen:  # first mention enumerates; later ones refer back
+            seen.add(m.group(1))
+            groups[m.group(2)].append(_norm(m.group(3)))
+    failures = [_norm(m.group(1)) for l in lines[end:] for m in [re.search(r"Failure:\s*assertion\s*\"(.+?)\"\s*—", l)] if m]
+    structural = [_norm(m.group(1)) for l in lines[end:] for m in [re.search(r"Unobservable:\s*assertion\s*\"(.+?)\"\s*—\s*structural", l)] if m]
+    for p, assertions in groups.items():
+        if not assertions:
+            errors.append(f"{p} has no assertion group")
+        for a in assertions:
+            if not any(a.startswith(f) or f.startswith(a) for f in failures + structural):
+                errors.append(f"{p} assertion '{a}' has no Failure or structural Unobservable")
+    return errors
+
+
+def _norm(s):
+    return re.sub(r"\s+", " ", re.sub(r"[\"'`]", "", s)).strip().lower()
+
+
+if __name__ == "__main__":
+    errs = check(open(sys.argv[1]).read())
+    print("\n".join(f"FAIL: {e}" for e in errs) or "none")

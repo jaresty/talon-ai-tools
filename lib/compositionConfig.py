@@ -26,7 +26,7 @@ COMPOSITIONS: list[dict[str, Any]] = [
     {
         "name": "falsify+atomic",
         "tokens": ["falsify", "atomic"],
-        "prose": "When falsify and atomic are both active, Check(A) = not found for every A in a set N ⊆ E may be resolved by one script that, for each A ∈ N, changes a to a′ with res_A(G(a′)) = fail ∧ ∀B ≠ A: res_B(G(a′)) = pass, applies G, restores a, applies G, and prints each record with A's identity. Each printed record is a record of G on a for the Record check of its A. A change that fails more than one assertion witnesses none of them. The script is not retained; the guards it drives are.",
+        "prose": "When falsify and atomic are both active, N_F may be resolved by one script that, for each A ∈ N_F, changes a to a′ with res_A(G(a′)) = fail ∧ ∀B ≠ A: res_B(G(a′)) = pass, applies G, restores a, applies G, and prints each record with A's identity. Each printed record is a record of G on a for its A. A change that fails more than one assertion witnesses none of them. The script is not retained; the guards it drives are.",
     },
     {
         "name": "falsify+chain",

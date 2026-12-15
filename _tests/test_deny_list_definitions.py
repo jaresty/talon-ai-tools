@@ -54,7 +54,7 @@ CLEARED = {
         "A response in which a point meets the trigger emits an invocation whose disposition lines establish that its frame set was chosen rather than inherited.",
     ),
     ("method", "falsify"): (
-        "Complete ⇔ ∀A ∈ E: Witness(A) ∨ Structural(A), ∀ behavioral A ∈ E: Check(A) = found, and the last Overreach line is 'Overreach: not found' with its quoted failing result.",
+        "Complete ⇔ N_F = ∅ ∧ N_P = ∅ ∧ ∀A ∈ E: Witness(A) ∨ Structural(A), and the last Overreach line is 'Overreach: not found' with its quoted failing result.",
         "the number of Assertion lines equals the number of assertions r₀ reports.",
         "A line's verdict follows from the values it quotes:",
         "an 'Overreach: not found' line whose quoted result shows every assertion passing is 'Overreach: found'.",

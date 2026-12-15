@@ -32,3 +32,13 @@ def test_preamble_is_not_a_first_person_request():
     from lib.metaPromptConfig import PREAMBLE
     assert PREAMBLE.startswith("Responses end with a short note on how each token shaped the work.")
     assert "I want my responses" not in PREAMBLE
+
+
+def test_witness_documents_assumptions_rather_than_exposing_reasoning():
+    from lib.axisConfig import AXIS_KEY_TO_VALUE, AXIS_KEY_TO_LABEL
+    d = AXIS_KEY_TO_VALUE["topology"]["witness"]
+    assert d.startswith("The response records the material assumptions a reader needs to understand its conclusions.")
+    assert "not as a trace of intermediate deliberation" in d
+    for old in ("epistemic basis", "advances the reasoning"):
+        assert old not in d, old
+    assert AXIS_KEY_TO_LABEL["topology"]["witness"] == "Documented assumptions"

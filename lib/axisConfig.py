@@ -949,9 +949,9 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "solo": "The response names, in the opening sentence of each intermediate step it includes, the specific prior step or derivation dependency that step closes — the step whose absence "
         "would leave the current derivation unable to proceed. Each intermediate step opens with a dependency label of the form 'Required because [prior step] cannot reach [current "
         "conclusion] without this.' Depth of coverage is set independently of this requirement.",
-        "witness": "The response names each assumption and its epistemic basis in the same paragraph or numbered step before stating any conclusion that depends on it. Each paragraph or "
-        "numbered step that advances the reasoning names the assumption it relies on and the causal or epistemic basis for that assumption before the conclusion. Uncertainty is "
-        "named in the same paragraph or step before the conclusion that resolves it.",
+        "witness": "The response records the material assumptions a reader needs to understand its conclusions. Each paragraph or numbered step that states a conclusion also states the "
+        "assumptions it rests on and the supporting basis for each, before that conclusion. Uncertainty that affects a conclusion is stated in the same paragraph or step. The record "
+        "documents the grounds for each conclusion as reader-facing context, not as a trace of intermediate deliberation.",
     },
 }
 
@@ -1242,7 +1242,7 @@ AXIS_KEY_TO_LABEL: Dict[str, Dict[str, str]] = {
         "live": "Live inner state",
         "relay": "Handoff-ready reasoning",
         "solo": "Unobserved reasoning",
-        "witness": "Inspectable reasoning",
+        "witness": "Documented assumptions",
     },
 }
 
@@ -2063,7 +2063,7 @@ AXIS_KEY_TO_ROUTING_CONCEPT: Dict[str, Dict[str, str]] = {
         "live": "Live inner state, per-segment externalization",
         "relay": "Handoff-ready, continuation-safe reasoning",
         "solo": "Unobserved reasoning",
-        "witness": "Surface assumptions for continuous observer",
+        "witness": "Record the assumptions behind each conclusion for a reader following the work",
     },
 }
 

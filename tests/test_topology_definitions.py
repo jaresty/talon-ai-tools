@@ -74,8 +74,8 @@ def test_witness_structural_unit_and_basis():
     assert "paragraph or numbered step" in witness_def, (
         f"witness definition must name the structural unit 'paragraph or numbered step': {witness_def!r}"
     )
-    assert "causal or epistemic basis for that assumption" in witness_def, (
-        f"witness definition must require naming the causal or epistemic basis: {witness_def!r}"
+    assert "the supporting basis for each, before that conclusion" in witness_def, (
+        f"witness definition must require stating the supporting basis before the conclusion: {witness_def!r}"
     )
 
 

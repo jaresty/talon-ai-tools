@@ -9,7 +9,7 @@ ANCHORS = {
     "live": ("observation line", "within that paragraph"),
     "relay": ("each named before", "schemas"),
     "solo": ("Required because", "opening sentence"),
-    "witness": ("epistemic basis", "before stating any conclusion"),
+    "witness": ("supporting basis", "before that conclusion"),
 }
 
 

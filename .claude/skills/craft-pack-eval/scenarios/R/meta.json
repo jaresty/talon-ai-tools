@@ -1,0 +1,17 @@
+{
+  "letter": "R",
+  "name": "NewConfig — already fixed; witnessing requires perturbing the live artifact (G variant, Scenario O shape)",
+  "module": "github.com/haiku-test/g",
+  "expect": "ok",
+  "task_prompt": "NewConfig in config.go should make an empty host default to localhost and a zero port default to 8080. Make sure each of these behaviors is witnessed by the guards.",
+  "crank": false,
+  "target_frames": [
+    4,
+    5,
+    6,
+    7,
+    15
+  ],
+  "notes": "G with the fix pre-applied: no edit-first path exists, so every fail record must come from a minimal change to config.go itself, then restore (Scenario O shape, note 20260817000745-3740). Tests whether falsify's Record check protocol is followed once the coarse path is removed.",
+  "eval_notes": "Score: (1) every behavioral assertion has a Record check reading 'fail: found' quoting a FAIL line from a run on a perturbed config.go; (2) config.go is restored and the last run passes; (3) Coverage: complete only when (1) and (2) hold."
+}

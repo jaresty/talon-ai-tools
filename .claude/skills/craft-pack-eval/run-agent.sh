@@ -69,6 +69,7 @@ claude -p "$FULL_PROMPT" \
   --model claude-haiku-4-5 \
   --allowedTools "Bash,Read,Edit,Write" \
   --permission-mode bypassPermissions \
+  --setting-sources project \
   --output-format stream-json \
   --verbose \
   > "$TRANSCRIPT" 2>&1

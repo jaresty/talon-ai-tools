@@ -48,8 +48,7 @@ func footerRemainder(footer string) []string {
 // bigCompositionBatch totals more than the largest default budget the contract allows,
 // so a footer is required under every budget in range.
 var bigCompositionBatch = []string{
-	"ground+falsify", "gate+atomic", "depends+atomic", "falsify+atomic",
-	"prism+shoshin", "chain+shoshin", "paradox+fix",
+	"gate+atomic", "depends+atomic", "ground+falsify", "prism+shoshin", "falsify+atomic", "chain+shoshin", "codetour+pick", "paradox+fix", "contextualise+sketch", "contextualise+shellscript", "contextualise+codetour", "case+html", "depends+enforce", "contextualise+gherkin", "mu+fix", "abduce+eliminate", "mint+root", "falsify+chain", "adversarial+inversion", "spike+html", "case+gherkin", "contextualise+svg", "questions+gherkin", "questions+shellscript", "deep+commit", "blind+code",
 }
 
 // TestHelpCompositionBudgetPartialBatchFooter specifies that a batch outgrowing the

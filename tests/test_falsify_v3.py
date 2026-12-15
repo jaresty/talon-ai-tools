@@ -61,4 +61,4 @@ def test_ground_falsify_names_only_steps_falsify_has():
 
     prose = next(c["prose"] for c in COMPOSITIONS if c["name"] == "ground+falsify")
     assert "Gate 1" not in prose and "Gate 2" not in prose
-    assert "Overreach check" in prose and "Witness step" in prose
+    assert "Overreach check" in prose and "falsify's Complete" in prose

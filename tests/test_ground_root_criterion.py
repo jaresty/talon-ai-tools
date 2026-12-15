@@ -78,7 +78,7 @@ def test_ground_falsify_does_not_restate_ground_ordering():
 
     prose = next(c["prose"] for c in COMPOSITIONS if c["name"] == "ground+falsify")
     assert "Ground properties:" not in prose
-    assert "property set falsify governs is exactly and only the properties declared in the 'Retained properties:' line" in prose
+    assert "let Pᵢ range over the retained set of the latest '§ ground complete'" in prose
 
 
 def test_ground_falsify_connector_names_only_what_ground_emits():
@@ -87,7 +87,7 @@ def test_ground_falsify_connector_names_only_what_ground_emits():
 
     prose = next(c["prose"] for c in COMPOSITIONS if c["name"] == "ground+falsify")
     text = _text()
-    for emitted in ("'Retained properties:", "'§ ground complete'", "'§ set"):
+    for emitted in ("'§ ground complete'", "'§ set"):
         assert emitted.strip("'") in text, emitted
         assert emitted in prose, emitted
     for retired in ("property [N]", "[P N.m]", "canonicalization", "canonical definition", "recursive decomposition", "retained formal property"):

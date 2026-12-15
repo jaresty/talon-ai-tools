@@ -46,7 +46,7 @@ if [[ "$BAR_DEV_NAME" != "bar" ]]; then
   cp "$BAR_CMD" "$BAR_DEV_DIR/bar"
 fi
 export PATH="$BAR_DEV_DIR:$PATH"
-SYSTEM_PROMPT="$("$BAR_CMD" build make witness ground gate falsify atomic 2>/dev/null)"
+SYSTEM_PROMPT="$("$BAR_CMD" build make witness ground gate falsify atomic --subject "$TASK_PROMPT" < /dev/null)"
 if [[ -z "$SYSTEM_PROMPT" ]]; then
   echo "Error: $BAR_CMD build make witness ground gate falsify atomic produced no output." >&2
   exit 1
@@ -54,9 +54,7 @@ fi
 
 FULL_PROMPT="Working directory: $DIR
 
-$TASK_PROMPT
-
-Use the craft pack discipline (witness ground gate falsify atomic) as defined in your system prompt."
+Carry out the request in your system prompt."
 
 echo "=== Running haiku agent for scenario $SCENARIO ==="
 echo "Model: claude-haiku-4-5"

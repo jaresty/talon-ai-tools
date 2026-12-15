@@ -495,22 +495,24 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "falsify": "The response witnesses every assertion of a committed guard against the governed artifact and leaves that artifact no larger than the guards require. Let a be the governed "
         "artifact, G a committed guard (a repeatable procedure kept at a location from which it re-applies without being retyped), and r a record: the tool result of one application "
         "of G; a record may come from this execution or an addressable parent, child, or sibling execution. For an assertion A, res_A(r) is pass, fail, or ⊥ when r does not evaluate "
-        "A, because the application stopped first or reported only other assertions. The targets are: - E = { A : res_A(r₀) ≠ ⊥ }, for a named record r₀ of G on a; - Witness(A) ⇔ ∃ "
-        "r_f, r_p of G on a itself: res_A(r_f) = fail ∧ res_A(r_p) = pass, where r_p is the last record and shows a as delivered; - Structural(A) ⇔ no admissible change to a changes "
-        "res_A; any other assertion is behavioral; - Minimal(a) ⇔ every attempted smaller artifact a′ has a record of G in which some res_A = fail; - Complete ⇔ ∀A ∈ E: Witness(A) ∨ "
-        "Structural(A), and the last Overreach line is 'Overreach: not found' with its quoted failing result. Write 'Artifact: <identifier of a>' and 'Guard record: <the tool call "
-        "that produced r₀>', then one 'Assertion: <verbatim>' line per member of E, quoted from r₀; the number of Assertion lines equals the number of assertions r₀ reports. Each "
-        "record cited below names the tool call that produced it, applies G to the identifier on the Artifact line, and quotes A's result line from it verbatim. When a already passes "
-        "A, change a itself minimally, at the identifier on the Artifact line and not in a copy, so that A alone fails, apply G, restore a, and apply G again. Each verdict is one line "
-        'and records the values it depends on: - \'Failure: assertion "<A>" — fail: <record> "<A\'s quoted result line>" / pass: <record> "<A\'s quoted result line>"\'; - '
-        '\'Unobservable: assertion "<A>" — structural: <why no admissible change to a changes res_A>\'; - \'Unwitnessed: assertion "<A>" — observation unavailable: <the guard and why '
-        "it cannot be applied>', only when no applicable guard can be applied with current capabilities; a guard that can be applied and has not been is applied; - 'Overreach: found — "
-        '<smaller artifact> — <record> "<quoted result showing every assertion passing>"\', then trim and repeat; \'Overreach: not found — <smaller artifact> — <record> "<quoted '
-        "failing result line>\"'; or 'Overreach: untested — observation unavailable'. A line's verdict follows from the values it quotes: a Failure line whose quoted fail result "
-        "does not report A failing, or whose record applies G to anything other than the Artifact identifier, witnesses nothing; an 'Overreach: not found' line whose quoted result "
-        "shows every assertion passing is 'Overreach: found'. Close with exactly one terminal line, computed from the lines above: 'Coverage: complete' when Complete holds, otherwise "
-        "'Coverage: incomplete — <each assertion without a valid Failure or Unobservable line, and each open overreach>'. The order in which guard, artifact, and records are produced "
-        "does not matter. A single application still witnesses A; the claim that G will catch a future regression requires its committed location to re-apply on its own.",
+        "A, because the application stopped first or reported only other assertions. The targets are: - E = { A : res_A(r₀) ≠ ⊥ }, for a named record r₀ of G on a; - Cites(ℓ, A) ⇔ for "
+        "each slot σ ∈ {fail, pass} of Failure line ℓ: σ names a record r of G on a, quote(σ) ⊑ text(r), and res_A(r) = σ, where ⊑ is verbatim containment; a slot describing a state "
+        "that was not run names no record, so its assertion is Unwitnessed; - Witness(A) ⇔ ∃ ℓ: Cites(ℓ, A), where the record in ℓ's pass slot is the last record and shows a as "
+        "delivered; - Structural(A) ⇔ no admissible change to a changes res_A; any other assertion is behavioral; - Minimal(a) ⇔ every attempted smaller artifact a′ has a record of G "
+        "in which some res_A = fail; - Complete ⇔ ∀A ∈ E: Witness(A) ∨ Structural(A), and the last Overreach line is 'Overreach: not found' with its quoted failing result. Write "
+        "'Artifact: <identifier of a>' and 'Guard record: <the tool call that produced r₀>', then one 'Assertion: <verbatim>' line per member of E, quoted from r₀; the number of "
+        "Assertion lines equals the number of assertions r₀ reports. Each record cited below names the tool call that produced it, applies G to the identifier on the Artifact line, "
+        "and quotes A's result line from it verbatim. When a already passes A, change a itself minimally, at the identifier on the Artifact line and not in a copy, so that A alone "
+        'fails, apply G, restore a, and apply G again. Each verdict is one line and records the values it depends on: - \'Failure: assertion "<A>" — fail: <record> "<A\'s quoted '
+        'result line>" / pass: <record> "<A\'s quoted result line>"\'; - \'Unobservable: assertion "<A>" — structural: <why no admissible change to a changes res_A>\'; - '
+        "'Unwitnessed: assertion \"<A>\" — observation unavailable: <the guard and why it cannot be applied>', only when no applicable guard can be applied with current capabilities; "
+        "a guard that can be applied and has not been is applied; - 'Overreach: found — <smaller artifact> — <record> \"<quoted result showing every assertion passing>\"', then trim "
+        "and repeat; 'Overreach: not found — <smaller artifact> — <record> \"<quoted failing result line>\"'; or 'Overreach: untested — observation unavailable'. A line's verdict "
+        "follows from the values it quotes: a Failure line whose quoted fail result does not report A failing, or whose record applies G to anything other than the Artifact "
+        "identifier, witnesses nothing; an 'Overreach: not found' line whose quoted result shows every assertion passing is 'Overreach: found'. Close with exactly one terminal line, "
+        "computed from the lines above: 'Coverage: complete' when Complete holds, otherwise 'Coverage: incomplete — <each assertion without a valid Failure or Unobservable line, and "
+        "each open overreach>'. The order in which guard, artifact, and records are produced does not matter. A single application still witnesses A; the claim that G will catch a "
+        "future regression requires its committed location to re-apply on its own.",
         "field": "The response models interaction as occurring through a shared structured medium in which effects arise from structural compatibility rather than direct reference between "
         "actors. Explanations must make the medium and its selection rules explicit.",
         "flow": "The response enhances the task by describing the linear ordering of stages or steps in a process, without modeling handoffs or feedback loops.",

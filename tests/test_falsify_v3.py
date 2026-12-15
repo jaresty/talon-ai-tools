@@ -23,7 +23,7 @@ def _text():
 def test_formal_targets_lead():
     text = _text()
     assert "E = { A : res_A(r₀) ≠ ⊥ }" in text
-    assert "Witness(A) ⇔ ∃ r_f, r_p of G on a itself: res_A(r_f) = fail ∧ res_A(r_p) = pass" in text
+    assert "Witness(A) ⇔ ∃ ℓ: Cites(ℓ, A), where the record in ℓ's pass slot is the last record" in text
     assert "Structural(A) ⇔ no admissible change to a changes res_A" in text
     assert "Complete ⇔ ∀A ∈ E: Witness(A) ∨ Structural(A), and the last Overreach line is 'Overreach: not found'" in text
 
@@ -62,3 +62,10 @@ def test_ground_falsify_names_only_steps_falsify_has():
     prose = next(c["prose"] for c in COMPOSITIONS if c["name"] == "ground+falsify")
     assert "Gate 1" not in prose and "Gate 2" not in prose
     assert "Overreach check" in prose and "falsify's Complete" in prose
+
+
+def test_witness_is_defined_by_cited_records():
+    text = _text()
+    assert "Cites(ℓ, A) ⇔ for each slot σ ∈ {fail, pass} of Failure line ℓ: σ names a record r of G on a, quote(σ) ⊑ text(r), and res_A(r) = σ" in text
+    assert "Witness(A) ⇔ ∃ ℓ: Cites(ℓ, A)" in text
+    assert "a slot describing a state that was not run names no record, so its assertion is Unwitnessed" in text

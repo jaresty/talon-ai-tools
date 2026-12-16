@@ -203,10 +203,7 @@ def prompt_reference_key_as_text() -> str:
 
     return "".join(parts)
 
-PREAMBLE: str = (
-    "Responses end with a short note on how each token shaped the work. "
-    "The axis and token definitions below are the ones to use."
-)
+PREAMBLE: str = "REQUEST says what the response does. Each token belongs to an axis described in AXES, and the definitions below are the ones to use. The response ends with a short Token application section."
 
 AXIS_INTERACTION: str = "Tokens on different axes apply together; completeness sets how far each method step goes, and composition rules govern interactions."
 
@@ -216,33 +213,9 @@ SUBJECT_FRAMING: str = (
 )
 
 
-PLANNING_DIRECTIVE: str = (
-    "Write the response with every active token in mind, so each one shapes the structure and content "
-    "of the answer itself rather than being added afterward. "
-    "When the channel allows only the artifact itself, the artifact comes first and the two closing sections follow it as plain text. "
-    "Put the reasoning the tokens call for in the channel's own output where the channel can carry it. "
-    "Where the channel and a token cannot both be satisfied, follow the channel, leave out what it cannot carry, "
-    "and name the conflict and the reason in the Model interpretation section. "
-    "After the answer, add a section headed '## Token application'. "
-    "In it, write one line for each token, labeled with the token's own name: "
-    "'[token-name]: \"[quote]\" - [what the token did there]'. "
-    "The quote is one line copied exactly from the response above, unchanged from its first word, "
-    "so a reader can find it by searching. Copy it from the response text itself rather than from your own summary of it, "
-    "and do not join separate lines into one quote. "
-    "For a form token, quote the first line of the structure it shaped, such as the first bullet or the first table row. "
-    "For a method token, quote any line of the response where the method shows."
-)
+PLANNING_DIRECTIVE: str = "Each active token shapes the content and structure of the answer itself. When the channel allows only the artifact, the artifact comes first and the closing sections follow as plain text; where the channel and a token cannot both be satisfied, the channel wins and the conflict is named in the Model interpretation section. After the answer, a section headed '## Token application' has one line for each token: '[token-name]: \"[quote]\" - [what the token did there]', where the quote is one line copied exactly from the response above; do not join separate lines into one quote. For a form token, quote the first line of the structure it shaped; for a method token, quote any line where the method shows."
 
-META_INTERPRETATION_GUIDANCE: str = (
-    "After the Token application section, add a section headed '## Model interpretation'. "
-    "It covers: the interpretive choices made, key assumptions as short bullets, "
-    "any conflict between a token and the channel, gaps and up to three items worth verifying, and one improved framing sentence. "
-    "It may end with one line of the form 'Suggestion: <axis>=<token>', using a single existing axis and token; it is for future prompts, not a critique of the current constraints. "
-    "Include the Suggestion line only when that token's definition appears earlier in this transcript, "
-    "for example in `bar help` or `bar lookup` output; when heuristics and distinctions are available, "
-    "read them to confirm the fit. Otherwise omit the line. "
-    "This section is not carried into the SUBJECT or ADDENDUM of a later bar build."
-)
+META_INTERPRETATION_GUIDANCE: str = "After the Token application section, a section headed '## Model interpretation' states what a reader needs to judge the answer: the scope used, key assumptions as short bullets, any conflict between a token and the channel, up to three items worth verifying, and one improved framing sentence. It may end with 'Suggestion: <axis>=<token>' for a future prompt, only when that token's definition appears earlier in this transcript and its heuristics and distinctions, when available, confirm the fit. This section is not carried into the SUBJECT or ADDENDUM of a later bar build."
 
 
 # MUTATION_INSTRUCTION is the single source of truth for the --mutate injected

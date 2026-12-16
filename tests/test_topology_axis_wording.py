@@ -29,7 +29,7 @@ def test_method_axis_describes_the_work_not_the_thinking():
 
 def test_preamble_is_not_a_first_person_request():
     from lib.metaPromptConfig import PREAMBLE
-    assert PREAMBLE.startswith("Responses end with a short note on how each token shaped the work.")
+    assert PREAMBLE.startswith("REQUEST says what the response does.")
     assert "I want my responses" not in PREAMBLE
 
 

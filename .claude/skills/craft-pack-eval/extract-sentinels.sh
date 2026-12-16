@@ -29,7 +29,10 @@ if [[ ! -f "$TRANSCRIPT" ]]; then
 import json, sys
 lines = []
 for line in open('$JSONL'):
-    obj = json.loads(line)
+    try:
+        obj = json.loads(line)
+    except ValueError:
+        continue
     if obj.get('type') == 'assistant':
         for block in obj.get('message', {}).get('content', []):
             if block.get('type') == 'text':

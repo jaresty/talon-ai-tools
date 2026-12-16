@@ -46,7 +46,12 @@ if [[ "$BAR_DEV_NAME" != "bar" ]]; then
   cp "$BAR_CMD" "$BAR_DEV_DIR/bar"
 fi
 export PATH="$BAR_DEV_DIR:$PATH"
-SYSTEM_PROMPT="$("$BAR_CMD" build make witness ground gate falsify atomic --embed --subject "$TASK_PROMPT" < /dev/null)"
+if [[ -n "${SYSTEM_PROMPT_FILE:-}" ]]; then
+  # Replay a saved (possibly edited) system prompt instead of building one.
+  SYSTEM_PROMPT="$(cat "$SYSTEM_PROMPT_FILE")"
+else
+  SYSTEM_PROMPT="$("$BAR_CMD" build make witness ground gate falsify atomic --embed --subject "$TASK_PROMPT" < /dev/null)"
+fi
 printf '%s\n' "$SYSTEM_PROMPT" > "$DIR.system-prompt.txt"
 if [[ -z "$SYSTEM_PROMPT" ]]; then
   echo "Error: $BAR_CMD build make witness ground gate falsify atomic produced no output." >&2
@@ -58,7 +63,7 @@ FULL_PROMPT="Working directory: $DIR
 Carry out the request in your system prompt."
 
 echo "=== Running haiku agent for scenario $SCENARIO ==="
-echo "Model: claude-haiku-4-5"
+echo "Model: ${MODEL:-claude-haiku-4-5}"
 echo "Bar binary: $BAR_CMD"
 echo "Working directory: $DIR"
 echo "Task: $TASK_PROMPT"
@@ -67,7 +72,7 @@ echo ""
 cd "$DIR"
 claude -p "$FULL_PROMPT" \
   --system-prompt "$SYSTEM_PROMPT" \
-  --model claude-haiku-4-5 \
+  --model "${MODEL:-claude-haiku-4-5}" \
   --allowedTools "Bash,Read,Edit,Write" \
   --permission-mode bypassPermissions \
   --setting-sources project \

@@ -40,3 +40,7 @@ def test_names_no_other_method_token():
     d = _gate()
     others = [t for t in AXIS_KEY_TO_VALUE["method"] if t not in {"gate", "own"}]
     assert [t for t in others if re.search(rf"\b{re.escape(t)}\b", d)] == []
+
+
+def test_states_the_action_order():
+    assert "First obtain q, then write g, then perform s; a g written after s governs nothing." in _gate()

@@ -162,7 +162,7 @@ func paginateEmbeddedPages(result *BuildResult, budget int, next func(page int, 
 	}
 	var lead strings.Builder
 	if result.EmbedPageCount > 1 {
-		fmt.Fprintf(&lead, "This text is page 1 of %d; the definitions and rules on %s are part of the task and are loaded before any other tool call.\n", result.EmbedPageCount, laterPages(result.EmbedPageCount))
+		fmt.Fprintf(&lead, "This text is page 1 of %d; the definitions and rules on %s are part of the task and are loaded before any tool call other than loading a page.\n", result.EmbedPageCount, laterPages(result.EmbedPageCount))
 	}
 	writeLeadSections(&lead, result)
 	if len(result.EmbedPending) > 0 {

@@ -11,7 +11,7 @@ def test_defines_step_change_and_obligations():
     d = _atomic()
     assert d.startswith("The response makes one observable change per step, where a step is a single unit of change — not an assistant turn.")
     assert "Let Δ_k be the change step k makes, O the obligation set" in d
-    assert "∀k: Δ_k is one change, and its result is observable on its own" in d
+    assert "precedes step k's action, Δ_k is one change, and its result is observable on its own" in d
 
 
 def test_obligation_states_are_formal():
@@ -32,3 +32,7 @@ def test_exit_closes_the_task_content_before_format_sections():
     assert "the task content ends with an 'Exit:' line in one of these forms" in d
     assert "Sections the output format requires after the task content follow the Exit line." in d
     assert "the response ends only with" not in d
+
+
+def test_each_step_is_marked_before_its_action():
+    assert "a line 'Step: <k> — change: \"<Δ_k>\"' precedes step k's action" in _atomic()

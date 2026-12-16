@@ -25,6 +25,9 @@ const (
 	embedDefinitionsContinued  = "=== TOKEN DEFINITIONS 定義 (continued) ==="
 	embedCompositionsContinued = "=== COMPOSITION RULES 合成 (CO-PRESENCE) (continued) ==="
 	embedCompositionsIntro     = "↓ [Additional rules that apply because specific token combinations are co-present. Applied on top of TOKENS.]"
+	// embedPendingHeading opens page 1's list of what later pages hold, written where
+	// those sections would otherwise be read.
+	embedPendingHeading = "=== NOT YET LOADED (on later pages) ==="
 )
 
 // embedBlock is one indivisible unit of embedded output: a definition row (with
@@ -103,12 +106,51 @@ func paginateEmbedded(result *BuildResult, budget int, next func(page int, after
 	plain := *result
 	plain.EmbedLoading = ""
 	pages := paginateEmbeddedPages(&plain, budget, next)
-	if len(pages) > 1 && strings.TrimSpace(result.EmbedLoading) != "" {
-		led := *result
-		led.EmbedLoading = strings.ReplaceAll(result.EmbedLoading, "{done}", embedDoneLine)
+	if len(pages) <= 1 {
+		return pages
+	}
+	// Page 1 names the page count and lists what later pages hold; both change page
+	// 1's size, so repack until the layout they describe is the layout produced.
+	led := *result
+	led.EmbedLoading = strings.ReplaceAll(result.EmbedLoading, "{done}", embedDoneLine)
+	for i := 0; i < 8; i++ {
+		count, pending := len(pages), embedPendingFrom(pages)
+		led.EmbedPageCount, led.EmbedPending = count, pending
 		pages = paginateEmbeddedPages(&led, budget, next)
+		if len(pages) == count && strings.Join(embedPendingFrom(pages), "\n") == strings.Join(pending, "\n") {
+			break
+		}
 	}
 	return pages
+}
+
+// embedPendingFrom lists, for each block on pages 2..M, '<label> (page N)', read from
+// the Remaining footers: a label leaves the list on the page that carries it.
+func embedPendingFrom(pages []string) []string {
+	remaining := func(page string) []string {
+		i := strings.LastIndex(page, "Remaining (not loaded): ")
+		if i < 0 {
+			return nil
+		}
+		line := page[i+len("Remaining (not loaded): "):]
+		if j := strings.Index(line, "\n"); j >= 0 {
+			line = line[:j]
+		}
+		return strings.Split(line, ", ")
+	}
+	var out []string
+	for n := 1; n < len(pages); n++ {
+		later := map[string]bool{}
+		for _, l := range remaining(pages[n]) {
+			later[l] = true
+		}
+		for _, l := range remaining(pages[n-1]) {
+			if !later[l] {
+				out = append(out, fmt.Sprintf("%s (page %d)", l, n+1))
+			}
+		}
+	}
+	return out
 }
 
 // paginateEmbeddedPages packs the blocks into pages; the result's EmbedLoading, when
@@ -119,7 +161,17 @@ func paginateEmbeddedPages(result *BuildResult, budget int, next func(page int, 
 		salt = embedBuildSalt(result)
 	}
 	var lead strings.Builder
+	if result.EmbedPageCount > 1 {
+		fmt.Fprintf(&lead, "This text is page 1 of %d; the definitions and rules on %s are part of the task and are loaded before any other tool call.\n", result.EmbedPageCount, laterPages(result.EmbedPageCount))
+	}
 	writeLeadSections(&lead, result)
+	if len(result.EmbedPending) > 0 {
+		lead.WriteString(embedPendingHeading + "\n")
+		for _, p := range result.EmbedPending {
+			lead.WriteString("- " + p + "\n")
+		}
+		lead.WriteString("Load them by running the `Next:` line at the end of this text.\n\n")
+	}
 	writeTailSections(&lead, result)
 
 	allowance := embedFooterAllowance
@@ -207,6 +259,7 @@ func paginateEmbeddedPages(result *BuildResult, budget int, next func(page int, 
 func embedBuildSalt(result *BuildResult) string {
 	plain := *result
 	plain.EmbedLoading = ""
+	plain.EmbedPageCount, plain.EmbedPending = 0, nil
 	sum := sha256.Sum256([]byte(paginateEmbeddedPages(&plain, math.MaxInt32, nil)[0]))
 	return hex.EncodeToString(sum[:])
 }
@@ -261,4 +314,12 @@ func fullBuildCommand(tokens []string, addendum, subject string, page int, after
 		parts = append(parts, "--after", after)
 	}
 	return strings.Join(parts, " ")
+}
+
+// laterPages names pages 2..n.
+func laterPages(n int) string {
+	if n == 2 {
+		return "page 2"
+	}
+	return fmt.Sprintf("pages 2 to %d", n)
 }

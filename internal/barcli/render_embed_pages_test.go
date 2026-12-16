@@ -419,12 +419,13 @@ func TestSplitPartsCutAtBoundaries(t *testing.T) {
 
 // wantLoadingInstruction is the instruction page 1 of a multi-page build carries.
 const wantLoadingInstruction = "The definitions are this task's instructions: they change between versions, and a definition's later parts often carry the steps and checks the response is held to, so knowing a token's name or an earlier version of its text does not stand in for reading this text in full. " +
-	"This output is paged. Before any other tool call, run the command on the last `Next:` line of this output, " +
+	"This text is paged, whether it arrived as a tool result or as your instructions. Before any other tool call, run the command on the last `Next:` line of this text, " +
 	"then the command on the `Next:` line of that result, and continue until a tool result contains the exact line `" + wantDoneLine + "`. " +
 	"A page is loaded when one tool result contains both its first line, `--- Page N of M begins ---`, and its last line, which is a `Next:` line or `" + wantDoneLine + "`. " +
 	"If a result lacks either line for a page, fetch that page again by running the `Next:` line of the last page loaded before it, one page per tool call, and continue forward from there. " +
 	"A page counts only if it arrived as `bar` printed it: a page whose lines another program removed, filtered, or rewrote is not loaded, while a page that arrived whole still counts when other pages in the same result were cut. " +
-	"Once pages 2 to M are all loaded, quote the `" + wantDoneLine + "` line before any other tool call."
+	"Once pages 2 to M are all loaded, quote the `" + wantDoneLine + "` line before any other tool call. " +
+	"A tool call made before that line is quoted is void: load the remaining pages, then make it again."
 
 // [17] pages are no smaller than the harness limits need: craft loads in a few pages.
 func TestCraftEmbedLoadsInFewPages(t *testing.T) {
@@ -589,6 +590,65 @@ func TestLastPageCarriesTerminalLineOnItsOwn(t *testing.T) {
 		}
 		if !found {
 			t.Errorf("%s: the last page must contain the line %q on its own", sel, wantDoneLine)
+		}
+	}
+}
+
+
+// [18] page 1 of a multi-page build says so on its first line.
+func TestPageOneFirstLineNamesPageCount(t *testing.T) {
+	for _, sel := range embedSelectors {
+		pages, _ := embedPagesFor(t, sel)
+		requireMultiPage(t, pages)
+		later := fmt.Sprintf("pages 2 to %d", len(pages))
+		if len(pages) == 2 {
+			later = "page 2"
+		}
+		want := fmt.Sprintf("This text is page 1 of %d; the definitions and rules on %s are part of the task and are loaded before any other tool call.\n", len(pages), later)
+		if !strings.HasPrefix(pages[0], want) {
+			t.Errorf("%s: page 1 must start with %q, starts with %.80q", sel, want, pages[0])
+		}
+	}
+}
+
+// [19] page 1 lists what each later page holds where the missing sections would be
+// read: after TOKENS and before FORMAT.
+func TestPageOneListsLaterPagesBeforeFormat(t *testing.T) {
+	for _, sel := range embedSelectors {
+		pages, _ := embedPagesFor(t, sel)
+		requireMultiPage(t, pages)
+		p1 := pages[0]
+		start := strings.Index(p1, embedPendingHeading)
+		format := strings.Index(p1, sectionFormat)
+		tokens := strings.Index(p1, sectionTokens)
+		if start < 0 || !(tokens < start && start < format) {
+			t.Fatalf("%s: page 1 must carry %q between TOKENS and FORMAT", sel, embedPendingHeading)
+		}
+		section := p1[start:format]
+		remaining := func(page string) []string {
+			m := regexp.MustCompile(`Remaining \(not loaded\): ([^\n]*)`).FindStringSubmatch(page)
+			if m == nil {
+				return nil
+			}
+			return strings.Split(m[1], ", ")
+		}
+		for n := 1; n < len(pages); n++ {
+			later := map[string]bool{}
+			for _, l := range remaining(pages[n]) {
+				later[l] = true
+			}
+			for _, label := range remaining(pages[n-1]) {
+				if later[label] {
+					continue
+				}
+				want := fmt.Sprintf("- %s (page %d)\n", label, n+1)
+				if !strings.Contains(section, want) {
+					t.Errorf("%s: page 1 must list %q", sel, want)
+				}
+			}
+		}
+		if !strings.Contains(section, "the `Next:` line at the end of this text") {
+			t.Errorf("%s: the list must say how to load the later pages", sel)
 		}
 	}
 }

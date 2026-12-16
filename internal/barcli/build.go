@@ -22,6 +22,8 @@ const (
 type BuildResult struct {
 	TokenLoading        string              `json:"-"`
 	EmbedLoading        string              `json:"-"` // loading instruction for multi-page embedded output
+	EmbedPageCount      int                 `json:"-"` // page count, set on page 1 of a multi-page embedded build
+	EmbedPending        []string            `json:"-"` // what later pages hold, as "<label> (page N)"
 	CompositionLoading  string              `json:"-"`
 	SchemaVersion       string              `json:"schema_version"`
 	ReferenceKey               ReferenceKeyContracts `json:"reference_key,omitempty"`

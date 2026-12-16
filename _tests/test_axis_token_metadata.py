@@ -1118,7 +1118,7 @@ class MethodAxisMetadataTests(unittest.TestCase):
         ground = self.meta.get("ground", {})
         definition = ground.get("definition", "")
         self.assertIn(
-            "∀x∈X: R(x) ⇔ P(x)",
+            "∀x∈X: A(x) ⇔ P(x)",
             definition,
             "ground definition must lead with its root criterion",
         )

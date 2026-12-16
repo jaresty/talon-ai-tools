@@ -436,8 +436,9 @@ func TestGroundIFormationPermittedPreManifest(t *testing.T) {
 	// intent that cannot be represented exactly, only derived. Verify this boundary
 	// concept survives in some form.
 	// Re-tighten if experiment restores full spec or violation is observed.
-	if !strings.Contains(groundDesc, "the request under the declared interpretation") {
-		t.Error("ground boundary clause must reference intent as derived/external, not exact")
+	// Ground D ties each requirement to its exact source text instead of modelling the request.
+	if !strings.Contains(groundDesc, "each with a short description and its exact source text") {
+		t.Error("ground must tie each requirement to the external text it comes from")
 	}
 }
 

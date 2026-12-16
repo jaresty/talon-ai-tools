@@ -13,7 +13,8 @@ import (
 //	[3] --embed or BAR_EMBED=1: every active composition's prose appears verbatim
 //	[4] --embed or BAR_EMBED=1: no `bar help token` / `bar help composition` fetch instruction remains
 
-var embedCraftArgs = []string{"make", "witness", "ground", "gate", "falsify", "atomic"}
+// embedCraftArgs is the craft pack plus a large form token, so the build spans more than one page.
+var embedCraftArgs = []string{"make", "witness", "ground", "gate", "falsify", "atomic", "quiz"}
 
 func embedBuildArgs(extra ...string) []string {
 	args := append([]string{"build"}, embedCraftArgs...)

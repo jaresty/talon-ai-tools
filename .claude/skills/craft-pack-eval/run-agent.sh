@@ -50,7 +50,7 @@ if [[ -n "${SYSTEM_PROMPT_FILE:-}" ]]; then
   # Replay a saved (possibly edited) system prompt instead of building one.
   SYSTEM_PROMPT="$(cat "$SYSTEM_PROMPT_FILE")"
 else
-  SYSTEM_PROMPT="$("$BAR_CMD" build make witness ground gate falsify atomic --embed --subject "$TASK_PROMPT" < /dev/null)"
+  SYSTEM_PROMPT="$("$BAR_CMD" build ${TOKENS:-make witness ground gate falsify atomic} --embed --subject "$TASK_PROMPT" < /dev/null)"
 fi
 printf '%s\n' "$SYSTEM_PROMPT" > "$DIR.system-prompt.txt"
 if [[ -z "$SYSTEM_PROMPT" ]]; then

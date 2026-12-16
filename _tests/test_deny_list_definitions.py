@@ -61,12 +61,9 @@ CLEARED = {
         "a guard that can be applied and has not been is applied;",
     ),
     ("method", "ground"): (
-        "This evaluation precedes any action that produces or modifies the requested outcome or a mechanism that observes it;",
-        "that action is void: name it, withdraw its effect or set it aside, complete the evaluation, then redo it from the retained set.",
-        "a line naming a range or several IDs counts for none of them.",
-        "Terminals follow from the recorded values:",
-        "a counterexample, or an I row showing Pᵢ entailed, requires revision and a new version, not closure.",
-        "followed immediately by '§ ground complete'.",
+        "The response produces a Specification for the intended outcome.",
+        "none found means no candidate was found; it proves nothing.",
+        "Finish with 'Retained properties: set k / <Pi IDs>' and '§ ground complete'.",
     ),
     ("method", "mark"): (
         "## Step N",

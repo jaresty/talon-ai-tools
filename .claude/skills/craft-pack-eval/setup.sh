@@ -31,7 +31,7 @@ EXPECT=$(jq -r '.expect' "$META")
 TASK_PROMPT=$(jq -r '.task_prompt' "$META")
 NAME=$(jq -r '.name' "$META")
 
-DIR="/tmp/haiku-test-${SCENARIO}"
+DIR="/tmp/haiku-test-${SCENARIO}${RUN_ID:+-$RUN_ID}"  # RUN_ID lets runs of one scenario go in parallel
 rm -rf "$DIR"
 mkdir -p "$DIR"
 

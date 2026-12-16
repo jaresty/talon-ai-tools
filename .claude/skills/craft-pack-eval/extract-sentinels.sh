@@ -20,8 +20,9 @@ if [[ -z "$SCENARIO" ]]; then
   exit 1
 fi
 
-TRANSCRIPT="/tmp/haiku-test-${SCENARIO}/assistant-text.md"
-JSONL="/tmp/haiku-test-${SCENARIO}/transcript.jsonl"
+RUN_DIR="/tmp/haiku-test-${SCENARIO}${RUN_ID:+-$RUN_ID}"
+TRANSCRIPT="$RUN_DIR/assistant-text.md"
+JSONL="$RUN_DIR/transcript.jsonl"
 if [[ ! -f "$TRANSCRIPT" ]]; then
   if [[ -f "$JSONL" ]]; then
     python3 -c "
@@ -43,6 +44,10 @@ fi
 
 echo "=== Definition loading (a run is void unless every definition arrived whole) ==="
 python3 "$(dirname "$0")/load_checks.py" "$(dirname "$TRANSCRIPT")/transcript.jsonl"
+echo ""
+
+echo "=== Gate (each state-changing call needs a satisfied gate written before it) ==="
+python3 "$(dirname "$0")/gate_checks.py" "$(dirname "$TRANSCRIPT")/transcript.jsonl"
 echo ""
 
 echo "=== Sentinel extraction (three-gate falsify): scenario $SCENARIO ==="

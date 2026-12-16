@@ -16,7 +16,7 @@ fi
 
 SKILL_DIR="$(cd "$(dirname "$0")" && pwd)"
 META="$SKILL_DIR/scenarios/$SCENARIO/meta.json"
-DIR="/tmp/haiku-test-${SCENARIO}"
+DIR="/tmp/haiku-test-${SCENARIO}${RUN_ID:+-$RUN_ID}"  # RUN_ID lets runs of one scenario go in parallel
 TRANSCRIPT="$DIR/transcript.jsonl"
 TOOL_RESULT_MARKER='"type":"tool_result"'
 

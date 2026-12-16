@@ -882,7 +882,7 @@ func TestRenderPlainText_RequestMergesTaskAndSubject(t *testing.T) {
 // line per active composition instead of inline prose.
 func TestCompositionRulesFetchHintFormat(t *testing.T) {
 	g := loadCompletionGrammar(t)
-	result, cliErr := Build(g, []string{"make", "falsify", "chain"})
+	result, cliErr := Build(g, []string{"make", "falsify", "atomic"})
 	if cliErr != nil {
 		t.Fatalf("Build: %v", cliErr)
 	}
@@ -893,8 +893,8 @@ func TestCompositionRulesFetchHintFormat(t *testing.T) {
 	}
 	formatIdx := strings.Index(rendered, sectionFormat)
 	compBlock := rendered[compIdx:formatIdx]
-	if !strings.Contains(compBlock, "→ bar help composition falsify+chain") {
-		t.Errorf("COMPOSITION RULES must contain fetch hint '→ bar help composition falsify+chain', got:\n%s", compBlock)
+	if !strings.Contains(compBlock, "→ bar help composition falsify+atomic") {
+		t.Errorf("COMPOSITION RULES must contain fetch hint '→ bar help composition falsify+atomic', got:\n%s", compBlock)
 	}
 }
 

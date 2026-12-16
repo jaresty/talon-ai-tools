@@ -24,20 +24,12 @@ func TestActiveCompositions_GroundFalsify(t *testing.T) {
 	}
 }
 
-func TestActiveCompositions_FalsifyChain(t *testing.T) {
+func TestActiveCompositions_FalsifyChainRetired(t *testing.T) {
 	g := loadCompletionGrammar(t)
-	active := g.ActiveCompositions(map[string]struct{}{"falsify": {}, "chain": {}})
-	if len(active) == 0 {
-		t.Fatal("expected falsify+chain to activate a composition")
-	}
-	found := false
-	for _, c := range active {
+	for _, c := range g.ActiveCompositions(map[string]struct{}{"falsify": {}, "chain": {}}) {
 		if c.Name == "falsify+chain" {
-			found = true
+			t.Errorf("falsify+chain is retired and must not activate")
 		}
-	}
-	if !found {
-		t.Errorf("expected composition named 'falsify+chain', got %v", active)
 	}
 }
 
@@ -104,7 +96,7 @@ func TestActiveCompositions_SingleTokenNoActivation(t *testing.T) {
 
 func TestRenderPlainText_CompositionRulesSectionPresent(t *testing.T) {
 	g := loadCompletionGrammar(t)
-	result, cliErr := Build(g, []string{"make", "falsify", "chain"})
+	result, cliErr := Build(g, []string{"make", "falsify", "atomic"})
 	if cliErr != nil {
 		t.Fatalf("Build: %v", cliErr)
 	}

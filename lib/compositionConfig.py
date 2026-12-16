@@ -29,22 +29,6 @@ COMPOSITIONS: list[dict[str, Any]] = [
         "prose": "When falsify and atomic are both active, N_F may be resolved by one script that, for each A ∈ N_F, changes a to a′ with res_A(G(a′)) = fail ∧ ∀B ≠ A: res_B(G(a′)) = pass, applies G, restores a, applies G, and prints each record with A's identity. Each printed record is a record of G on a for its A. A change that fails more than one assertion witnesses none of them. The script is not retained; the guards it drives are.",
     },
     {
-        "name": "falsify+chain",
-        "tokens": ["falsify", "chain"],
-        "prose": (
-            "falsify + chain: the artifact-fire tool result produced by falsify is the chain "
-            "predecessor for the implementation step that makes that assertion pass. An "
-            "implementation step's correctness criterion is: change the system from the observed "
-            "wrong state to the correct state. The wrong state is only defined by observing the "
-            "artifact-fire output — without that observation, the correctness criterion is "
-            "undefined. Chain requires every step to reproduce its predecessor's actual output "
-            "before proceeding. The agent derives that implementation is not merely prohibited "
-            "before the artifact fire exists — it is undefined. "
-            "Note: classification and derivation steps are not implementation steps and are "
-            "not governed by this rule."
-        ),
-    },
-    {
         "name": "skim+gate",
         "tokens": ["skim", "gate"],
         "prose": (
@@ -221,34 +205,7 @@ COMPOSITIONS: list[dict[str, Any]] = [
     {
         "name": "depends+atomic",
         "tokens": ["depends", "atomic"],
-        "prose": (
-            "depends + atomic: atomic makes each step's result independently observable; depends "
-            "orders steps by prerequisite. Together they govern what happens when a step's result "
-            "does not confirm its intended change. When atomic's step result — read from a "
-            "qualifying observation record at an earlier transcript position than any verdict about "
-            "it — shows the intended change did not take, the response does not proceed to a further "
-            "step on top of that unconfirmed state. It emits 'Known-good: <the prior step's "
-            "last-confirmed state, quoted from the observation record that confirmed it>' and "
-            "'Blocked: <the unconfirmed result, quoted from the step's observation record>', then "
-            "names the prerequisite that result reveals as 'Prerequisite: <the condition the blocked "
-            "result entails as absent>' — the prerequisite must be entailed by the quoted blocked "
-            "result, not asserted independently. Prerequisite blind-spot: attempt to name a "
-            "Prerequisite the quoted Blocked record does not entail as absent; emit 'Prerequisite "
-            "unsupported: found — <condition>' or 'Prerequisite unsupported: not found'; if found, "
-            "replace Prerequisite with a condition the record entails and repeat this check; "
-            "terminate on 'not found'. depends then orders that prerequisite ahead of the original "
-            "step: the prerequisite becomes its own atomic step and must reach a confirming "
-            "observation record before the original step is re-attempted. Before re-attempting, the "
-            "response restores the known-good state and emits 'Restored: <observation record showing "
-            "the current state matches the Known-good record>', or 'Restored: unobserved' when no "
-            "such record can be produced — 'Restored: unobserved' requires the restoration be "
-            "performed and observed and does not satisfy this composition on its own. A further step "
-            "emitted while 'Restored: unobserved' stands, or an original step re-attempted before "
-            "its 'Prerequisite:' step reaches a confirming record, does not satisfy this composition. "
-            "This is a process discipline (order work by prerequisite, revert on resistance), not an "
-            "inference form; generalizing the dependency map from observed resistance is inductive — "
-            "see the induce and deduce tokens for the inference-form counterparts."
-        ),
+        "prose": "When depends and atomic are both active, let k be a step with intended change Δ_k, r_k the observation record of k's result, K the last state confirmed by a record r_K, and pos the transcript position. The targets are: - Unconfirmed(k) ⇔ r_k shows Δ_k did not take, with pos(r_k) < pos of any verdict about k; - Unconfirmed(k) ⇒ before any further step, write 'Known-good: <K> \"<quoted from r_K>\"', 'Blocked: <k> \"<quoted from r_k>\"', and 'Prerequisite: <c> — absent per: \"<quoted from r_k>\"'; a Prerequisite whose quote does not show c absent supports nothing and is replaced by a condition the record shows absent; - Ordered(c, k) ⇔ c is its own step p with Δ_p = c, and a record r_p confirming Δ_p has pos(r_p) < pos(retry of k); - Restored(k) ⇔ a line 'Restored: <record> \"<quoted text showing the current state matches K>\"' has pos(r_k) < pos(line) < pos(retry of k); 'Restored: unobserved' does not establish Restored(k): the restoration is performed and observed; - a retry of k proceeds only when Ordered(c, k) ∧ Restored(k), and no step builds on k's unconfirmed state. Every verdict follows from the values its line records. The rule orders work by prerequisite and reverts on resistance; generalizing a dependency map from observed resistance is a separate inference, not settled here.",
     },
     {
         "name": "reset+good",
@@ -267,7 +224,7 @@ COMPOSITIONS: list[dict[str, Any]] = [
     {
         "name": "gate+atomic",
         "tokens": ["gate", "atomic"],
-        "prose": 'When gate and atomic are both active, let g be a \'Gate condition:\' block, σ the literal string g names, q a qualifying result containing σ, s a governed step after g in the same response, and pos the transcript position. The targets are: - Authorized(s) ⇔ a line \'Authorized by: <identifier of q> "<σ quoted from q>" — step: <s>\' has pos(q) < pos(line) < pos(s); a g that names no string authorizes nothing; - Boundary(s) ⇔ a line \'Boundary: <addressable location> — confirmed by: <identifier of w> "<σ quoted from w>" — step: <s>\' has pos(g) < pos(line) < pos(s), where w is a qualifying result other than q, at an earlier position, showing σ at that location; - s proceeds only when Authorized(s) ∧ Boundary(s), for every s named on an \'Authorized by:\' line. A line whose quoted string is not σ, is not verbatim in the cited result, or cites a result at a later position supports nothing. Evidence that the authorizing step itself undertakes to produce has no earlier q, so it authorizes nothing. Whether the location still holds correct contents when later read, and whether the party that decided the gate is separate from the one that acts, are not decided here.',
+        "prose": "When gate and atomic are both active, let g be a 'Gate condition:' line with quoted string σ, source result q, and governed step s, and pos the transcript position. The targets are: - Boundary(s) ⇔ a line 'Boundary: <addressable location> — confirmed by: <identifier of w> \"<σ quoted from w>\" — step: <s>' has pos(g) < pos(line) < pos(s), where w is a qualifying result other than q, at an earlier position, showing σ at that location; - s proceeds only when Boundary(s), for every s a g governs. A line whose quoted string is not σ, is not verbatim in the cited result, or cites a result at a later position supports nothing. Whether the location still holds correct contents when later read, and whether the party that decided the gate is separate from the one that acts, are not decided here.",
     },
     {
         "name": "browse+pull",

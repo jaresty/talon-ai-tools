@@ -99,11 +99,9 @@ def test_ground_falsify_no_old_six_step_reference():
     assert "Observing: property" not in prose
 
 
-def test_falsify_chain_entry_present():
-    """falsify+chain entry must exist with non-empty prose."""
-    prose = _get_entry("falsify+chain")
-    assert prose is not None, "falsify+chain entry not found"
-    assert len(prose) > 0
+def test_falsify_chain_entry_retired():
+    """falsify+chain is retired: falsify's baseline and F(A) targets already order change after the fail record."""
+    assert _get_entry("falsify+chain") is None
 
 
 def test_probe_falsify_entry_present():

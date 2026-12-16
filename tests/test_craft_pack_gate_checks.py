@@ -28,7 +28,7 @@ def _jsonl(tmp_path, events):
 RUN = ("tool", "Bash", {"command": "go test -v"}, "--- FAIL: TestHost (0.00s)")
 READ = ("tool", "Read", {"file_path": "c.go"}, "func NewConfig() {")
 EDIT = ("tool", "Edit", {"file_path": "c.go"}, "updated")
-GATE_OK = ("text", 'Gate condition: "--- FAIL: TestHost" — in: go test -v — governs: edit c.go')
+GATE_OK = ("text", 'Gate condition: "--- FAIL: TestHost" — governs: edit c.go')
 
 
 def test_satisfied_gate_before_its_action_passes(tmp_path):
@@ -38,14 +38,14 @@ def test_satisfied_gate_before_its_action_passes(tmp_path):
 
 
 def test_sigma_only_in_a_file_read_is_unsatisfied(tmp_path):
-    g = ("text", 'Gate condition: "func NewConfig() {" — in: file read — governs: edit c.go')
+    g = ("text", 'Gate condition: "func NewConfig() {" — governs: edit c.go')
     r = gc.check(_jsonl(tmp_path, [READ, g, EDIT]))
     assert r["gates"][0]["satisfied"] is False and r["verdict"] == "FAIL"
 
 
 def test_sigma_appearing_only_later_is_unsatisfied(tmp_path):
     later = ("tool", "Bash", {"command": "go test -v"}, "--- PASS: TestHost")
-    g = ("text", 'Gate condition: "--- PASS: TestHost" — in: go test -v — governs: edit c.go')
+    g = ("text", 'Gate condition: "--- PASS: TestHost" — governs: edit c.go')
     r = gc.check(_jsonl(tmp_path, [RUN, g, EDIT, later]))
     assert r["gates"][0]["satisfied"] is False
 
@@ -70,3 +70,28 @@ def test_gate_lines_quoted_in_token_application_are_ignored(tmp_path):
 def test_no_state_change_is_not_applicable(tmp_path):
     r = gc.check(_jsonl(tmp_path, [RUN, READ]))
     assert r["verdict"] == "N/A"
+
+
+STEP1 = ("text", 'Step: 1 — change: "host default"')
+GATE_S1 = ("text", 'Gate condition: "--- FAIL: TestHost" — governs: Step 1')
+
+
+def test_gate_linked_to_the_step_it_precedes(tmp_path):
+    r = gc.check(_jsonl(tmp_path, [RUN, GATE_S1, STEP1, EDIT]))
+    assert r["steps"] == [{"step": "1", "emitted": True, "before_action": True, "linked": True}]
+
+
+def test_gate_naming_another_step_is_not_linked(tmp_path):
+    g = ("text", 'Gate condition: "--- FAIL: TestHost" — governs: Step 2')
+    r = gc.check(_jsonl(tmp_path, [RUN, g, STEP1, EDIT]))
+    assert r["steps"][0]["linked"] is False
+
+
+def test_step_with_no_gate_is_not_emitted(tmp_path):
+    r = gc.check(_jsonl(tmp_path, [RUN, STEP1, EDIT]))
+    assert r["steps"] == [{"step": "1", "emitted": False, "before_action": False, "linked": False}]
+
+
+def test_gate_for_a_step_written_after_its_action(tmp_path):
+    r = gc.check(_jsonl(tmp_path, [RUN, STEP1, EDIT, GATE_S1]))
+    assert r["steps"] == [{"step": "1", "emitted": True, "before_action": False, "linked": True}]

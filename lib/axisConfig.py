@@ -530,12 +530,12 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "ambiguity, coordination failure, or error.",
         "gate": "The response applies a hard-blocking checkpoint before each governed action. Let s range over governed actions, g over gate condition blocks, pos the transcript position, and ⊑ "
         "verbatim containment. A qualifying prior-executed result q is a tool-call result produced by executing a command, running a test suite, or invoking an endpoint; a file read, "
-        'file write, edit, or search result does not qualify regardless of its content. Write each g as one line in the form \'Gate condition: "<σ>" — in: <identifier of q> — governs: '
-        "<s>', where σ is text quoted from q and s is the next action g covers; each governed action requires its own gate condition block. The targets are: - Own(s) ⇔ a g naming s has "
-        "pos(g) < pos(s); - Clear(s) ⇔ every record between that g and s is one an active composition requires; - Satisfied(g) ⇔ the q named in g is qualifying ∧ σ ⊑ text(q) ∧ pos(q) < "
-        "pos(g), so σ appears in a qualifying result at an earlier transcript position than g; - s proceeds only when Own(s) ∧ Clear(s) ∧ Satisfied(g). First obtain q, then write g, then "
-        "perform s; a g written after s governs nothing. When no qualifying result contains σ, the next action is one that produces such a result, and g is written after it. A g whose "
-        "quoted σ is not in its named q, or whose q is not qualifying, is unsatisfied.",
+        "file write, edit, or search result does not qualify regardless of its content. Write each g as one line in the form 'Gate condition: \"<σ>\" — governs: <s>', where σ is text "
+        "quoted from a qualifying result and s is the next action g covers; each governed action requires its own gate condition block. The targets are: - Own(s) ⇔ a g naming s has "
+        "pos(g) < pos(s); - Clear(s) ⇔ every record between that g and s is one an active composition requires; - Satisfied(g) ⇔ ∃q qualifying: σ ⊑ text(q) ∧ pos(q) < pos(g), so σ "
+        "appears in a qualifying result at an earlier transcript position than g; - s proceeds only when Own(s) ∧ Clear(s) ∧ Satisfied(g). First obtain q, then write g, then perform s; a "
+        "g written after s governs nothing. When no qualifying result contains σ, the next action is one that produces such a result, and g is written after it. A g whose quoted σ "
+        "appears in no earlier qualifying result is unsatisfied.",
         "gloss": "The response enhances the task by compressing an unfamiliar system into a representation naming the schema, invariants, and terminology an external actor needs to intervene, "
         "making implicit structure explicit, identifying the mechanisms and actors, and naming what local knowledge or irregularity is lost in the compression.",
         "grain": "The response enhances the task by naming the directions in which the system's existing structure already propagates — interfaces, dependencies, data flows — and naming "

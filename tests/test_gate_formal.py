@@ -16,7 +16,8 @@ def _gate():
 def test_opens_with_the_checkpoint_and_defines_its_terms():
     d = _gate()
     assert d.startswith("The response applies a hard-blocking checkpoint before each governed action.")
-    assert "Write each g as one line in the form 'Gate condition: \"<σ>\" — in: <identifier of q> — governs: <s>'" in d
+    assert "Write each g as one line in the form 'Gate condition: \"<σ>\" — governs: <s>'" in d
+    assert "— in:" not in d
     assert "A qualifying prior-executed result q is a tool-call result produced by executing a command, running a test suite, or invoking an endpoint; a file read, file write, edit, or search result does not qualify regardless of its content." in d
 
 
@@ -25,14 +26,14 @@ def test_targets_are_formal():
     assert "The targets are:" in d
     assert "Own(s) ⇔ a g naming s has pos(g) < pos(s)" in d
     assert "Clear(s) ⇔ every record between that g and s is one an active composition requires" in d
-    assert "Satisfied(g) ⇔ the q named in g is qualifying ∧ σ ⊑ text(q) ∧ pos(q) < pos(g)" in d
+    assert "Satisfied(g) ⇔ ∃q qualifying: σ ⊑ text(q) ∧ pos(q) < pos(g)" in d
     assert "s proceeds only when Own(s) ∧ Clear(s) ∧ Satisfied(g)" in d
 
 
 def test_unsatisfied_blocks_hold_the_action():
     d = _gate()
     assert "When no qualifying result contains σ, the next action is one that produces such a result, and g is written after it." in d
-    assert "A g whose quoted σ is not in its named q, or whose q is not qualifying, is unsatisfied." in d
+    assert "A g whose quoted σ appears in no earlier qualifying result is unsatisfied." in d
     assert "waits" not in d
 
 

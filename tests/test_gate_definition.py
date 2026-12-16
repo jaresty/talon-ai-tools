@@ -27,7 +27,7 @@ def test_gate_definition_blocks_prose_assertion():
 
 def test_gate_definition_condition_block_precedes_result():
     """Gate condition block must appear before the result it references (allow-list form)."""
-    assert "Satisfied(g) ⇔ the q named in g is qualifying ∧ σ ⊑ text(q) ∧ pos(q) < pos(g)" in _gate_def()
+    assert "Satisfied(g) ⇔ ∃q qualifying: σ ⊑ text(q) ∧ pos(q) < pos(g)" in _gate_def()
 
 
 def test_gate_definition_has_boundary_string():

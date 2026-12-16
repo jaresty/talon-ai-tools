@@ -17,17 +17,20 @@ def _prose():
     return next(c["prose"] for c in COMPOSITIONS if c["name"] == "gate+atomic")
 
 
-def test_targets_are_formal_orderings():
-    p = _prose()
-    assert "let g be a 'Gate condition:' line with quoted string σ, source result q, and governed step s" in p
-    assert "Boundary(s) ⇔ a line 'Boundary: <addressable location> — confirmed by: <identifier of w> \"<σ quoted from w>\" — step: <s>' has pos(g) < pos(line) < pos(s)" in p
-    assert "s proceeds only when Boundary(s), for every s a g governs" in p
+def test_opens_with_what_each_token_contributes():
+    assert _prose().startswith("When gate and atomic are both active, gate holds an action until evidence exists and atomic divides the work into numbered steps, so each gate holds one step.")
 
 
-def test_authorization_lives_in_the_gate_line():
+def test_gate_binds_to_an_atomic_step():
     p = _prose()
-    assert "Authorized" not in p
-    assert "A line whose quoted string is not σ, is not verbatim in the cited result, or cites a result at a later position supports nothing" in p
+    assert "Governs(g, k) ⇔ g's governs field reads 'Step <k>' and pos(g) < pos(Step k line) < pos(k's action)" in p
+    assert "Boundary(k) ⇔ a line 'Boundary: <addressable location> — confirmed by: <identifier of w> \"<σ quoted from w>\" — step: <k>' has pos(g) < pos(w) < pos(line) < pos(Step k line)" in p
+    assert "step k's action proceeds only when Governs(g, k) ∧ Boundary(k) for a satisfied g" in p
+    assert "Authorized" not in p and "other than q" not in p
+
+
+def test_quoted_string_must_be_the_gate_string():
+    assert "A line whose quoted string is not σ, is not verbatim in the cited result, or cites a result at a later position supports nothing" in _prose()
 
 
 def test_does_not_restate_gate_qualifying_result_class():

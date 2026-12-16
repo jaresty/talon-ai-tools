@@ -46,7 +46,8 @@ if [[ "$BAR_DEV_NAME" != "bar" ]]; then
   cp "$BAR_CMD" "$BAR_DEV_DIR/bar"
 fi
 export PATH="$BAR_DEV_DIR:$PATH"
-SYSTEM_PROMPT="$("$BAR_CMD" build make witness ground gate falsify atomic --subject "$TASK_PROMPT" < /dev/null)"
+SYSTEM_PROMPT="$("$BAR_CMD" build make witness ground gate falsify atomic --embed --subject "$TASK_PROMPT" < /dev/null)"
+printf '%s\n' "$SYSTEM_PROMPT" > "$DIR.system-prompt.txt"
 if [[ -z "$SYSTEM_PROMPT" ]]; then
   echo "Error: $BAR_CMD build make witness ground gate falsify atomic produced no output." >&2
   exit 1

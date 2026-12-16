@@ -10,7 +10,7 @@ from lib.axisConfig import AXIS_KEY_TO_AXIS_DESC
 
 def test_topology_axis_names_reader_and_supporting_text():
     desc = AXIS_KEY_TO_AXIS_DESC["topology"]
-    assert desc.startswith("Who the response is written for, and what supporting text it therefore contains")
+    assert desc.startswith("Who the response is written for")
     assert "a future reader picking the work up later, a live observer following each step, a challenger testing each claim, or no reader at all" in desc
 
 
@@ -22,8 +22,7 @@ def test_topology_axis_drops_reasoning_externalisation_wording():
 
 def test_method_axis_describes_the_work_not_the_thinking():
     desc = AXIS_KEY_TO_AXIS_DESC["method"]
-    assert desc.startswith("Approach — how the work is carried out.")
-    assert "A method shapes the work from its first step, not only the final output: its steps come before the work they govern and are performed rather than summarized." in desc
+    assert desc.startswith("The steps the work includes; a step's results appear before the work that relies on them.")
     assert "A record that a step is complete counts only when the evidence it relies on appears in the transcript." in desc
     assert "how to think through the problem" not in desc and "planning and intermediate steps" not in desc
 

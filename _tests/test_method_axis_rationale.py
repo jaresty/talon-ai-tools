@@ -31,7 +31,8 @@ NOSUMMARY = "are performed rather than summarized"
 
 def test_p3_no_summary_rule_without_axis_gate():
     desc = AXIS_KEY_TO_AXIS_DESC["method"]
-    assert NOSUMMARY in desc and GATING not in desc
+    # 'performed rather than summarized' was dropped with the gentle axis lines (Sonnet classifier).
+    assert NOSUMMARY not in desc and GATING not in desc
 
 
 def test_p6_method_text_domain_agnostic():

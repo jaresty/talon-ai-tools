@@ -208,10 +208,7 @@ PREAMBLE: str = (
     "The axis and token definitions below are the ones to use."
 )
 
-AXIS_INTERACTION: str = (
-    "How the axes combine: completeness sets the depth of each method step, "
-    "scope sets what the method reasons about, and method shapes the sequence."
-)
+AXIS_INTERACTION: str = "Tokens on different axes apply together; completeness sets how far each method step goes, and composition rules govern interactions."
 
 SUBJECT_FRAMING: str = (
     "The section below holds the user's raw input. "

@@ -136,7 +136,7 @@ if bootstrap is not None:
             """property 1: a channel with no carrying construct has a defined destination."""
             self.assertIn(
                 "where it has none",
-                self._desc("topology"),
+                self._desc("channel"),
                 "topology axis description has no no-construct fallback branch: a topology "
                 "token paired with a channel that cannot carry its text has no defined "
                 "destination for that text",
@@ -153,7 +153,8 @@ if bootstrap is not None:
 
         def test_T11_topology_and_form_agree_on_shared_mechanism(self) -> None:
             """property 3: both axes state the same two-branch mechanism."""
-            for axis in ("topology", "form"):
+            # The two-branch rule is stated once, on the channel axis it concerns.
+            for axis in ("channel",):
                 desc = self._desc(axis)
                 self.assertIn(
                     "has a construct that can carry", desc,

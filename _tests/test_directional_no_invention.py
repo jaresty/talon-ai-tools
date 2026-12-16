@@ -9,7 +9,7 @@ RULE = (
     "it introduces no detail about the subject that the subject or input does not supply, except where "
     "that detail is presented as an illustration rather than as part of the subject."
 )
-PRIOR = "Compass modifier shaping how the response is oriented, applied on top of task, scope, and method."
+PRIOR = "The angle the response takes toward the subject."
 
 
 class DirectionalNoInventionTests(unittest.TestCase):

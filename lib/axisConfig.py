@@ -2077,33 +2077,22 @@ AXIS_KEY_TO_ROUTING_CONCEPT: Dict[str, Dict[str, str]] = {
 # what the axis means, when to use it, and what skipping it means.
 AXIS_KEY_TO_AXIS_DESC: Dict[str, str] = {
     "audience": "Who this is for — shapes vocabulary, depth, and framing.",
-    "channel": "Delivery format — the artifact type or platform the response targets (diagram, script, slides, HTML, image/video, etc.).",
-    "completeness": "Depth of coverage — from a quick pass to exhaustive treatment.",
-    "directional": "Compass modifier shaping how the response is oriented, applied on top of task, scope, and method. Distinct from scope (which selects what dimension of the topic to focus on) and "
-    "method (which selects the reasoning approach). Use to push the response angle: abstract↑ concrete↓ reflect← act→. jog is the null directional (no push). Compound tokens span the "
-    "spectrum in their combined directions simultaneously — not alternating or sequential. fig (fog + dig) spans the full vertical range; bog (rog + ong) spans the full horizontal range. "
-    "Three prefix families encode vertical orientation: fly prefix = fog (abstract); dip prefix = dig (concrete); fip prefix = fig (full vertical span, abstract + concrete). The second "
-    "component (rog, ong, bog) adds horizontal orientation independently — so fly-rog = abstract + structural/reflective; dip-ong = concrete + acting; fip-bog = all four directions. A "
-    "directional changes the angle from which the subject is treated, never the facts about it: it introduces no detail about the subject that the subject or input does not supply, "
-    "except where that detail is presented as an illustration rather than as part of the subject.",
-    "form": "Output structure — how the response is organised (bullets, table, recipe, story, map, etc.). When a form and a channel are both active, the channel defines the output format and the form "
-    "describes the conceptual organisation within that format. Where the channel has a construct that can carry the form, the form is expressed through that construct rather than as prose "
-    "alongside the artifact; where it has none, the form's content goes in a block adjacent to the artifact. A composition rule for the specific pair governs over this default.",
+    "channel": "The medium the output is delivered in. Where the channel has a construct that can carry text another axis requires, that text goes in the construct; where it has none, it goes in a "
+    "block beside the output.",
+    "completeness": "How much of the subject the response covers, and how deeply.",
+    "directional": "The angle the response takes toward the subject. A directional changes the angle from which the subject is treated, never the facts about it: it introduces no detail about the "
+    "subject that the subject or input does not supply, except where that detail is presented as an illustration rather than as part of the subject.",
+    "form": "The shape the response takes.",
     "intent": "The purpose of the response — the motivation the speaker has.",
-    "method": "Approach — how the work is carried out. Up to five can be combined. A method shapes the work from its first step, not only the final output: its steps come before the work they govern "
-    "and are performed rather than summarized. How much a step is compressed is set by the completeness token, never by how obvious the result seems. A record that a step is complete counts "
-    "only when the evidence it relies on appears in the transcript.",
+    "method": "The steps the work includes; a step's results appear before the work that relies on them. How much a step is compressed is set by the completeness token, never by how obvious the result "
+    "seems. A record that a step is complete counts only when the evidence it relies on appears in the transcript.",
     "persona": "Communication style — who speaks, for whom, and in what tone.",
     "persona_preset": "A bundled preset combining voice, audience, and tone in one choice.",
-    "scope": "Which dimension of the topic to focus on (entities, structure, meaning, actions, quality). Up to three.",
+    "scope": "Which aspect of the subject the response concentrates on. Up to three.",
     "task": "What the response does — the primary action to perform.",
     "tone": "The emotional register — how the response sounds.",
-    "topology": "Who the response is written for, and what supporting text it therefore contains — a future reader picking the work up later, a live observer following each step, a challenger testing "
-    "each claim, or no reader at all. Each token names text the response must carry before the conclusions that depend on it. When a channel is also active, where the channel has a "
-    "construct that can carry that text — comments in code, step narration in a tour, descriptive fields in a specification — it is expressed through that construct rather than as prose "
-    "beside the artifact; where it has none, the text goes in a block adjacent to the artifact. A channel that produces a specification is itself text and can carry it. Where a completeness "
-    "token caps depth absolutely, the required text compresses to its shortest labelled form rather than being dropped — the label and the reference from each conclusion to it survive, and "
-    "only the elaboration is suppressed. A composition rule for the specific pair governs over this default.",
+    "topology": "Who the response is written for — a future reader picking the work up later, a live observer following each step, a challenger testing each claim, or no reader at all — and what "
+    "supporting text it includes for them. Where a completeness token caps depth absolutely, that text compresses to its shortest labelled form; only the elaboration is suppressed.",
     "voice": "Who is speaking — the perspective and expertise level.",
 }
 

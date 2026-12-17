@@ -664,9 +664,8 @@ GUIDEBOOK: list[dict[str, Any]] = [
             "- `gate`: evaluation artifact precedes implementation\n"
             "- `falsify`: the artifact must have fired against the absent behavior (FAIL before edit)\n"
             "- `atomic`: one independently observable change per step\n\n"
-            "The combination `witness ground gate falsify atomic` is the active TDD cluster — "
-            "`ground` makes the model internalize the tokens rather than passively acknowledge them, "
-            "`witness` externalizes reasoning transitions, and `falsify` ensures tests detect absence.\n\n"
+            "The craft pack is `ground falsify`: `ground` produces a Specification before any change, "
+            "and `falsify` sees every guard assertion fail and pass against it.\n\n"
             "Use `ground` alone for open-ended research or planning. "
             "Use specific tokens when you already know the shape of the task and its failure modes."
         ),

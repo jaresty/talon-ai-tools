@@ -148333,8 +148333,8 @@
     },
     {
       "name": "craft",
-      "framing": "Disciplined iterative making — TDD and strict artifact cycles",
-      "command": "bar build make witness ground gate falsify atomic",
+      "framing": "Disciplined making — a specification first, then every guard assertion seen failing and passing",
+      "command": "bar build make ground falsify",
       "heuristics": [
         "test driven development",
         "TDD",
@@ -149020,7 +149020,7 @@
                 "prompt_hint": "Scan the namespace prefix for existing claim artifacts. Check for claims that overlap with your frame's scope. Before any file-modifying tool call, write your claim artifact to your per-frame path (<namespace>/<slugified-frame-name>.<ext>) — a claim artifact written after any file-modifying call does not satisfy this gate. The claim must name the specific files/symbols you intend to modify. If overlap exists with another agent's claim, narrow your scope before proceeding and update your claim accordingly. Also write your ground derivation to your claim artifact: governing goal, behavioral dimensions, and enforcement sequence — this is required so the adversarial step can validate your work against your stated intent."
               },
               {
-                "token": "make witness ground gate falsify atomic",
+                "token": "make ground falsify",
                 "role": "craft implementation",
                 "prompt_hint": "Implement your frame's scope using craft discipline (witness → ground → gate → falsify → atomic). Each change must be independently verifiable. On completion, update your claim in the coordination store with the artifacts produced and tests passing."
               }
@@ -149180,7 +149180,7 @@
           "prompt_hint": "Synthesize the pass/fail verdicts from all agents. If any agent returned a fail verdict: name the specific structural artifact that was absent or mispositioned, and halt — the definition must be revised before proceeding to implementation. Do not proceed to the next step until all agents returned pass. If all passed: confirm with the specific string evidence from each agent and proceed."
         },
         {
-          "token": "make witness ground gate falsify atomic",
+          "token": "make ground falsify",
           "role": "implementation with falsifiable tests",
           "prompt_hint": "Implement the new definition in the appropriate config file. Before any file-modifying call: write tests asserting the key literal strings from the definition (root criterion phrase, derivation instruction phrase, structural artifact names). Each test must FAIL against the old definition before the edit and PASS after. One file-modifying call per independently testable change."
         }
@@ -150219,7 +150219,7 @@
         "falsify",
         "atomic"
       ],
-      "body": "**ground** asks the model to *derive* what constraints this task needs — it's a meta-token that produces enforcement structure appropriate to the specific task. Use when the task is open-ended or novel enough that you can't anticipate the failure shape.\n\n**gate**, **falsify**, **atomic** *specify* constraints directly:\n- `gate`: evaluation artifact precedes implementation\n- `falsify`: the artifact must have fired against the absent behavior (FAIL before edit)\n- `atomic`: one independently observable change per step\n\nThe combination `witness ground gate falsify atomic` is the active TDD cluster — `ground` makes the model internalize the tokens rather than passively acknowledge them, `witness` externalizes reasoning transitions, and `falsify` ensures tests detect absence.\n\nUse `ground` alone for open-ended research or planning. Use specific tokens when you already know the shape of the task and its failure modes."
+      "body": "**ground** asks the model to *derive* what constraints this task needs — it's a meta-token that produces enforcement structure appropriate to the specific task. Use when the task is open-ended or novel enough that you can't anticipate the failure shape.\n\n**gate**, **falsify**, **atomic** *specify* constraints directly:\n- `gate`: evaluation artifact precedes implementation\n- `falsify`: the artifact must have fired against the absent behavior (FAIL before edit)\n- `atomic`: one independently observable change per step\n\nThe craft pack is `ground falsify`: `ground` produces a Specification before any change, and `falsify` sees every guard assertion fail and pass against it.\n\nUse `ground` alone for open-ended research or planning. Use specific tokens when you already know the shape of the task and its failure modes."
     },
     {
       "id": "taxonomy-vs-ontology-vs-axiom",
@@ -150994,10 +150994,10 @@
     "hierarchy": "433406b9510126e4d7c12a942a1409d5a6515ef7302296789d3f4f7a440bcc79",
     "slugs": "a2c5c2bf239484ba76cede7fa807f44642dbc0339bf623c11bc994645188d8b7",
     "patterns": "d0c8ae6c632d91600e940142ed96286dd23b1c5650152a7db267693f2eb62194",
-    "starter_packs": "691d199557c630403629fdfef7e4389fb25658fc35ad7bedfef303a210468be5",
-    "sequences": "0bd47e330e04b5978f7c647e8f78f4700a9988d423ae6e32650583a99243fc17",
+    "starter_packs": "4ebee923700d1cf6cada1501cf47dde78610b3d9166fe0bf386f0d91474633a9",
+    "sequences": "c49455e7e7741206bd98cc5118fa970d2d0714e72181f4632f689583f2eadb73",
     "compositions": "fb027c74a9a68f79b0da1a0c6339ee1c4ea46972af73557b75043af4d25b884c",
-    "guidebook": "026f41564203cdfb11aeec1510d8862b9677877c6a865806543ff28af76fce51",
+    "guidebook": "4dea0980718bdb8abaa318219ab3ce0055cf7846be781dab86af764d8720383b",
     "lateral_seed_words": "02059b803deb1294ee139b3e9d5217aad99959d6add559c071fbcb5201a31c98"
   }
 }

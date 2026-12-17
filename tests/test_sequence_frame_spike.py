@@ -94,7 +94,7 @@ class TestFrameSpikeSequence(unittest.TestCase):
         self.assertIn("throwaway", blob,
                       "frame-spike must name the throwaway nature of spikes")
         # The dispatch inner must NOT carry the craft/TDD stack that frame-work uses.
-        self.assertNotIn("witness ground gate falsify atomic", blob,
+        self.assertNotIn("make ground falsify", blob,
                          "frame-spike dispatch must be low-rigor — no TDD craft stack")
 
     # property: no quiz step (artifact-output sequence, like frame-work)

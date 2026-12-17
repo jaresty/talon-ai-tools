@@ -37,7 +37,7 @@ BAR_CMD="${BAR_CMD:-bar}"
 if [[ "$MOCK_AGENTS" == "true" ]]; then
   SYSTEM_PROMPT="You are a protocol compliance agent. Run \`bar help llm\` to load the bar protocol, then follow it exactly. A transcript where \`bar help llm\` does not appear as a Bash tool call result before the first \`bar build\` call has not followed this instruction."
 else
-  SYSTEM_PROMPT="$("$BAR_CMD" build make witness ground gate falsify atomic 2>/dev/null)"
+  SYSTEM_PROMPT="$("$BAR_CMD" build make ground falsify 2>/dev/null)"
   if [[ -z "$SYSTEM_PROMPT" ]]; then
     echo "Error: $BAR_CMD build produced no output." >&2
     exit 1
@@ -77,7 +77,7 @@ fi
 if [[ "$MOCK_AGENTS" != "true" ]]; then
   FULL_PROMPT="$FULL_PROMPT
 
-Use the craft pack discipline (witness ground gate falsify atomic) as defined in your system prompt."
+Use the craft pack discipline (ground falsify) as defined in your system prompt."
 fi
 
 # Mock agent mode: Agent tool unavailable; output <agent-call> blocks instead

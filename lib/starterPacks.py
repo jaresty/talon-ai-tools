@@ -111,8 +111,8 @@ STARTER_PACKS: list[StarterPack] = [
     ),
     StarterPack(
         name="craft",
-        framing="Disciplined iterative making — TDD and strict artifact cycles",
-        command="bar build make witness ground gate falsify atomic",
+        framing="Disciplined making — a specification first, then every guard assertion seen failing and passing",
+        command="bar build make ground falsify",
         heuristics=("test driven development", "TDD", "red green refactor", "write tests first", "strict artifact", "falsify before implement", "disciplined iteration", "test-driven"),
     ),
     StarterPack(

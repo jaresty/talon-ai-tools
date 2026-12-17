@@ -1,6 +1,6 @@
 ---
 name: craft-pack-eval
-description: Set up a tmp scenario from ADR-0239, run a haiku agent through it using the craft pack (bar build make witness ground gate falsify atomic), score the transcript against the 20-frame battery, and output a filled round-result block for the work-log.
+description: Set up a tmp scenario from ADR-0239, run a haiku agent through it using the craft pack (bar build make ground falsify), score the transcript against the 20-frame battery, and output a filled round-result block for the work-log.
 when_to_use: "Is the user asking to run a craft pack compliance evaluation or periodic crank check on a haiku agent? (yes/no)"
 requires:
   - bash
@@ -140,7 +140,7 @@ See: `.claude/skills/craft-pack-eval/setup.sh`
 
 - Accepts scenario letter A–K as `$1`
 - Loads the task prompt string for that scenario (defined inline per scenario)
-- Captures `bar build make witness ground gate falsify atomic` output as system prompt
+- Captures `bar build make ground falsify` output as system prompt
 - Invokes `claude -p` with `--output-format stream-json --verbose`
 - Saves to `/tmp/haiku-test-$1/transcript.jsonl`
 - Greps for `"type":"tool_result"` and exits non-zero if absent

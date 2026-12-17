@@ -505,7 +505,7 @@ SEQUENCES: dict[str, dict[str, Any]] = {
                             "prompt_hint": "Scan the namespace prefix for existing claim artifacts. Check for claims that overlap with your frame's scope. Before any file-modifying tool call, write your claim artifact to your per-frame path (<namespace>/<slugified-frame-name>.<ext>) — a claim artifact written after any file-modifying call does not satisfy this gate. The claim must name the specific files/symbols you intend to modify. If overlap exists with another agent's claim, narrow your scope before proceeding and update your claim accordingly. Also write your ground derivation to your claim artifact: governing goal, behavioral dimensions, and enforcement sequence — this is required so the adversarial step can validate your work against your stated intent.",
                         },
                         {
-                            "token": "make witness ground gate falsify atomic",
+                            "token": "make ground falsify",
                             "role": "craft implementation",
                             "prompt_hint": "Implement your frame's scope using craft discipline (witness → ground → gate → falsify → atomic). Each change must be independently verifiable. On completion, update your claim in the coordination store with the artifacts produced and tests passing.",
                         },
@@ -654,7 +654,7 @@ SEQUENCES: dict[str, dict[str, Any]] = {
                 "prompt_hint": "Synthesize the pass/fail verdicts from all agents. If any agent returned a fail verdict: name the specific structural artifact that was absent or mispositioned, and halt — the definition must be revised before proceeding to implementation. Do not proceed to the next step until all agents returned pass. If all passed: confirm with the specific string evidence from each agent and proceed.",
             },
             {
-                "token": "make witness ground gate falsify atomic",
+                "token": "make ground falsify",
                 "role": "implementation with falsifiable tests",
                 "prompt_hint": "Implement the new definition in the appropriate config file. Before any file-modifying call: write tests asserting the key literal strings from the definition (root criterion phrase, derivation instruction phrase, structural artifact names). Each test must FAIL against the old definition before the edit and PASS after. One file-modifying call per independently testable change.",
             },

@@ -205,7 +205,7 @@ def prompt_reference_key_as_text() -> str:
 
 PREAMBLE: str = "REQUEST says what the response does. Each token belongs to an axis described in AXES, and the definitions below are the ones to use. The response ends with a short Token application section."
 
-AXIS_INTERACTION: str = "Tokens on different axes apply together; completeness sets how far each method step goes, and a composition rule for a specific pair governs over these defaults."
+AXIS_INTERACTION: str = "Tokens on different axes apply together; completeness sets how far each method step goes. Two or more scope tokens form one combined focus, each read through the others, such as the elements one names examined under the question another asks; they are addressed separately only for a part where no combination is sensible, and the response names that part. A composition rule for a specific pair governs over these defaults."
 
 SUBJECT_FRAMING: str = (
     "The section below holds the user's raw input. "

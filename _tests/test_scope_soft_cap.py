@@ -40,3 +40,15 @@ class ScopeSoftCapTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ScopeCombinationTests(unittest.TestCase):
+    def setUp(self):
+        from lib.metaPromptConfig import AXIS_INTERACTION
+        self.desc = AXIS_INTERACTION
+
+    def test_multiple_scopes_form_one_combined_focus(self):
+        self.assertIn("one combined focus", self.desc)
+
+    def test_separate_treatment_only_where_combination_not_sensible(self):
+        self.assertIn("separately only for a part where no combination is sensible", self.desc)

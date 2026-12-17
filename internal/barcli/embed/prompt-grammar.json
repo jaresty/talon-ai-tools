@@ -147659,16 +147659,14 @@
       }
     },
     {
-      "title": "Attributable Coverage (ground + gate + falsify + atomic)",
-      "command": "bar build make ground gate falsify atomic --subject \"...\"",
-      "example": "bar build make ground gate falsify atomic --subject \"Add token_version field through grammar export, Go struct, and SPA layers\"",
-      "desc": "Use for implementation with attributable coverage — each assertion witnessed by its own failing and passing observations — plus blocking checkpoints and one observable change per step. When the assertions, perturbations, and expected results of a falsification sequence are already established, drive the observe→perturb→observe→restore→observe cycle from a single script so all its results return in one execution rather than one round-trip per step; the resulting records witness their assertions the same as any addressable execution.",
+      "title": "Attributable Coverage (ground + falsify)",
+      "command": "bar build make ground falsify --subject \"...\"",
+      "example": "bar build make ground falsify --subject \"Add token_version field through grammar export, Go struct, and SPA layers\"",
+      "desc": "Use for implementation with attributable coverage: ground writes a Specification first, and falsify witnesses each guard assertion failing and passing against the artifact.",
       "tokens": {
         "method": [
           "ground",
-          "gate",
-          "falsify",
-          "atomic"
+          "falsify"
         ],
         "task": [
           "make"
@@ -150993,7 +150991,7 @@
     "persona": "ebb5421aba177b74804f81a94e2fea361140b951a158ac66688d7d274acfd392",
     "hierarchy": "433406b9510126e4d7c12a942a1409d5a6515ef7302296789d3f4f7a440bcc79",
     "slugs": "a2c5c2bf239484ba76cede7fa807f44642dbc0339bf623c11bc994645188d8b7",
-    "patterns": "d0c8ae6c632d91600e940142ed96286dd23b1c5650152a7db267693f2eb62194",
+    "patterns": "266460a6e31ea57abceb66c42b025c8817b8664785a69345f95ac7e5727b0900",
     "starter_packs": "4ebee923700d1cf6cada1501cf47dde78610b3d9166fe0bf386f0d91474633a9",
     "sequences": "c49455e7e7741206bd98cc5118fa970d2d0714e72181f4632f689583f2eadb73",
     "compositions": "fb027c74a9a68f79b0da1a0c6339ee1c4ea46972af73557b75043af4d25b884c",

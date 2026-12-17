@@ -3019,11 +3019,11 @@ USAGE_PATTERNS: list[dict] = [
         },
     },
     {
-        "title": "Attributable Coverage (ground + gate + falsify + atomic)",
-        "command": 'bar build make ground gate falsify atomic --subject "..."',
-        "example": 'bar build make ground gate falsify atomic --subject "Add token_version field through grammar export, Go struct, and SPA layers"',
-        "desc": "Use for implementation with attributable coverage — each assertion witnessed by its own failing and passing observations — plus blocking checkpoints and one observable change per step. When the assertions, perturbations, and expected results of a falsification sequence are already established, drive the observe→perturb→observe→restore→observe cycle from a single script so all its results return in one execution rather than one round-trip per step; the resulting records witness their assertions the same as any addressable execution.",
-        "tokens": {"method": ["ground", "gate", "falsify", "atomic"], "task": ["make"]},
+        "title": "Attributable Coverage (ground + falsify)",
+        "command": 'bar build make ground falsify --subject "..."',
+        "example": 'bar build make ground falsify --subject "Add token_version field through grammar export, Go struct, and SPA layers"',
+        "desc": "Use for implementation with attributable coverage: ground writes a Specification first, and falsify witnesses each guard assertion failing and passing against the artifact.",
+        "tokens": {"method": ["ground", "falsify"], "task": ["make"]},
     },
     {
         "title": "Progressive Refinement Workflow",

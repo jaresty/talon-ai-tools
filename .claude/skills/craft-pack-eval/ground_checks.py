@@ -11,8 +11,9 @@ import re
 import sys
 
 _MD = re.compile(r"\*\*|__|`")
-_ROW = re.compile(r"^\s*(?:-\s*)?(?:(\d+)/)?([SWI](?:\d+|\*)):(.*)$")
-_TERMINAL = re.compile(r"→\s*(counterexample|witness|none found|ESTABLISHED|OPEN)")
+_ROW = re.compile(r"^\s*(?:[-|]\s*)?(?:(\d+)/)?([SWI](?:\d+|\*)):(.*)$")
+# Released ground ends rows with "→ <terminal>"; ground D writes the result as a table cell or after a dash.
+_TERMINAL = re.compile(r"(?:→\s*|\|\s*|—\s*)(counterexample|witness|none found|ESTABLISHED|OPEN)\b")
 
 
 def _clean(line):
@@ -20,7 +21,7 @@ def _clean(line):
 
 
 def _values(body):
-    return {k: v for k, v in re.findall(r"\b(R|C\d+|P\d+)\s*=\s*([TF])\b", body)}
+    return {k: v for k, v in re.findall(r"\b(R|A|C\d+|P\d+)\s*=\s*([TF])\b", body)}
 
 
 def check(text):
@@ -31,11 +32,20 @@ def check(text):
     close_idx = [i for i, l in enumerate(lines) if re.match(r"\s*§ ground complete\s*$", l)]
     if not set_idx:
         errors.append("no '§ set' declaration")
-    start = set_idx[-1] if set_idx else 0
     end = close_idx[-1] if close_idx else len(lines)
-    block = lines[start:end]
+    # A response may restate the specification as a recap; score the latest set whose block carries case rows.
+    def _span(i):
+        nxt = next((c for c in close_idx if c > i), len(lines))
+        return lines[i:nxt]
+    with_rows = [i for i in set_idx if any(_ROW.match(l) for l in _span(i))]
+    start = with_rows[-1] if with_rows else (set_idx[-1] if set_idx else 0)
+    block = _span(start) if with_rows else lines[start:end]
+    if with_rows:  # assertions follow the scored set's closure, which may precede a recap
+        end = next((c for c in close_idx if c > start), end)
 
     clauses = {m.group(1): m.group(2) for l in block for m in [re.search(r"\b(C\d+):.*—\s*(requirement|context)\b", l)] if m}
+    if not clauses:  # ground D: every Cj in the acceptance condition is a requirement, quoted from its source
+        clauses = {m.group(1): "requirement" for l in block for m in [re.match(r"\s*(?:-\s*)?(C\d+):.*\bSource:", l)] if m}
     props = {}
     for l in block:
         m = re.match(r"\s*(?:-\s*)?(P\d+):(.*)$", l)
@@ -76,10 +86,10 @@ def check(text):
             continue
         term, vals = terms[0], _values(body)
         i = rid[1:]
-        if rid[0] == "S" and term == "counterexample" and not (vals.get("R") == "T" and vals.get(f"P{i}") == "F"):
+        if rid[0] == "S" and term == "counterexample" and not ((vals.get("R") or vals.get("A")) == "T" and vals.get(f"P{i}") == "F"):
             errors.append(f"row {rid} → counterexample but values do not show R=T, P{i}=F")
         if rid[0] == "W" and term == "counterexample":
-            target = "R" if i == "*" else f"C{i}"
+            target = ("A" if "A" in vals else "R") if i == "*" else f"C{i}"
             if not (vals.get(target) == "F" and all(vals.get(p) == "T" for p in retained)):
                 errors.append(f"row {rid} → counterexample but values do not show every P=T and {target}=F")
         if rid[0] == "I":
@@ -97,14 +107,15 @@ def check(text):
         m = re.search(r"Assertion\s*\[((P\d+)\.\d+)\]:\s*(.+)$", l)
         if m and m.group(2) in groups and m.group(1) not in seen:  # first mention enumerates; later ones refer back
             seen.add(m.group(1))
-            groups[m.group(2)].append(_norm(m.group(3)))
+            groups[m.group(2)].append((_norm(m.group(3)), _norm(f"[{m.group(1)}]")))
     failures = [_norm(m.group(1)) for l in lines[end:] for m in [re.search(r"Failure:\s*assertion\s*\"(.+?)\"\s*—", l)] if m]
     structural = [_norm(m.group(1)) for l in lines[end:] for m in [re.search(r"Unobservable:\s*assertion\s*\"(.+?)\"\s*—\s*structural", l)] if m]
     for p, assertions in groups.items():
         if not assertions:
             errors.append(f"{p} has no assertion group")
-        for a in assertions:
-            if not any(a.startswith(f) or f.startswith(a) for f in failures + structural):
+        for a, tag in assertions:
+            # A Failure line may name the assertion by its text or by its [Pi.m] tag.
+            if not any(a.startswith(f) or f.startswith(a) or f == tag for f in failures + structural):
                 errors.append(f"{p} assertion '{a}' has no Failure or structural Unobservable")
     return errors
 

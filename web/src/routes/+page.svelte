@@ -19,7 +19,7 @@
 	const embedder = createEmbedder();
 
 	const STORAGE_KEY = 'bar-prompt-state';
-	const RELEASE_NOTE_KEY = 'bar-release-note-gate-falsify-split-dismissed';
+	const RELEASE_NOTE_KEY = 'bar-release-note-craft-ground-falsify-dismissed';
 
 	let releaseNoteDismissed = $state(false);
 
@@ -392,10 +392,7 @@
 	{#if !releaseNoteDismissed}
 		<div class="release-note-banner">
 			<div class="release-note-content">
-				<strong>Token change:</strong> The <code>gate</code> token has been split.
-				<code>gate</code> is now a general hard-blocking checkpoint;
-				<code>falsify</code> is the new token for TDD artifact quality (artifact must fire against the minimal wrong state before implementation).
-				The <strong>craft</strong> preset and TDD enforcement now use <code>ground gate falsify atomic</code> — update any saved commands that used <code>ground gate chain atomic</code> or <code>ground gate atomic</code>.
+				<strong>Craft change:</strong> The <strong>craft</strong> preset is now <code>ground falsify</code>: <code>ground</code> writes a Specification before any change, and <code>falsify</code> sees each guard assertion fail and pass. <code>gate</code>, <code>atomic</code> and <code>witness</code> remain available on their own.
 			</div>
 			<button class="release-note-dismiss" onclick={dismissReleaseNote} aria-label="Dismiss">✕</button>
 		</div>

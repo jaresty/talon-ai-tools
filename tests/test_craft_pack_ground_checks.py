@@ -110,3 +110,39 @@ def test_a_later_quotation_of_the_sentinel_does_not_move_the_boundary():
 def test_later_mentions_of_a_tag_refer_to_the_enumerated_assertion():
     text = VALID + "- TestHost PASS — Assertion [P1.1]: A-pass ✓\n- Assertion [P2.1]: port defaults → maps to P2 ✓\n"
     assert _errors(text) == []
+
+
+GROUND_D = """§ set 1
+Acceptance condition A(x) = C1 ∧ C2
+- C1: an empty host defaults to localhost. Source: "an empty host defaults to localhost".
+- C2: a zero port defaults to 8080. Source: "a zero port defaults to 8080".
+- P1: ∀p. x("", p).Host = "localhost". Covers: C1.
+- P2: ∀h. x(h, 0).Port = 8080. Covers: C2.
+| Row | Candidate x | Truth values | Result |
+| S1: A ∧ ¬P1 | none | C1 ⇔ P1 | ESTABLISHED — P1 is C1 |
+| S2: A ∧ ¬P2 | none | C2 ⇔ P2 | ESTABLISHED — P2 is C2 |
+| W1: P ∧ ¬C1 | none | P1 ⇒ C1 | ESTABLISHED — P1 is C1 |
+| W2: P ∧ ¬C2 | none | P2 ⇒ C2 | ESTABLISHED — P2 is C2 |
+| W*: P ∧ ¬A | none | P ⇒ A | ESTABLISHED — from W1–W2 |
+| I1: ¬P1, P2 | port default only | P1=F, P2=T | witness |
+| I2: ¬P2, P1 | host default only | P2=F, P1=T | witness |
+Retained properties: set 1 / P1, P2
+§ ground complete
+Assertion [P1.1]: --- PASS: TestHost
+Assertion [P2.1]: --- PASS: TestPort
+Failure: assertion "[P1.1]" — fail: R0 "--- FAIL: TestHost" / pass: R1 "--- PASS: TestHost"
+Failure: assertion "[P2.1]" — fail: R0 "--- FAIL: TestPort" / pass: R1 "--- PASS: TestPort"
+§ set 1
+- recap without rows
+§ ground complete
+"""
+
+
+def test_ground_d_table_rows_tag_failures_and_recap_pass():
+    assert gc.check(GROUND_D) == []
+
+
+def test_ground_d_grouped_rows_are_flagged():
+    grouped = GROUND_D.replace("| S1: A ∧ ¬P1 | none | C1 ⇔ P1 | ESTABLISHED — P1 is C1 |\n| S2: A ∧ ¬P2 | none | C2 ⇔ P2 | ESTABLISHED — P2 is C2 |",
+                               "| S1–S2: A ∧ ¬Pi | none | Ci ⇔ Pi | ESTABLISHED — each Pi is Ci |")
+    assert "missing row S1" in gc.check(grouped) or "missing row S2" in gc.check(grouped)

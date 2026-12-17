@@ -47,8 +47,18 @@ class ScopeCombinationTests(unittest.TestCase):
         from lib.metaPromptConfig import AXIS_INTERACTION
         self.desc = AXIS_INTERACTION
 
-    def test_multiple_scopes_form_one_combined_focus(self):
-        self.assertIn("each item the response examines is examined under every chosen scope together, so no section or list serves one scope alone", self.desc)
+    def test_gravity_order(self):
+        self.assertIn("S ≻ M ≻ {κ, δ} ≻ φ", self.desc)
 
-    def test_separate_treatment_only_where_combination_not_sensible(self):
-        self.assertIn("Where a scope does not apply to an item, the response says so at that item.", self.desc)
+    def test_no_section_serves_a_proper_subset_of_scopes(self):
+        self.assertIn("scopes(σ) ∈ {S, ∅}", self.desc)
+
+    def test_method_records_never_replace_items(self):
+        self.assertIn("Rec(m) ∩ I = ∅", self.desc)
+
+    def test_empty_scope_case(self):
+        self.assertIn("When S = ∅", self.desc)
+
+    def test_completeness_and_composition_clauses_kept(self):
+        self.assertIn("completeness sets how far each method step goes", self.desc.lower())
+        self.assertIn("composition rule for a specific pair governs", self.desc)

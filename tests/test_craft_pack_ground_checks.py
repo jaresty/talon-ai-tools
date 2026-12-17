@@ -169,7 +169,7 @@ def test_failure_may_name_bare_tag_or_quote_the_fail_line():
 
 
 def test_failure_may_name_the_test_by_its_bare_name():
-    named = GROUND_D.replace('Failure: assertion "[P1.1]"', 'Failure: assertion "TestHost"')
+    named = GROUND_D.replace("Assertion [P1.1]: --- PASS: TestHost", "Assertion [P1.1]: --- PASS: TestHost (0.00s)").replace('Failure: assertion "[P1.1]"', 'Failure: assertion "TestHost"')
     assert gc.check(named) == []
     missing = GROUND_D.replace('Failure: assertion "[P1.1]"', 'Failure: assertion "TestOther"')
     assert any("P1" in e for e in gc.check(missing))

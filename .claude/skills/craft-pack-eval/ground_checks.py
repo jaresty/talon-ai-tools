@@ -143,6 +143,7 @@ def check(text):
             core = re.sub(r"^-+\s*(pass|fail):\s*", "", a)  # the quoted result line, without its PASS/FAIL word
             if not any(a.startswith(f) or f.startswith(a) or f in (tag, tag.strip("[]"))
                        or (core and re.sub(r"^-+\s*(pass|fail):\s*", "", f).startswith(core))
+                       or (re.fullmatch(r"[\w./-]+", f) and re.search(rf"\b{re.escape(f)}\b", core))  # bare test name
                        for f in failures + structural):
                 errors.append(f"{p} assertion '{a}' has no Failure or structural Unobservable")
     return errors

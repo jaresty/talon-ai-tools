@@ -2078,22 +2078,25 @@ AXIS_KEY_TO_ROUTING_CONCEPT: Dict[str, Dict[str, str]] = {
 # what the axis means, when to use it, and what skipping it means.
 AXIS_KEY_TO_AXIS_DESC: Dict[str, str] = {
     "audience": "Who this is for — shapes vocabulary, depth, and framing.",
-    "channel": "The medium the output is delivered in. Where the channel has a construct that can carry text another axis requires, that text goes in the construct; where it has none, it goes in a "
-    "block beside the output.",
+    "channel": "The artifact type or platform the response targets (diagram, script, slides, HTML, image/video, etc.). Where the channel has a construct that can carry text another axis requires, that "
+    "text goes in the construct; where it has none, it goes in a block beside the output.",
     "completeness": "How much of the subject the response covers, and how deeply.",
-    "directional": "The angle the response takes toward the subject. A directional changes the angle from which the subject is treated, never the facts about it: it introduces no detail about the "
-    "subject that the subject or input does not supply, except where that detail is presented as an illustration rather than as part of the subject.",
-    "form": "The shape the response takes.",
+    "directional": "The angle the response takes toward the subject, on a compass: abstract↑ concrete↓ reflect← act→; jog is no push. A compound spans its directions at once, not in turn: fly = "
+    "abstract, dip = concrete, fip = both, combined with rog (reflect), ong (act) or bog (both). A directional changes the angle from which the subject is treated, never the facts about "
+    "it: it introduces no detail about the subject that the subject or input does not supply, except where that detail is presented as an illustration rather than as part of the subject.",
+    "form": "How the response is organised (bullets, table, recipe, story, map, etc.). With a channel, the channel sets the format and the form organises the content within it.",
     "intent": "The purpose of the response — the motivation the speaker has.",
-    "method": "The steps the work includes; a step's results appear before the work that relies on them. How much a step is compressed is set by the completeness token, never by how obvious the result "
-    "seems. A record that a step is complete counts only when the evidence it relies on appears in the transcript.",
+    "method": "The approach the work takes — the way of proceeding applied to the problem, from the first step rather than only in the final output. Up to five can be combined. A step's results appear "
+    "before the work that relies on them. How much a step is compressed is set by the completeness token, never by how obvious the result seems. A record that a step is complete counts only "
+    "when the evidence it relies on appears in the transcript.",
     "persona": "Communication style — who speaks, for whom, and in what tone.",
     "persona_preset": "A bundled preset combining voice, audience, and tone in one choice.",
     "scope": "Which aspect of the subject the response concentrates on. Up to three.",
     "task": "What the response does — the primary action to perform.",
     "tone": "The emotional register — how the response sounds.",
     "topology": "Who the response is written for — a future reader picking the work up later, a live observer following each step, a challenger testing each claim, or no reader at all — and what "
-    "supporting text it includes for them. Where a completeness token caps depth absolutely, that text compresses to its shortest labelled form; only the elaboration is suppressed.",
+    "supporting text it includes for them; that text comes before the conclusions that depend on it. Where a completeness token caps depth absolutely, that text compresses to its shortest "
+    "labelled form; the label and each conclusion's reference to it survive, and only the elaboration is suppressed.",
     "voice": "Who is speaking — the perspective and expertise level.",
 }
 

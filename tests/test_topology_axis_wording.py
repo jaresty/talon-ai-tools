@@ -22,7 +22,7 @@ def test_topology_axis_drops_reasoning_externalisation_wording():
 
 def test_method_axis_describes_the_work_not_the_thinking():
     desc = AXIS_KEY_TO_AXIS_DESC["method"]
-    assert desc.startswith("The steps the work includes; a step's results appear before the work that relies on them.")
+    assert desc.startswith("The approach the work takes — the way of proceeding applied to the problem, from the first step rather than only in the final output.")
     assert "A record that a step is complete counts only when the evidence it relies on appears in the transcript." in desc
     assert "how to think through the problem" not in desc and "planning and intermediate steps" not in desc
 

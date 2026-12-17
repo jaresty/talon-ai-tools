@@ -7,13 +7,13 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 WANT = {
     "completeness": "Completeness: how much of the subject the response covers, and how deeply.",
     "scope": "Scope: which aspect of the subject the response concentrates on. Up to three.",
-    "method": "Method: the steps the work includes; a step's results appear before the work that relies on them. How much a step is compressed is set by the completeness token, never by how obvious the result seems. A record that a step is complete counts only when the evidence it relies on appears in the transcript.",
-    "form": "Form: the shape the response takes.",
-    "channel": "Channel: the medium the output is delivered in. Where the channel has a construct that can carry text another axis requires, that text goes in the construct; where it has none, it goes in a block beside the output.",
-    "directional": "Directional: the angle the response takes toward the subject. A directional changes the angle from which the subject is treated, never the facts about it: it introduces no detail about the subject that the subject or input does not supply, except where that detail is presented as an illustration rather than as part of the subject.",
-    "topology": "Topology: who the response is written for — a future reader picking the work up later, a live observer following each step, a challenger testing each claim, or no reader at all — and what supporting text it includes for them. Where a completeness token caps depth absolutely, that text compresses to its shortest labelled form; only the elaboration is suppressed.",
+    "method": "Method: the approach the work takes — the way of proceeding applied to the problem, from the first step rather than only in the final output. Up to five can be combined. A step's results appear before the work that relies on them. How much a step is compressed is set by the completeness token, never by how obvious the result seems. A record that a step is complete counts only when the evidence it relies on appears in the transcript.",
+    "form": "Form: how the response is organised (bullets, table, recipe, story, map, etc.). With a channel, the channel sets the format and the form organises the content within it.",
+    "channel": "Channel: the artifact type or platform the response targets (diagram, script, slides, HTML, image/video, etc.). Where the channel has a construct that can carry text another axis requires, that text goes in the construct; where it has none, it goes in a block beside the output.",
+    "directional": "Directional: the angle the response takes toward the subject, on a compass: abstract↑ concrete↓ reflect← act→; jog is no push. A compound spans its directions at once, not in turn: fly = abstract, dip = concrete, fip = both, combined with rog (reflect), ong (act) or bog (both). A directional changes the angle from which the subject is treated, never the facts about it: it introduces no detail about the subject that the subject or input does not supply, except where that detail is presented as an illustration rather than as part of the subject.",
+    "topology": "Topology: who the response is written for — a future reader picking the work up later, a live observer following each step, a challenger testing each claim, or no reader at all — and what supporting text it includes for them; that text comes before the conclusions that depend on it. Where a completeness token caps depth absolutely, that text compresses to its shortest labelled form; the label and each conclusion's reference to it survive, and only the elaboration is suppressed.",
 }
-COMBINE = "Tokens on different axes apply together; completeness sets how far each method step goes, and composition rules govern interactions."
+COMBINE = "Tokens on different axes apply together; completeness sets how far each method step goes, and a composition rule for a specific pair governs over these defaults."
 
 
 def _body(line):

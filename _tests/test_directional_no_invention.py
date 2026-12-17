@@ -9,7 +9,7 @@ RULE = (
     "it introduces no detail about the subject that the subject or input does not supply, except where "
     "that detail is presented as an illustration rather than as part of the subject."
 )
-PRIOR = "The angle the response takes toward the subject."
+PRIOR = "The angle the response takes toward the subject, on a compass: abstract↑ concrete↓ reflect← act→; jog is no push."
 
 
 class DirectionalNoInventionTests(unittest.TestCase):

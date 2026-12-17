@@ -47,18 +47,22 @@ class ScopeCombinationTests(unittest.TestCase):
         from lib.metaPromptConfig import AXIS_INTERACTION
         self.desc = AXIS_INTERACTION
 
-    def test_gravity_order(self):
-        self.assertIn("S ≻ M ≻ {κ, δ} ≻ φ", self.desc)
+    def test_precedence_order(self):
+        self.assertIn("× > ∘ > ⟨⟩ > φ[ ] > ⊕", self.desc)
 
-    def test_no_section_serves_a_proper_subset_of_scopes(self):
-        self.assertIn("scopes(σ) ∈ {S, ∅}", self.desc)
+    def test_join_expression(self):
+        self.assertIn("R = ⊕_c φ[ ⟨κ, δ⟩ ( M ∘ (s₁ × s₂ × …) ) ]", self.desc)
 
-    def test_method_records_never_replace_items(self):
-        self.assertIn("Rec(m) ∩ I = ∅", self.desc)
-
-    def test_empty_scope_case(self):
-        self.assertIn("When S = ∅", self.desc)
+    def test_no_output_structure_prescribed(self):
+        self.assertNotIn("G1:", self.desc)
+        self.assertNotIn("section", self.desc)
 
     def test_completeness_and_composition_clauses_kept(self):
         self.assertIn("completeness sets how far each method step goes", self.desc.lower())
         self.assertIn("composition rule for a specific pair governs", self.desc)
+
+
+class MethodOverProductTests(unittest.TestCase):
+    def test_method_output_computed_over_product(self):
+        from lib.metaPromptConfig import AXIS_INTERACTION
+        self.assertIn("m ∘ (s₁ × s₂) is one term and never m + (s₁ × s₂)", AXIS_INTERACTION)

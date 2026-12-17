@@ -763,7 +763,7 @@ func TestBuildResultAxisInteractionPopulatedFromGrammar(t *testing.T) {
 	axesIdx := strings.Index(rendered, sectionAxes)
 	tokensIdx := strings.Index(rendered, sectionTokens)
 	axesBlock := rendered[axesIdx:tokensIdx]
-	if !strings.Contains(axesBlock, "Tokens apply together as one lens") {
+	if !strings.Contains(axesBlock, "Tokens combine by precedence") {
 		t.Fatalf("expected the axis-interaction line in AXES block, got:\n%s", axesBlock)
 	}
 }

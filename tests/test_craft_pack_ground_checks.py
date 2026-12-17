@@ -173,3 +173,20 @@ def test_failure_may_name_the_test_by_its_bare_name():
     assert gc.check(named) == []
     missing = GROUND_D.replace('Failure: assertion "[P1.1]"', 'Failure: assertion "TestOther"')
     assert any("P1" in e for e in gc.check(missing))
+
+
+def test_one_row_may_span_s_w_and_w_star_sharing_an_argument():
+    rows = ("| S1: A ∧ ¬P1 | none | C1 ⇔ P1 | ESTABLISHED — P1 is C1 |\n| S2: A ∧ ¬P2 | none | C2 ⇔ P2 | ESTABLISHED — P2 is C2 |\n"
+            "| W1: P ∧ ¬C1 | none | P1 ⇒ C1 | ESTABLISHED — P1 is C1 |\n| W2: P ∧ ¬C2 | none | P2 ⇒ C2 | ESTABLISHED — P2 is C2 |\n"
+            "| W*: P ∧ ¬A | none | P ⇒ A | ESTABLISHED — from W1–W2 |")
+    assert rows in GROUND_D
+    merged = GROUND_D.replace(rows, "| S1–S2, W1–W2, W* | each Pi is Ci, so A ⇔ P | ESTABLISHED — Pi restates Ci term for term |")
+    assert gc.check(merged) == [], gc.check(merged)
+
+
+def test_i_row_values_in_prose():
+    text = GROUND_D.replace("| I1: ¬P1, P2 | port default only | P1=F, P2=T | witness |",
+                            "| I1 | port default only: P1 is false, P2 is true | witness |").replace(
+        "| I2: ¬P2, P1 | host default only | P2=F, P1=T | witness |",
+        "| I2 | host default only: P2 is false, P1 is true | witness |")
+    assert gc.check(text) == [], gc.check(text)

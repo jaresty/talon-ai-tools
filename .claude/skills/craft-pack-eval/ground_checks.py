@@ -15,6 +15,7 @@ _MD = re.compile(r"\*\*|__|`")
 _ROW = re.compile(r"^\s*(?:[-|]\s*)?(?:(\d+)/)?([SWI](?:\d+|\*))(?::|\s*\|)(.*)$")
 # Released ground ends rows with "→ <terminal>"; ground D writes the result as a table cell or after a dash.
 _RANGE = re.compile(r"^\s*(?:[-|]\s*)?([SW])(\d+\s*(?:[–-]\s*[SW]?\d+|(?:,\s*[SW]\d+)+))(?::|\s*\|)(.*)$")
+_MIXED = re.compile(r"^\s*\|\s*((?:(?:[SW]\d+(?:\s*[–-]\s*[SW]?\d+)?|W\*)\s*,\s*)+(?:[SW]\d+(?:\s*[–-]\s*[SW]?\d+)?|W\*))\s*\|(.*)$")
 _TERMINAL = re.compile(r"(?:→\s*|\|\s*|—\s*)(counterexample|witness|none found|ESTABLISHED|OPEN)\b")
 
 
@@ -24,8 +25,11 @@ def _clean(line):
 
 def _values(body):
     vals = {k: v for k, v in re.findall(r"\b(R|A|C\d+|P\d+)\s*=\s*([TF])\b", body)}
-    for k, w in re.findall(r"\b(A|C\d+|P\d+)\s+(true|false)\b", body, re.I):  # "P1 false, P2 true"
+    for k, w in re.findall(r"\b(A|C\d+|P\d+)\s+(?:is\s+)?(true|false)\b", body, re.I):  # "P1 false", "P1 is false"
         vals.setdefault(k, "T" if w.lower() == "true" else "F")
+    for group, w in re.findall(r"\b(P\d+(?:\s*(?:,|and)\s*P\d+)+)(?:\s+are)?\s+(true|false)\b", body, re.I):  # "P2 and P3 are true"
+        for k in re.findall(r"P\d+", group):
+            vals.setdefault(k, "T" if w.lower() == "true" else "F")
     for k, v in re.findall(r"\b(P\d+)\s+([TF])\b", body):  # "P1 F, P2 T"
         vals.setdefault(k, v)
     for a, b, v in re.findall(r"\bP(\d+)\s*[–-]\s*P(\d+)\s+([TF])\b", body):  # "P2–P5 T"
@@ -82,6 +86,17 @@ def check(text):
     expected = [f"S{p[1:]}" for p in retained] + [f"W{c[1:]}" for c in reqs] + ["W*"] + [f"I{p[1:]}" for p in retained]
     rows = {}
     for l in block:
+        # One row may span S, W and W* targets sharing one argument ("S1–S3, W1–W3, W*"); I rows never are.
+        mixed = _MIXED.match(l)
+        if mixed and re.search(r"[–,-]", mixed.group(1)):
+            for part in re.split(r"\s*,\s*", mixed.group(1).strip()):
+                if part == "W*":
+                    rows.setdefault("W*", []).append(mixed.group(2))
+                    continue
+                kind, ids = part[0], [int(x) for x in re.findall(r"\d+", part)]
+                for k in range(ids[0], ids[-1] + 1):
+                    rows.setdefault(f"{kind}{k}", []).append(mixed.group(2))
+            continue
         # S or W rows sharing one argument may be a range ("S1–S3", "S1, S2, S3"); I rows never are.
         r = _RANGE.match(l)
         if r:

@@ -11,7 +11,8 @@ import re
 import sys
 
 _MD = re.compile(r"\*\*|__|`")
-_ROW = re.compile(r"^\s*(?:[-|]\s*)?(?:(\d+)/)?([SWI](?:\d+|\*)):(.*)$")
+# Row IDs: "S1: …", "1/S1: …", or a table cell "| S1 |" / "| S1: … |".
+_ROW = re.compile(r"^\s*(?:[-|]\s*)?(?:(\d+)/)?([SWI](?:\d+|\*))(?::|\s*\|)(.*)$")
 # Released ground ends rows with "→ <terminal>"; ground D writes the result as a table cell or after a dash.
 _TERMINAL = re.compile(r"(?:→\s*|\|\s*|—\s*)(counterexample|witness|none found|ESTABLISHED|OPEN)\b")
 
@@ -21,7 +22,10 @@ def _clean(line):
 
 
 def _values(body):
-    return {k: v for k, v in re.findall(r"\b(R|A|C\d+|P\d+)\s*=\s*([TF])\b", body)}
+    vals = {k: v for k, v in re.findall(r"\b(R|A|C\d+|P\d+)\s*=\s*([TF])\b", body)}
+    for k, w in re.findall(r"\b(A|C\d+|P\d+)\s+(true|false)\b", body, re.I):  # "P1 false, P2 true"
+        vals.setdefault(k, "T" if w.lower() == "true" else "F")
+    return vals
 
 
 def check(text):

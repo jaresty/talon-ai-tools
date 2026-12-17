@@ -26,6 +26,17 @@ def _values(body):
     vals = {k: v for k, v in re.findall(r"\b(R|A|C\d+|P\d+)\s*=\s*([TF])\b", body)}
     for k, w in re.findall(r"\b(A|C\d+|P\d+)\s+(true|false)\b", body, re.I):  # "P1 false, P2 true"
         vals.setdefault(k, "T" if w.lower() == "true" else "F")
+    for k, v in re.findall(r"\b(P\d+)\s+([TF])\b", body):  # "P1 F, P2 T"
+        vals.setdefault(k, v)
+    for a, b, v in re.findall(r"\bP(\d+)\s*[–-]\s*P(\d+)\s+([TF])\b", body):  # "P2–P5 T"
+        for k in range(int(a), int(b) + 1):
+            vals.setdefault(f"P{k}", v)
+    cells = [c for c in body.split("|") if re.search(r"¬\s*P\d+", c)]
+    for c in cells:  # a truth-value cell like "¬P1, P2, P3": negated is F, bare is T
+        for neg, k in re.findall(r"(¬?)\s*(P\d+)\b", c):
+            vals.setdefault(k, "F" if neg else "T")
+    if re.search(r"\bothers\s+(?:T|true)\b", body, re.I):
+        vals["__others__"] = "T"
     return vals
 
 
@@ -107,7 +118,8 @@ def check(text):
                 errors.append(f"row {rid} → counterexample but values do not show every P=T and {target}=F")
         if rid[0] == "I":
             if term == "witness":
-                ok = vals.get(f"P{i}") == "F" and all(vals.get(p) == "T" for p in retained if p != f"P{i}")
+                others = vals.get("__others__")
+                ok = vals.get(f"P{i}") == "F" and all(vals.get(p, others) == "T" for p in retained if p != f"P{i}")
                 if not ok:
                     errors.append(f"row {rid} → witness but values do not show P{i}=F with every other P=T")
             elif term == "none found":
@@ -128,7 +140,10 @@ def check(text):
             errors.append(f"{p} has no assertion group")
         for a, tag in assertions:
             # A Failure line may name the assertion by its text or by its [Pi.m] tag.
-            if not any(a.startswith(f) or f.startswith(a) or f == tag for f in failures + structural):
+            core = re.sub(r"^-+\s*(pass|fail):\s*", "", a)  # the quoted result line, without its PASS/FAIL word
+            if not any(a.startswith(f) or f.startswith(a) or f in (tag, tag.strip("[]"))
+                       or (core and re.sub(r"^-+\s*(pass|fail):\s*", "", f).startswith(core))
+                       for f in failures + structural):
                 errors.append(f"{p} assertion '{a}' has no Failure or structural Unobservable")
     return errors
 

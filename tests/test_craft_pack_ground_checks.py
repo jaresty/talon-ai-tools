@@ -152,3 +152,24 @@ def test_ranges_for_s_and_w_expand():
     ranged = GROUND_D.replace("| S1: A ∧ ¬P1 | none | C1 ⇔ P1 | ESTABLISHED — P1 is C1 |\n| S2: A ∧ ¬P2 | none | C2 ⇔ P2 | ESTABLISHED — P2 is C2 |",
                               "| S1–S2: A ∧ ¬Pi | none | Ci ⇔ Pi | ESTABLISHED — each Pi is Ci |")
     assert gc.check(ranged) == []
+
+
+def test_i_row_value_notations_from_real_runs():
+    for i1, i2 in (("| I1 | port only | ¬P1, P2 | witness |", "| I2 | host only | P1, ¬P2 | witness |"),
+                   ("| I1: ¬P1 ∧ others | port only | P1 F, P2 T | witness |", "| I2: ¬P2 ∧ others | host only | P2 F, others T | witness |")):
+        text = GROUND_D.replace("| I1: ¬P1, P2 | port default only | P1=F, P2=T | witness |", i1).replace("| I2: ¬P2, P1 | host default only | P2=F, P1=T | witness |", i2)
+        assert gc.check(text) == [], (i1, gc.check(text))
+
+
+def test_failure_may_name_bare_tag_or_quote_the_fail_line():
+    bare = GROUND_D.replace('Failure: assertion "[P1.1]"', 'Failure: assertion "P1.1"')
+    assert gc.check(bare) == []
+    failq = GROUND_D.replace("Assertion [P2.1]: --- PASS: TestPort", "Assertion [P2.1]: --- FAIL: TestPort").replace('Failure: assertion "[P2.1]"', 'Failure: assertion "--- PASS: TestPort"')
+    assert gc.check(failq) == []
+
+
+def test_failure_may_name_the_test_by_its_bare_name():
+    named = GROUND_D.replace('Failure: assertion "[P1.1]"', 'Failure: assertion "TestHost"')
+    assert gc.check(named) == []
+    missing = GROUND_D.replace('Failure: assertion "[P1.1]"', 'Failure: assertion "TestOther"')
+    assert any("P1" in e for e in gc.check(missing))

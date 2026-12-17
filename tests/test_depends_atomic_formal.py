@@ -36,3 +36,7 @@ def test_absence_is_bounded_by_what_the_record_examined():
     p = _prose()
     assert "'Prerequisite: <c> — absent per: \"<quoted from r_k>\" — scope: <what r_k examined>'" in p
     assert "c is absent only within that scope" in p
+
+
+def test_step_records_are_qualifying_results():
+    assert "r_k a record of k's result from an earlier command, test, or endpoint result" in _prose()

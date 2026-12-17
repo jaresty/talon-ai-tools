@@ -888,8 +888,8 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "what crosses at each end and in what state, including work still in flight when the edge is reached.",
         "fail": "The response focuses on breakdowns, stress, uncertainty, or limits by examining how and under what conditions something stops working—risks, edge cases, fragility, or failure "
         "modes.",
-        "gauge": "The response focuses on the means by which the subject's states or properties become detectable — for each property of interest, the instruments, channels, or procedures that "
-        "could reveal it, what each can and cannot distinguish, what using it requires or disturbs, and which properties have no available means of detection.",
+        "gauge": "The response focuses on how the subject's states can be detected — the means that could reveal them, what each means makes distinguishable and what it leaves indistinguishable, "
+        "how using a means alters or depends on what it observes, and what no available means can detect.",
         "good": "The response focuses on the criteria, metrics, standards, or values by which the subject is judged — assuming a framing for what counts as success, drawn from the subject's "
         "purpose, audience, and context rather than generic standards.",
         "jobs": "The response focuses on the outcomes the subject is trying to achieve and the pressures that would persist even if every current solution were removed — the pressures that make "
@@ -10781,6 +10781,10 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         "gauge": {
             "distinctions": [
                 {
+                    "note": "gauge = how a state of the subject could be detected; must = what the subject must always satisfy",
+                    "token": "must",
+                },
+                {
                     "note": "gauge = which means could detect a state, and what each distinguishes; lag = how long until a result reports back to the actor",
                     "token": "lag",
                 },
@@ -11137,6 +11141,10 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         },
         "must": {
             "distinctions": [
+                {
+                    "note": "must = what the subject must always satisfy; gauge = how a state of the subject could be detected",
+                    "token": "gauge",
+                },
                 {
                     "note": "must = what the subject must always satisfy; swap = what can be exchanged within it without making a difference, and what cannot",
                     "token": "swap",

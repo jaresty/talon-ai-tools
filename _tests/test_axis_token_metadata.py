@@ -500,7 +500,7 @@ class ScopeAxisMetadataTests(unittest.TestCase):
         )
 
         self.assertIn(
-            "the means by which the subject's states or properties become detectable",
+            "how the subject's states can be detected — the means that could reveal them, what each means makes distinguishable and what it leaves indistinguishable, how using a means alters or depends on what it observes, and what no available means can detect.",
             AXIS_KEY_TO_VALUE["scope"].get("gauge", ""),
         )
         self.assertEqual(
@@ -534,13 +534,22 @@ class ScopeAxisMetadataTests(unittest.TestCase):
         gauge = self.meta.get("gauge", {})
         self.assertTrue(gauge.get("heuristics"))
         targets = {d["token"] for d in gauge.get("distinctions", [])}
-        for other in ("lag", "percept", "good", "verify", "perturb"):
+        for other in ("lag", "percept", "good", "verify", "perturb", "must"):
             with self.subTest(other=other):
                 self.assertIn(other, targets)
                 entry = self.meta.get(other) or method_meta.get(other, {})
                 self.assertIn(
                     "gauge", {d["token"] for d in entry.get("distinctions", [])}
                 )
+
+    def test_gauge_shipped_grammar_carries_definition(self):
+        import json
+        from pathlib import Path
+
+        from lib.axisConfig import AXIS_KEY_TO_VALUE
+
+        grammar = json.loads(Path("build/prompt-grammar.json").read_text())
+        self.assertIn(AXIS_KEY_TO_VALUE["scope"]["gauge"], json.dumps(grammar, ensure_ascii=False))
 
     def test_storage_distinguishes_from_stable(self):
         """storage must distinguish from stable (storage=what must be made durable; stable=what IS currently stable)."""

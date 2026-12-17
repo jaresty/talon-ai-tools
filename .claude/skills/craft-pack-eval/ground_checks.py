@@ -14,6 +14,7 @@ _MD = re.compile(r"\*\*|__|`")
 # Row IDs: "S1: …", "1/S1: …", or a table cell "| S1 |" / "| S1: … |".
 _ROW = re.compile(r"^\s*(?:[-|]\s*)?(?:(\d+)/)?([SWI](?:\d+|\*))(?::|\s*\|)(.*)$")
 # Released ground ends rows with "→ <terminal>"; ground D writes the result as a table cell or after a dash.
+_RANGE = re.compile(r"^\s*(?:[-|]\s*)?([SW])(\d+\s*(?:[–-]\s*[SW]?\d+|(?:,\s*[SW]\d+)+))(?::|\s*\|)(.*)$")
 _TERMINAL = re.compile(r"(?:→\s*|\|\s*|—\s*)(counterexample|witness|none found|ESTABLISHED|OPEN)\b")
 
 
@@ -70,6 +71,14 @@ def check(text):
     expected = [f"S{p[1:]}" for p in retained] + [f"W{c[1:]}" for c in reqs] + ["W*"] + [f"I{p[1:]}" for p in retained]
     rows = {}
     for l in block:
+        # S or W rows sharing one argument may be a range ("S1–S3", "S1, S2, S3"); I rows never are.
+        r = _RANGE.match(l)
+        if r:
+            kind, ids = r.group(1), [int(x) for x in re.findall(r"\d+", r.group(2))]
+            span = range(ids[0], ids[-1] + 1) if re.search(r"[–-]", r.group(2)) else ids
+            for k in span:
+                rows.setdefault(f"{kind}{k}", []).append(r.group(3))
+            continue
         m = _ROW.match(l)
         if m:
             rows.setdefault(m.group(2), []).append(m.group(3))

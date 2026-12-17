@@ -545,11 +545,12 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "acceptance condition A(x) from requirements C1…Cm, each with a short description and its exact source text. Define properties P1…Pn, each as a predicate over x, followed by "
         "'covers: <Cj IDs>'. Every requirement must be covered. Let P(x) = P1(x) ∧ … ∧ Pn(x). The specification must satisfy fit, ∀x∈X: A(x) ⇔ P(x), and independence: for each Pi, an "
         "outcome satisfying every other property but not Pi. Include a case table with one row per target: S<i>: A(x) ∧ ¬Pi(x); W<j>: P(x) ∧ ¬Cj(x); W*: P(x) ∧ ¬A(x); I<i>: ¬Pi(x) ∧ "
-        "every other P true. Each row records its candidate x, the relevant truth values, and one result: counterexample (S/W), witness (I), none found, or ESTABLISHED — <argument>. "
-        "none found means no candidate was found; it proves nothing. ESTABLISHED means the target is impossible throughout X or was exhaustively evaluated over finite X. An I row may "
-        "establish that other properties entail Pi; mark Pi redundant. A counterexample or redundant property requires a revised specification under a new set ID; prior results do not "
-        "transfer. Fit holds only when every S, W, and W* target is ESTABLISHED. Independence holds only when every I target has a witness. Finish with 'Retained properties: set k / "
-        "<Pi IDs>' and '§ ground complete'. The Specification is complete before any action changes the outcome.",
+        "every other P true. Each row records its candidate x, the relevant truth values, and one result: counterexample (S/W), witness (I), none found, or ESTABLISHED — <argument>. S "
+        "or W rows that share one ESTABLISHED argument may be written as a range (S1–S3); each I row stands alone. none found means no candidate was found; it proves nothing. "
+        "ESTABLISHED means the target is impossible throughout X or was exhaustively evaluated over finite X. An I row may establish that other properties entail Pi; mark Pi redundant. "
+        "A counterexample or redundant property requires a revised specification under a new set ID; prior results do not transfer. Fit holds only when every S, W, and W* target is "
+        "ESTABLISHED. Independence holds only when every I target has a witness. Finish with 'Retained properties: set k / <Pi IDs>' and '§ ground complete'. The Specification is "
+        "complete before any action changes the outcome.",
         "grove": "The response enhances the task by naming at least one mechanism by which an effect named earlier in the response produces an effect named later through feedback loops, network "
         "effects, or iterative growth — asking not just what fails or succeeds, but naming the mechanism by which failures or successes accumulate.",
         "guard": "The response enhances the task by designing each unit so that it states what it requires of its inputs at its boundary, checks those requirements at the first point the input "

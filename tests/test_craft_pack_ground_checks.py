@@ -142,7 +142,13 @@ def test_ground_d_table_rows_tag_failures_and_recap_pass():
     assert gc.check(GROUND_D) == []
 
 
-def test_ground_d_grouped_rows_are_flagged():
-    grouped = GROUND_D.replace("| S1: A ∧ ¬P1 | none | C1 ⇔ P1 | ESTABLISHED — P1 is C1 |\n| S2: A ∧ ¬P2 | none | C2 ⇔ P2 | ESTABLISHED — P2 is C2 |",
-                               "| S1–S2: A ∧ ¬Pi | none | Ci ⇔ Pi | ESTABLISHED — each Pi is Ci |")
-    assert "missing row S1" in gc.check(grouped) or "missing row S2" in gc.check(grouped)
+def test_ground_d_grouped_i_rows_are_flagged():
+    grouped = GROUND_D.replace("| I1: ¬P1, P2 | port default only | P1=F, P2=T | witness |\n| I2: ¬P2, P1 | host default only | P2=F, P1=T | witness |",
+                               "| I1–I2: ¬Pi | each default alone | Pi=F | witness |")
+    assert any("I1" in e or "I2" in e for e in gc.check(grouped))
+
+
+def test_ranges_for_s_and_w_expand():
+    ranged = GROUND_D.replace("| S1: A ∧ ¬P1 | none | C1 ⇔ P1 | ESTABLISHED — P1 is C1 |\n| S2: A ∧ ¬P2 | none | C2 ⇔ P2 | ESTABLISHED — P2 is C2 |",
+                              "| S1–S2: A ∧ ¬Pi | none | Ci ⇔ Pi | ESTABLISHED — each Pi is Ci |")
+    assert gc.check(ranged) == []

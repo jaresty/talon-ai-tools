@@ -37,3 +37,8 @@ def test_source_is_short_and_domain_agnostic():
     g = build_ground_prompt()
     assert len(g) < 1700
     assert not AGNOSTIC.search(g)
+
+
+def test_source_allows_ranges_for_shared_arguments_only():
+    g = build_ground_prompt()
+    assert "S or W rows that share one ESTABLISHED argument may be written as a range (S1–S3); each I row stands alone." in g

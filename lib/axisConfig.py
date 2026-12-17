@@ -888,6 +888,8 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "what crosses at each end and in what state, including work still in flight when the edge is reached.",
         "fail": "The response focuses on breakdowns, stress, uncertainty, or limits by examining how and under what conditions something stops working—risks, edge cases, fragility, or failure "
         "modes.",
+        "gauge": "The response focuses on the means by which the subject's states or properties become detectable — for each property of interest, the instruments, channels, or procedures that "
+        "could reveal it, what each can and cannot distinguish, what using it requires or disturbs, and which properties have no available means of detection.",
         "good": "The response focuses on the criteria, metrics, standards, or values by which the subject is judged — assuming a framing for what counts as success, drawn from the subject's "
         "purpose, audience, and context rather than generic standards.",
         "jobs": "The response focuses on the outcomes the subject is trying to achieve and the pressures that would persist even if every current solution were removed — the pressures that make "
@@ -1207,6 +1209,7 @@ AXIS_KEY_TO_LABEL: Dict[str, Dict[str, str]] = {
         "dam": "Containment boundaries and limits",
         "edges": "Start, stop, and what crosses at each end",
         "fail": "Breakdowns and failure modes",
+        "gauge": "Ways the subject can be detected",
         "good": "Quality criteria and success standards",
         "jobs": "Outcomes users seek and non-negotiable pressures",
         "lacuna": "Absences implied by what is present",
@@ -1564,6 +1567,7 @@ AXIS_KEY_TO_KANJI: Dict[str, Union[Dict[str, str], Dict[str, Dict[str, str]]]] =
         "dam": "圏",
         "edges": "端",
         "fail": "敗",
+        "gauge": "測",
         "good": "良",
         "jobs": "需",
         "lacuna": "欠",
@@ -2017,6 +2021,7 @@ AXIS_KEY_TO_ROUTING_CONCEPT: Dict[str, Dict[str, str]] = {
         "dam": "Containment and boundaries",
         "edges": "Entry, exit, and handoff",
         "fail": "Failure modes",
+        "gauge": "Means of detection",
         "good": "Quality/criteria",
         "jobs": "User outcomes and adoption pressures",
         "lacuna": "Implied absences",
@@ -8901,6 +8906,11 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         "perturb": {
             "distinctions": [
                 {
+                    "note": "perturb (method) = introduces controlled variations to observe the response; gauge (scope) = surveys the means of detection, of which perturbation "
+                    "is one",
+                    "token": "gauge",
+                },
+                {
                     "note": "perturb = introduce controlled variations to observe the response; absorb = ask what a second identical performance would change",
                     "token": "absorb",
                 },
@@ -10189,6 +10199,11 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         "verify": {
             "distinctions": [
                 {
+                    "note": "verify (method) = states the conditions under which each claim would be false; gauge (scope) = surveys the means available to detect states of the "
+                    "subject",
+                    "token": "gauge",
+                },
+                {
                     "note": "gate blocks action until a condition is met; falsify requires assertion-bound failing and passing observations; verify applies falsification "
                     "pressure to claims without requiring an observation pair.",
                     "token": "gate",
@@ -10763,8 +10778,49 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
                 "what stress would break this",
             ],
         },
+        "gauge": {
+            "distinctions": [
+                {
+                    "note": "gauge = which means could detect a state, and what each distinguishes; lag = how long until a result reports back to the actor",
+                    "token": "lag",
+                },
+                {
+                    "note": "gauge = the instruments and procedures that can be applied to detect a state; percept = what a perceiver notices unaided and where attention goes",
+                    "token": "percept",
+                },
+                {
+                    "note": "gauge = the means by which whether a criterion holds can be detected; good = the criteria by which the subject is judged",
+                    "token": "good",
+                },
+                {
+                    "note": "gauge (scope) = surveys the means available to detect states of the subject; verify (method) = states the conditions under which each claim would be "
+                    "false",
+                    "token": "verify",
+                },
+                {
+                    "note": "gauge (scope) = surveys the means of detection, of which perturbation is one; perturb (method) = introduces controlled variations to observe the "
+                    "response",
+                    "token": "perturb",
+                },
+            ],
+            "heuristics": [
+                "how would we know",
+                "how can we tell if this works",
+                "ways to detect this",
+                "what instruments do we have",
+                "how do we observe this",
+                "what could reveal the problem",
+                "tests, logs, metrics, or running it",
+                "observability",
+                "what can't we see",
+            ],
+        },
         "good": {
             "distinctions": [
+                {
+                    "note": "good = the criteria by which the subject is judged; gauge = the means by which whether a criterion holds can be detected",
+                    "token": "gauge",
+                },
                 {
                     "note": "good = the criteria by which the subject is judged; percept = how the subject presents to a perceiver and where attention goes",
                     "token": "percept",
@@ -10911,6 +10967,10 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         },
         "lag": {
             "distinctions": [
+                {
+                    "note": "lag = how long until a result reports back to the actor; gauge = which means could detect a state at all, and what each distinguishes",
+                    "token": "gauge",
+                },
                 {
                     "note": "lag = the interval between an action and the actor observing its result; time = when things occur and how they change over time",
                     "token": "time",
@@ -11131,6 +11191,10 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         },
         "percept": {
             "distinctions": [
+                {
+                    "note": "percept = what a perceiver notices unaided and where attention goes; gauge = the instruments and procedures that can be applied to detect a state",
+                    "token": "gauge",
+                },
                 {
                     "note": "percept = how the subject presents to a perceiver and what draws attention; visual = reasoning by placing concepts in named positions that encode "
                     "relationships",

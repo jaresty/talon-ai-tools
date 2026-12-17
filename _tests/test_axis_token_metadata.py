@@ -337,6 +337,7 @@ class ScopeAxisMetadataTests(unittest.TestCase):
         "dam",
         "edges",
         "fail",
+        "gauge",
         "good",
         "jobs",
         "lag",
@@ -487,6 +488,58 @@ class ScopeAxisMetadataTests(unittest.TestCase):
                 entry = self.meta.get(other) or method_meta.get(other, {})
                 self.assertIn(
                     "lag", {d["token"] for d in entry.get("distinctions", [])}
+                )
+
+    def test_gauge_definition_label_kanji_routing(self):
+        """gauge focuses on the means by which the subject's states become detectable."""
+        from lib.axisConfig import (
+            AXIS_KEY_TO_KANJI,
+            AXIS_KEY_TO_LABEL,
+            AXIS_KEY_TO_ROUTING_CONCEPT,
+            AXIS_KEY_TO_VALUE,
+        )
+
+        self.assertIn(
+            "the means by which the subject's states or properties become detectable",
+            AXIS_KEY_TO_VALUE["scope"].get("gauge", ""),
+        )
+        self.assertEqual(
+            AXIS_KEY_TO_LABEL["scope"].get("gauge"), "Ways the subject can be detected"
+        )
+        self.assertEqual(AXIS_KEY_TO_KANJI["scope"].get("gauge"), "測")
+        self.assertEqual(
+            AXIS_KEY_TO_ROUTING_CONCEPT["scope"].get("gauge"), "Means of detection"
+        )
+
+    def test_gauge_description_is_domain_agnostic(self):
+        """gauge's description names no domain instruments and no other token."""
+        import re
+
+        from lib.axisConfig import AXIS_KEY_TO_VALUE
+
+        desc = AXIS_KEY_TO_VALUE["scope"].get("gauge", "").lower()
+        self.assertTrue(desc)
+        for term in ("test", "software", "code", "log", "run", "metric"):
+            with self.subTest(term=term):
+                self.assertIsNone(re.search(rf"\b{term}", desc))
+        for slug in AXIS_KEY_TO_VALUE["scope"]:
+            if slug == "gauge":
+                continue
+            with self.subTest(slug=slug):
+                self.assertIsNone(re.search(rf"\b{slug}\b", desc))
+
+    def test_gauge_reciprocal_distinctions(self):
+        """gauge and its neighbours (lag, percept, good, verify, perturb) name each other."""
+        method_meta = _AXIS_TOKEN_METADATA.get("method", {})
+        gauge = self.meta.get("gauge", {})
+        self.assertTrue(gauge.get("heuristics"))
+        targets = {d["token"] for d in gauge.get("distinctions", [])}
+        for other in ("lag", "percept", "good", "verify", "perturb"):
+            with self.subTest(other=other):
+                self.assertIn(other, targets)
+                entry = self.meta.get(other) or method_meta.get(other, {})
+                self.assertIn(
+                    "gauge", {d["token"] for d in entry.get("distinctions", [])}
                 )
 
     def test_storage_distinguishes_from_stable(self):

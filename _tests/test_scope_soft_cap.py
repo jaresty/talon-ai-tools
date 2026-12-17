@@ -48,7 +48,7 @@ class ScopeCombinationTests(unittest.TestCase):
         self.desc = AXIS_INTERACTION
 
     def test_multiple_scopes_form_one_combined_focus(self):
-        self.assertIn("one combined focus", self.desc)
+        self.assertIn("each item the response examines is examined under every chosen scope together, so no section or list serves one scope alone", self.desc)
 
     def test_separate_treatment_only_where_combination_not_sensible(self):
-        self.assertIn("separately only for a part where no combination is sensible", self.desc)
+        self.assertIn("Where a scope does not apply to an item, the response says so at that item.", self.desc)

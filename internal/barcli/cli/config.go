@@ -52,7 +52,7 @@ type Config struct {
 
 	// Embed, when true, makes `bar build` inline each active token's description
 	// and each active composition's prose instead of emitting `bar help` fetch
-	// hints (off by default).
+	// hints (on by default; --fetch turns it off).
 	Embed bool
 
 	// Page selects one page of the paged embedded output (0 = not given). It
@@ -100,7 +100,7 @@ type Config struct {
 
 // Parse converts argv-like input into a Config.
 func Parse(args []string) (*Config, error) {
-	cfg := &Config{Fill: 0.5} // default fill probability
+	cfg := &Config{Fill: 0.5, Embed: true} // default fill probability; definitions embedded unless --fetch
 	tokens := make([]string, 0, len(args))
 
 	for i := 0; i < len(args); i++ {
@@ -300,6 +300,8 @@ func Parse(args []string) (*Config, error) {
 			cfg.Mutate = true
 		case arg == "--embed":
 			cfg.Embed = true
+		case arg == "--fetch":
+			cfg.Embed = false
 		case arg == "--page":
 			i++
 			if i >= len(args) {

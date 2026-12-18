@@ -36,7 +36,8 @@ Options:
   --seed-words N        Inject N random concrete nouns as a lateral creative seed (default 0 = off).
   --mutate              Perturb one random active non-task token's stance to generate a variant (off by default).
   --seed S              Seed for a reproducible --seed-words / --mutate selection (echoed to stderr).
-  --embed               Inline each active token's description and composition prose instead of bar help fetch hints (off by default; BAR_EMBED=1 does the same).
+  --embed               Inline each active token's description and composition prose instead of bar help fetch hints (on by default; kept for compatibility).
+  --fetch               Emit bar help fetch hints instead of inline definitions (turns off the default --embed).
   --page N [--id ID] [--after CODE]
                         Select page N of the paged embedded output (implies --embed). Pages after page 1 need the CODE printed in the Next: line of the page before; copy that Next: line exactly.
   --output FILE         Write the prompt to a file instead of stdout.

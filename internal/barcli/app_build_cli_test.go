@@ -562,3 +562,17 @@ func TestRunBuildLabelsEachRequestPart(t *testing.T) {
 		t.Fatalf("expected no Clarification label without an addendum, got: %s", bare.Stdout)
 	}
 }
+
+func TestRunBuildEmbedsByDefaultAndFetchOptsOut(t *testing.T) {
+	t.Setenv(disableStateEnv, "1")
+
+	def := runBuildCLI(t, []string{"build", "make", "ground", "--subject", "x"}, nil)
+	if def.Exit != 0 || !strings.Contains(def.Stdout, "- method (ground): ") || strings.Contains(def.Stdout, "bar help token ground") {
+		t.Fatalf("expected definitions embedded by default, got exit %d: %s", def.Exit, def.Stdout)
+	}
+
+	fetch := runBuildCLI(t, []string{"build", "make", "ground", "--fetch", "--subject", "x"}, nil)
+	if fetch.Exit != 0 || !strings.Contains(fetch.Stdout, "bar help token ground") {
+		t.Fatalf("expected --fetch to emit lookup hints, got exit %d: %s", fetch.Exit, fetch.Stdout)
+	}
+}

@@ -41,14 +41,14 @@ func runEmbedBuild(t *testing.T, selector string) string {
 	if selector == "" {
 		t.Setenv("BAR_EMBED", "")
 		t.Setenv("BAR_CONFIG_DIR", t.TempDir())
-		return runCommandArgs(t, embedBuildArgs())
+		return runCommandArgs(t, append(embedBuildArgs(), "--fetch"))
 	}
 	pages, _ := embedPagesFor(t, selector)
 	joined, _ := joinStripped(pages)
 	return joined
 }
 
-// [1] TestEmbedAbsentKeepsFetchHintOutput: without --embed the prompt keeps the
+// [1] TestEmbedAbsentKeepsFetchHintOutput: with --fetch the prompt keeps the
 // placeholder model: fetch hints, the loading instruction, and no inline definitions.
 func TestEmbedAbsentKeepsFetchHintOutput(t *testing.T) {
 	out := runEmbedBuild(t, "")

@@ -45,7 +45,7 @@ func assertScaffold(t *testing.T, what, out string) {
 
 func TestBuildRendersTheScaffolding(t *testing.T) {
 	t.Setenv(disableStateEnv, "1")
-	out := runBuildCLI(t, []string{"build", "show", "mean"}, nil)
+	out := runBuildCLI(t, []string{"build", "show", "mean", "--fetch"}, nil)
 	if out.Exit != 0 {
 		t.Fatalf("exit %d: %s", out.Exit, out.Stderr)
 	}

@@ -27,11 +27,11 @@ def test_solo_definition_is_epistemic_stance_only():
 
 def test_audit_structural_unit_and_artifact():
     audit_def = AXIS_KEY_TO_VALUE["topology"]["audit"]
-    assert "paragraph or step" in audit_def, (
-        f"audit definition must name the structural unit 'paragraph or step': {audit_def!r}"
+    assert "every claim" in audit_def, (
+        f"audit definition must name the structural unit 'every claim': {audit_def!r}"
     )
-    assert "before stating any conclusion" in audit_def, (
-        f"audit definition must name the ordering constraint (before stating any conclusion): {audit_def!r}"
+    assert "after the evidence or premise it rests on" in audit_def, (
+        f"audit definition must name the ordering constraint (claim after its evidence): {audit_def!r}"
     )
 
 

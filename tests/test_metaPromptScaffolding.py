@@ -271,7 +271,12 @@ def test_loading_defines_loaded_by_heading_and_ending_in_one_tool_result():
     alone passed a head-truncated result whose earlier parts never arrived."""
     import re
     from lib.metaPromptConfig import TOKEN_LOADING, COMPOSITION_LOADING
-    for text, noun, heading in ((TOKEN_LOADING, "token", "# Token: <slug>"), (COMPOSITION_LOADING, "composition", "# Composition: <slug>")):
+    # TOKEN_LOADING states the same rule as a predicate over one tool result.
+    assert "A part p of a definition is loaded ⇔ some tool result after this build contains p as `bar` printed it" in TOKEN_LOADING
+    assert "run `bar help token <slug>` for the first part or `bar help token <slug>@N` for part N" in TOKEN_LOADING
+    assert "in this transcript" not in TOKEN_LOADING
+    assert not re.search(r"\b(tests?|code|files?|edits?|implementation)\b", TOKEN_LOADING, re.I)
+    for text, noun, heading in ((COMPOSITION_LOADING, "composition", "# Composition: <slug>"),):
         assert (
             "for each of its parts, one tool result that follows this build's output contains both "
             f"the part's heading line, which begins `{heading}`"

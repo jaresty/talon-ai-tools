@@ -205,6 +205,8 @@ func writeTokenLine(b *strings.Builder, axisKey, token, kanji string, embed bool
 		return
 	}
 	slug := strings.ReplaceAll(strings.ToLower(token), " ", "-")
+	// A joined token (a+b) has no help entry of its own; point at each part.
+	slug = strings.ReplaceAll(slug, "+", " ")
 	fmt.Fprintf(b, "- %s = %s  → bar help token %s\n", axisKey, label, slug)
 }
 

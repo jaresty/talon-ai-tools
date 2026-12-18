@@ -67,10 +67,11 @@ bar shuffle --seed 102 --include persona_preset --fill 0.0
   comparable to another cycle's mean unless channel draw is controlled.** Report the channel
   distribution of the batch alongside the mean; when a channel is over-represented, report the
   mean excluding those seeds as well.
-- **Join stratum**: a few seeds per cycle whose scope or method pair is written as one
-  `+`-joined token (`a+b`), in both orders across the batch. Until `bar shuffle` can emit
-  joins, write the joined form by hand from a drawn pair. Report the stratum's mean separately
-  from the broad sweep, as with channel.
+- **Join stratum**: a few seeds per cycle drawn with `bar shuffle --join 1.0 --include
+  scope,method`, so each scope and method draw is one `+`-joined token (`a+b`); random draw
+  order covers both orders across the batch. Report the stratum's mean separately from the
+  broad sweep, as with channel. `--join` defaults to 0, which leaves every seed's draw as it
+  was, so earlier corpora stay comparable.
 
 ### Phase 2: Evaluation
 

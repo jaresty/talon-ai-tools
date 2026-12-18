@@ -161,3 +161,16 @@ func TestStepJoinedTokenErrors(t *testing.T) {
 		}
 	}
 }
+
+// P15: without --embed, a joined token's line points to bar help token with each part.
+func TestJoinedTokenLinePointsToPartHelp(t *testing.T) {
+	g := loadCompletionGrammar(t)
+	result, err := Build(g, []string{"probe", "fail+time"})
+	if err != nil {
+		t.Fatalf("Build: %v", err)
+	}
+	rendered := RenderPlainText(result)
+	if !strings.Contains(rendered, "→ bar help token fail time\n") {
+		t.Fatalf("expected pointer to bar help token fail time, got:\n%s", rendered)
+	}
+}

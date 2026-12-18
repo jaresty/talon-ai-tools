@@ -12,6 +12,7 @@ type ShuffleOptions struct {
 	Include []string
 	Exclude []string
 	Fill    float64
+	Join    float64 // probability that a scope or method draw becomes an a+b joined token
 	Subject string
 }
 
@@ -72,6 +73,14 @@ func Shuffle(g *Grammar, opts ShuffleOptions) (*BuildResult, *CLIError) {
 
 		// Pick random token from stage
 		token := stageTokens[rng.Intn(len(stageTokens))]
+		// Draws for --join happen only when it is on, so a zero join rate keeps every seed's tokens.
+		if opts.Join > 0 && (stage == "scope" || stage == "method") && len(stageTokens) > 1 && rng.Float64() < opts.Join {
+			second := stageTokens[rng.Intn(len(stageTokens)-1)]
+			if second >= token {
+				second = stageTokens[sort.SearchStrings(stageTokens, second)+1]
+			}
+			token = token + "+" + second
+		}
 		tokens = append(tokens, token)
 
 		if stage == "persona_preset" {

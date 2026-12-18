@@ -108,7 +108,7 @@ var generalHelpText = strings.TrimSpace(`USAGE
   cat prompt.txt | bar build make focus steps fog
 
   bar shuffle [--subject TEXT|--input FILE] [--output FILE] [--json]
-              [--seed N] [--include CATS] [--exclude CATS] [--fill 0.0-1.0]
+              [--seed N] [--include CATS] [--exclude CATS] [--fill 0.0-1.0] [--join 0.0-1.0]
 
   bar lookup <query> [--axis AXIS] [--json]
 
@@ -1089,6 +1089,7 @@ func runShuffle(opts *cli.Config, stdin io.Reader, stdout, stderr io.Writer) int
 		Include: opts.Include,
 		Exclude: opts.Exclude,
 		Fill:    opts.Fill,
+		Join:    opts.Join,
 		Subject: promptBody,
 	}
 

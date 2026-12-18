@@ -40,6 +40,7 @@ type Config struct {
 	Include []string
 	Exclude []string
 	Fill    float64
+	Join    float64
 
 	// SeedWords is the number of lateral-seed words injected by `bar build`
 	// (0 = off, the default). Reuses Seed for reproducibility.
@@ -357,6 +358,22 @@ func Parse(args []string) (*Config, error) {
 				return nil, fmt.Errorf("--fill requires a value between 0.0 and 1.0")
 			}
 			cfg.Fill = fill
+		case arg == "--join":
+			i++
+			if i >= len(args) {
+				return nil, fmt.Errorf("--join requires a value")
+			}
+			join, err := strconv.ParseFloat(args[i], 64)
+			if err != nil || join < 0 || join > 1 {
+				return nil, fmt.Errorf("--join requires a value between 0.0 and 1.0")
+			}
+			cfg.Join = join
+		case strings.HasPrefix(arg, "--join="):
+			join, err := strconv.ParseFloat(strings.TrimPrefix(arg, "--join="), 64)
+			if err != nil || join < 0 || join > 1 {
+				return nil, fmt.Errorf("--join requires a value between 0.0 and 1.0")
+			}
+			cfg.Join = join
 		case arg == "--section":
 			i++
 			if i >= len(args) {

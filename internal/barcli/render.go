@@ -92,6 +92,9 @@ func writeLeadSections(b *strings.Builder, result *BuildResult) {
 		if ai := strings.TrimSpace(result.AxisInteraction); ai != "" {
 			fmt.Fprintf(b, "%s\n", ai)
 		}
+		if ji := strings.TrimSpace(result.JoinInteraction); ji != "" {
+			fmt.Fprintf(b, "%s\n", ji)
+		}
 		b.WriteString("\n")
 	}
 

@@ -8,7 +8,7 @@ from typing import Any, Iterable, Mapping
 
 from .axisCatalog import axis_catalog
 from .axisMappings import DEFAULT_COMPLETENESS_TOKEN
-from .metaPromptConfig import AXIS_INTERACTION, EMBED_LOADING, LATERAL_SEED_BODY_PLURAL, LATERAL_SEED_BODY_SINGULAR, META_INTERPRETATION_GUIDANCE, MUTATION_INSTRUCTION, PLANNING_DIRECTIVE, COMPOSITION_LOADING, PREAMBLE, PROMPT_REFERENCE_KEY, REQUEST_LABELS, SEQUENCE, SUBJECT_FRAMING, TOKEN_LOADING
+from .metaPromptConfig import AXIS_INTERACTION, JOIN_INTERACTION, EMBED_LOADING, LATERAL_SEED_BODY_PLURAL, LATERAL_SEED_BODY_SINGULAR, META_INTERPRETATION_GUIDANCE, MUTATION_INSTRUCTION, PLANNING_DIRECTIVE, COMPOSITION_LOADING, PREAMBLE, PROMPT_REFERENCE_KEY, REQUEST_LABELS, SEQUENCE, SUBJECT_FRAMING, TOKEN_LOADING
 from .personaCatalog import get_persona_intent_catalog
 from .personaConfig import (
     persona_token_metadata_map,
@@ -559,6 +559,7 @@ def prompt_grammar_payload() -> dict[str, Any]:
         "preamble": PREAMBLE,
         "request_labels": REQUEST_LABELS,
         "axis_interaction": AXIS_INTERACTION,
+        "join_interaction": JOIN_INTERACTION,
         "planning_directive": PLANNING_DIRECTIVE,
         "subject_framing": SUBJECT_FRAMING,
         "meta_interpretation_guidance": META_INTERPRETATION_GUIDANCE,

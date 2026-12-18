@@ -30,6 +30,7 @@ type BuildResult struct {
 	Preamble                   string              `json:"preamble,omitempty"`
 	RequestLabels              map[string]string   `json:"request_labels,omitempty"`
 	AxisInteraction            string              `json:"axis_interaction,omitempty"`
+	JoinInteraction            string              `json:"join_interaction,omitempty"`
 	PlanningDirective          string              `json:"planning_directive,omitempty"`
 	MetaInterpretationGuidance string              `json:"meta_interpretation_guidance,omitempty"`
 	MutationInstruction        string              `json:"mutation_instruction,omitempty"`         // --mutate template ({locus} placeholder)
@@ -98,6 +99,9 @@ type buildState struct {
 	channel     []string
 	directional string
 
+	// joined maps a "+"-joined token (e.g. "fail+time") to its canonical parts in order.
+	joined map[string][]string
+
 	personaPreset      string
 	personaPresetLabel string
 	personaVoice       string
@@ -128,6 +132,7 @@ func newBuildState(g *Grammar) *buildState {
 		form:         []string{},
 		channel:      []string{},
 		recognized:   make(map[string][]string),
+		joined:       make(map[string][]string),
 	}
 }
 
@@ -327,7 +332,38 @@ func (s *buildState) applyShorthandToken(token string) *CLIError {
 		return s.applyPersonaPreset(token, false)
 	}
 
+	if strings.Contains(token, "+") {
+		return s.applyJoinedToken(token)
+	}
+
 	return s.unknownValue("", token)
+}
+
+// applyJoinedToken resolves a "+"-joined token (a+b, a+b+c) whose parts all belong to
+// one multi-token axis (scope or method) and records it as a single token.
+func (s *buildState) applyJoinedToken(token string) *CLIError {
+	var axis string
+	rawParts := strings.Split(token, "+")
+	parts := make([]string, 0, len(rawParts))
+	for _, raw := range rawParts {
+		partAxis, canonical, ok := s.resolveAxisToken(raw)
+		if !ok {
+			return s.errorf(errorUnknownToken, "joined token %q: unrecognized part %q", token, raw)
+		}
+		if axis == "" {
+			axis = partAxis
+		}
+		if partAxis != axis {
+			return s.errorf(errorConflict, "joined token %q: parts must share one axis (%q is %s, not %s)", token, raw, partAxis, axis)
+		}
+		parts = append(parts, canonical)
+	}
+	if axis != "scope" && axis != "method" {
+		return s.errorf(errorConflict, "joined token %q: only scope and method tokens can be joined, not %s", token, axis)
+	}
+	joined := strings.Join(parts, "+")
+	s.joined[joined] = parts
+	return s.applyShorthandAxis(axis, joined)
 }
 
 func (s *buildState) applyOverrideToken(token string) *CLIError {
@@ -1008,6 +1044,9 @@ func (s *buildState) buildHydratedConstraints() []HydratedPromptlet {
 			description := s.grammar.AxisDescription(axis, canonical)
 			kanji := s.grammar.AxisKanji(axis, canonical)
 			category := s.grammar.AxisCategory(axis, canonical)
+			if parts, ok := s.joined[canonical]; ok {
+				description, kanji = s.joinedDescription(axis, parts)
+			}
 			entries = append(entries, HydratedPromptlet{
 				Axis:        axis,
 				Token:       canonical,
@@ -1163,6 +1202,7 @@ func (s *buildState) toResult() *BuildResult {
 		Preamble:                   s.grammar.Preamble,
 		RequestLabels:              s.grammar.RequestLabels,
 		AxisInteraction:            s.grammar.AxisInteraction,
+		JoinInteraction:            s.joinInteraction(),
 		PlanningDirective:          s.grammar.PlanningDirective,
 		MetaInterpretationGuidance: s.grammar.MetaInterpretationGuidance,
 		MutationInstruction:        s.grammar.MutationInstruction,
@@ -1236,6 +1276,12 @@ func (s *buildState) toResult() *BuildResult {
 		}
 		if s.directional != "" {
 			allTokens[s.directional] = struct{}{}
+		}
+		// A joined token's parts count as present for composition rules.
+		for _, parts := range s.joined {
+			for _, part := range parts {
+				allTokens[part] = struct{}{}
+			}
 		}
 		if active := s.grammar.ActiveCompositions(allTokens); len(active) > 0 {
 			result.ActiveCompositions = active
@@ -1313,4 +1359,33 @@ func contains(list []string, token string) bool {
 		}
 	}
 	return false
+}
+
+// joinedDescription tacks the parts' definitions together in order with ", together with "
+// and concatenates their kanji.
+func (s *buildState) joinedDescription(axis string, parts []string) (string, string) {
+	var desc, kanji strings.Builder
+	for i, part := range parts {
+		d := strings.TrimSpace(s.grammar.AxisDescription(axis, part))
+		if i > 0 {
+			desc.WriteString(", together with ")
+			if d != "" {
+				d = strings.ToLower(d[:1]) + d[1:]
+			}
+		}
+		if i < len(parts)-1 {
+			d = strings.TrimSuffix(d, ".")
+		}
+		desc.WriteString(d)
+		kanji.WriteString(strings.TrimSpace(s.grammar.AxisKanji(axis, part)))
+	}
+	return desc.String(), kanji.String()
+}
+
+// joinInteraction returns the grammar's join sentence only when a joined token is active.
+func (s *buildState) joinInteraction() string {
+	if len(s.joined) == 0 {
+		return ""
+	}
+	return s.grammar.JoinInteraction
 }

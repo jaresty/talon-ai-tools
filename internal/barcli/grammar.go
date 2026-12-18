@@ -75,6 +75,7 @@ type Grammar struct {
 	Preamble                   string
 	RequestLabels              map[string]string
 	AxisInteraction            string
+	JoinInteraction            string
 	PlanningDirective          string
 	MetaInterpretationGuidance string
 	MutationInstruction        string
@@ -226,6 +227,7 @@ type rawGrammar struct {
 	Preamble                   string                `json:"preamble"`
 	RequestLabels              map[string]string     `json:"request_labels"`
 	AxisInteraction            string                `json:"axis_interaction"`
+	JoinInteraction            string                `json:"join_interaction"`
 	PlanningDirective          string                `json:"planning_directive"`
 	MetaInterpretationGuidance string                `json:"meta_interpretation_guidance"`
 	MutationInstruction        string                `json:"mutation_instruction"`
@@ -354,6 +356,7 @@ func LoadGrammar(path string) (*Grammar, error) {
 		Preamble:                   raw.Preamble,
 		RequestLabels:              raw.RequestLabels,
 		AxisInteraction:            raw.AxisInteraction,
+		JoinInteraction:            raw.JoinInteraction,
 		PlanningDirective:          raw.PlanningDirective,
 		MetaInterpretationGuidance: raw.MetaInterpretationGuidance,
 		MutationInstruction:        raw.MutationInstruction,

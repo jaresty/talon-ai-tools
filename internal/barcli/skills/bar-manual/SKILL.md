@@ -87,6 +87,8 @@ Once user understands the reference:
 ```bash
 # Token order from reference § "Grammar Architecture":
 # [persona] [static] [completeness] [scope...] [method...] [form] [channel] [directional]
+# Join scope or method tokens with "+" (e.g. fail+time) to bind them into one token;
+# the first part leads and later parts shape it, so order matters.
 
 # Build command with discovered tokens
 bar build <tokens-from-reference> --subject "user's text"

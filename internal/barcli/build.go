@@ -1364,9 +1364,14 @@ func contains(list []string, token string) bool {
 // joinedDescription tacks the parts' definitions together in order with ", together with "
 // and concatenates their kanji.
 func (s *buildState) joinedDescription(axis string, parts []string) (string, string) {
+	return joinedDefinition(s.grammar, axis, parts)
+}
+
+// joinedDefinition is shared by bar build and bar step so a joined token reads the same in both.
+func joinedDefinition(g *Grammar, axis string, parts []string) (string, string) {
 	var desc, kanji strings.Builder
 	for i, part := range parts {
-		d := strings.TrimSpace(s.grammar.AxisDescription(axis, part))
+		d := strings.TrimSpace(g.AxisDescription(axis, part))
 		if i > 0 {
 			desc.WriteString(", together with ")
 			if d != "" {
@@ -1377,7 +1382,7 @@ func (s *buildState) joinedDescription(axis string, parts []string) (string, str
 			d = strings.TrimSuffix(d, ".")
 		}
 		desc.WriteString(d)
-		kanji.WriteString(strings.TrimSpace(s.grammar.AxisKanji(axis, part)))
+		kanji.WriteString(strings.TrimSpace(g.AxisKanji(axis, part)))
 	}
 	return desc.String(), kanji.String()
 }

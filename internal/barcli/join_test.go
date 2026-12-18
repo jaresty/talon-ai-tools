@@ -124,3 +124,40 @@ func TestJoinedTokenSurvivesStateRoundTrip(t *testing.T) {
 		t.Fatalf("restored render differs.\nwant:\n%s\ngot:\n%s", rendered, got)
 	}
 }
+
+// P8: bar step a+b prints the joined lens with build's tacked definition and the join sentence.
+func TestStepJoinedToken(t *testing.T) {
+	g := sharedStepGrammar(t)
+	result, err := Build(g, []string{"probe", "fail+time"})
+	if err != nil {
+		t.Fatalf("Build: %v", err)
+	}
+	exit, out, errOut := stepWith(t, "fail+time")
+	if exit != 0 {
+		t.Fatalf("expected exit 0, got %d; stderr: %s", exit, errOut)
+	}
+	if !strings.Contains(out, "take the fail+time lens (scope)") {
+		t.Fatalf("expected joined lens header, got: %s", out)
+	}
+	var desc string
+	for _, c := range result.HydratedConstraints {
+		if c.Token == "fail+time" {
+			desc = c.Description
+		}
+	}
+	if desc == "" || !strings.Contains(out, desc) {
+		t.Fatalf("expected build's joined definition %q, got: %s", desc, out)
+	}
+	if !strings.Contains(out, strings.TrimSpace(g.JoinInteraction)) {
+		t.Fatalf("expected join sentence, got: %s", out)
+	}
+}
+
+// P9: invalid joins fail in bar step.
+func TestStepJoinedTokenErrors(t *testing.T) {
+	for _, tok := range []string{"fail+ground", "fail+nosuchtoken", "full+gist"} {
+		if exit, _, _ := stepWith(t, tok); exit == 0 {
+			t.Fatalf("expected non-zero exit for %q", tok)
+		}
+	}
+}

@@ -112,7 +112,7 @@ var generalHelpText = strings.TrimSpace(`USAGE
 
   bar lookup <query> [--axis AXIS] [--json]
 
-  bar step <token>                       take one token as a lens for your next response
+  bar step <token>[+<token>...]          take one token (or a "+"-joined token) as a lens for your next response
 
   bar help
   bar help tokens [section...] [--grammar PATH]

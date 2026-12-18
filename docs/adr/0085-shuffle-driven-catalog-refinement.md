@@ -67,6 +67,10 @@ bar shuffle --seed 102 --include persona_preset --fill 0.0
   comparable to another cycle's mean unless channel draw is controlled.** Report the channel
   distribution of the batch alongside the mean; when a channel is over-represented, report the
   mean excluding those seeds as well.
+- **Join stratum**: a few seeds per cycle whose scope or method pair is written as one
+  `+`-joined token (`a+b`), in both orders across the batch. Until `bar shuffle` can emit
+  joins, write the joined form by hand from a drawn pair. Report the stratum's mean separately
+  from the broad sweep, as with channel.
 
 ### Phase 2: Evaluation
 
@@ -80,6 +84,7 @@ For each generated prompt, evaluate against the prompt key (ADR 0083):
 | **Category alignment** | Is each token doing the job of its stated category? |
 | **Combination harmony** | Do the selected tokens work together or fight? When a channel token is present, apply the universal rule first: channel wins, task becomes a content lens. A combination is harmonious if the reframe is derivable — score it on output quality, not apparent conflict. Consult "Choosing Channel" in `bar help llm` for cautionary exceptions. |
 | **Method category coherence** | When multiple method tokens are selected, do their semantic categories (Decision/Understanding/Exploration/Diagnostic) make complementary analytical sense together? |
+| **Join fidelity** | When a `+`-joined token is present, does it read as one lens? Failure looks like separate labeled lines or bullets per part inside each item, or a section that serves one part alone. Order is a soft hint (the first part tends to lead in names and framing); do not score a weak order effect as a failure. |
 
 **Scoring rubric:**
 
@@ -896,7 +901,7 @@ The refinement cycle produces:
 
 Run this process periodically or when catalog drift is suspected:
 
-1. **Calibrate**: Run calibration check with multiple evaluators to establish scoring consistency
+1. **Calibrate**: Run calibration check with multiple evaluators to establish scoring consistency, and re-score the cross-cycle anchors (Phase 0)
 1a. **Version check**: Record `bar --version` (installed binary) and compare to dev repo HEAD. Document in each evaluation header. If binary is behind dev repo, flag all Phase 2c (bar help llm) findings as potentially stale.
 2. **Generate**: Create 50+ shuffled prompts across sampling strategies
 3. **Evaluate**: Score each against prompt key rubric, capture notes, record LLM execution outcome
@@ -911,7 +916,7 @@ Run this process periodically or when catalog drift is suspected:
 10. **Review**: Human review of recommendations before implementing
 11. **Apply**: Edit catalog files, skill documentation, and/or help_llm.go, regenerate grammar
 11a. **Release Lag Check**: After running `make bar-grammar-update`, verify that guidance changes are visible in `bar help llm` output from the installed binary. Dev-repo changes update JSON files but NOT the installed binary — a Homebrew/Nix release is required. Check with: `bar help llm | grep -A3 "<token-name>"`. If the guidance is absent, note it in `catalog-feedback.md` under "Release Lag Tracking" and request a release.
-12. **Post-Apply Validate**: Re-test original evidence cases against new catalog state
+12. **Post-Apply Validate**: Re-test original evidence cases against new catalog state, then re-run the standing regression set (see Post-Apply Validation)
 13. **Validate**: Re-run shuffle samples to confirm improvement
 
 **Step 12 (Post-Apply Validate) is a standing step, not optional.** It is the only check that
@@ -957,6 +962,14 @@ For each score boundary where evaluators (or rounds) disagreed, write one senten
 ```
 
 Store: `docs/adr/evidence/0085/evaluations/00-calibration.md`
+
+**Cross-cycle anchors.** The within-cycle check above cannot tell evaluator drift from catalog
+change across cycles. Keep a short fixed list of anchor seeds in
+`docs/adr/evidence/0085/anchors.md` (seed, tokens, the score and boundary rationale it was
+first given). Re-score them at the start of each cycle against a binary built from current
+source. An anchor whose tokens did not change but whose score moved by more than 1 is evaluator
+drift: re-read its boundary rationale before scoring the cycle. An anchor whose tokens changed
+is a catalog signal and is reported with the cycle's findings.
 
 ### Process Health Check
 
@@ -1004,6 +1017,13 @@ After applying changes, re-test original evidence cases to confirm the fix worke
 ```
 
 Store: `docs/adr/evidence/0085/post-apply/{date}.md`
+
+**Standing regression set.** A post-apply re-test checks a fix once, in the cycle that ships it;
+nothing re-checks it afterward, so a later edit can silently undo it. When a re-test passes,
+append its evidence seeds and the passing observation to
+`docs/adr/evidence/0085/regression-set.md`. Re-run the whole set each cycle that ships an
+edit, alongside the cycle's own post-apply check, and treat any entry that no longer holds as a
+failed validation.
 
 ### Skill Update Impact Tracking
 

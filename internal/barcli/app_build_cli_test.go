@@ -543,3 +543,22 @@ func TestPersonaAxisColonPrefixScopedError(t *testing.T) {
 		t.Errorf("expected scoped error 'unrecognized token for voice', got:\n%s", result.Stderr)
 	}
 }
+
+func TestRunBuildLabelsEachRequestPart(t *testing.T) {
+	t.Setenv(disableStateEnv, "1")
+
+	result := runBuildCLI(t, []string{"build", "make", "--subject", "some content", "--addendum", "focus on security"}, nil)
+	if result.Exit != 0 {
+		t.Fatalf("expected exit 0, got %d with stderr: %s", result.Exit, result.Stderr)
+	}
+	for _, want := range []string{"Clarification: focus on security", "Subject: some content", "Task: "} {
+		if !strings.Contains(result.Stdout, want) {
+			t.Fatalf("expected %q in REQUEST, got: %s", want, result.Stdout)
+		}
+	}
+
+	bare := runBuildCLI(t, []string{"build", "make", "--subject", "some content"}, nil)
+	if strings.Contains(bare.Stdout, "Clarification:") {
+		t.Fatalf("expected no Clarification label without an addendum, got: %s", bare.Stdout)
+	}
+}

@@ -73,6 +73,7 @@ type Grammar struct {
 	SchemaVersion              string
 	ReferenceKey               ReferenceKeyContracts
 	Preamble                   string
+	RequestLabels              map[string]string
 	AxisInteraction            string
 	PlanningDirective          string
 	MetaInterpretationGuidance string
@@ -223,6 +224,7 @@ type rawGrammar struct {
 	SchemaVersion              string                `json:"schema_version"`
 	ReferenceKey               ReferenceKeyContracts `json:"reference_key"`
 	Preamble                   string                `json:"preamble"`
+	RequestLabels              map[string]string     `json:"request_labels"`
 	AxisInteraction            string                `json:"axis_interaction"`
 	PlanningDirective          string                `json:"planning_directive"`
 	MetaInterpretationGuidance string                `json:"meta_interpretation_guidance"`
@@ -350,6 +352,7 @@ func LoadGrammar(path string) (*Grammar, error) {
 		SchemaVersion:              raw.SchemaVersion,
 		ReferenceKey:               raw.ReferenceKey,
 		Preamble:                   raw.Preamble,
+		RequestLabels:              raw.RequestLabels,
 		AxisInteraction:            raw.AxisInteraction,
 		PlanningDirective:          raw.PlanningDirective,
 		MetaInterpretationGuidance: raw.MetaInterpretationGuidance,

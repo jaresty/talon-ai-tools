@@ -40,16 +40,25 @@ func writeLeadSections(b *strings.Builder, result *BuildResult) {
 	taskBody = strings.TrimPrefix(taskBody, "Task:")
 	taskBody = strings.TrimSpace(taskBody)
 
+	// Each present part is prefixed with its label from the grammar
+	// (metaPromptConfig.REQUEST_LABELS), so the preamble's T ∘ A (S) relation
+	// can be read off the block.
+	labeled := func(key, text string) string {
+		if label := strings.TrimSpace(result.RequestLabels[key]); label != "" {
+			return label + " " + text
+		}
+		return text
+	}
 	var requestParts []string
 	if taskBody != "" {
-		requestParts = append(requestParts, taskBody)
+		requestParts = append(requestParts, labeled("task", taskBody))
 	}
 	if strings.TrimSpace(result.Addendum) != "" {
-		requestParts = append(requestParts, strings.TrimSpace(result.Addendum))
+		requestParts = append(requestParts, labeled("addendum", strings.TrimSpace(result.Addendum)))
 	}
 	subject := strings.TrimSpace(result.Subject)
 	if subject != "" {
-		requestParts = append(requestParts, subject)
+		requestParts = append(requestParts, labeled("subject", subject))
 	}
 	requestBody := strings.Join(requestParts, "\n\n")
 	if requestBody == "" {

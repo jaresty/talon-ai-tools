@@ -28,6 +28,7 @@ type BuildResult struct {
 	SchemaVersion       string              `json:"schema_version"`
 	ReferenceKey               ReferenceKeyContracts `json:"reference_key,omitempty"`
 	Preamble                   string              `json:"preamble,omitempty"`
+	RequestLabels              map[string]string   `json:"request_labels,omitempty"`
 	AxisInteraction            string              `json:"axis_interaction,omitempty"`
 	PlanningDirective          string              `json:"planning_directive,omitempty"`
 	MetaInterpretationGuidance string              `json:"meta_interpretation_guidance,omitempty"`
@@ -1160,6 +1161,7 @@ func (s *buildState) toResult() *BuildResult {
 		SchemaVersion:     s.grammar.SchemaVersion,
 		ReferenceKey:               s.grammar.ReferenceKey,
 		Preamble:                   s.grammar.Preamble,
+		RequestLabels:              s.grammar.RequestLabels,
 		AxisInteraction:            s.grammar.AxisInteraction,
 		PlanningDirective:          s.grammar.PlanningDirective,
 		MetaInterpretationGuidance: s.grammar.MetaInterpretationGuidance,

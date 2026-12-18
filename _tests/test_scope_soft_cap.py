@@ -48,10 +48,10 @@ class ScopeCombinationTests(unittest.TestCase):
         self.desc = AXIS_INTERACTION
 
     def test_precedence_order(self):
-        self.assertIn("× > ∘ > ⟨⟩ > φ[ ] > ⊕", self.desc)
+        self.assertIn("× > ∘ > ⟨⟩ > φ[ ] > τ⟪ ⟫ > ⊕", self.desc)
 
     def test_join_expression(self):
-        self.assertIn("R = ⊕_c φ[ ⟨κ, δ⟩ ( M ∘ (s₁ × s₂ × …) ) ]", self.desc)
+        self.assertIn("R = ⊕_c τ⟪ φ[ ⟨κ, δ⟩ ( M ∘ (s₁ × s₂ × …) ) ] ⟫", self.desc)
 
     def test_no_output_structure_prescribed(self):
         self.assertNotIn("G1:", self.desc)

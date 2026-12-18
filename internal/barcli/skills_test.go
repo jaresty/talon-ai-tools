@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -255,5 +256,34 @@ func TestStubDescriptionTriggersOnNamedTokens(t *testing.T) {
 	desc := body[:strings.Index(body, "\n---")]
 	if !strings.Contains(desc, "names bar tokens") {
 		t.Errorf("stub description does not trigger on named tokens: %s", desc)
+	}
+}
+
+// Every output section a skill cites by name must be a header bar build emits.
+func TestSkillsCiteOnlyEmittedSections(t *testing.T) {
+	r := runBuildCLI(t, []string{"build", "show", "--subject", "x"}, nil)
+	if r.Exit != 0 {
+		t.Fatalf("bar build exited %d: %s", r.Exit, r.Stderr)
+	}
+	cite := regexp.MustCompile(`((?:[A-Z]{3,}(?: [A-Z]{3,})*(?:, and |, | and ))*[A-Z]{3,}(?: [A-Z]{3,})*) sections?\b`)
+	split := regexp.MustCompile(`, and |, | and `)
+	listed := regexp.MustCompile("(?m)^\\s*- `([A-Z][A-Z ]+[A-Z])`:")
+	entries, err := embeddedSkills.ReadDir("skills")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, e := range entries {
+		for _, m := range cite.FindAllStringSubmatch(readEmbeddedSkill(t, e.Name()), -1) {
+			for _, name := range split.Split(m[1], -1) {
+				if !strings.Contains(r.Stdout, "=== "+name) {
+					t.Errorf("%s cites %s section, which bar build does not emit", e.Name(), name)
+				}
+			}
+		}
+		for _, m := range listed.FindAllStringSubmatch(readEmbeddedSkill(t, e.Name()), -1) {
+			if !strings.Contains(r.Stdout, "=== "+m[1]) {
+				t.Errorf("%s lists %s as an output section, which bar build does not emit", e.Name(), m[1])
+			}
+		}
 	}
 }

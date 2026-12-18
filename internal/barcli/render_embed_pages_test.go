@@ -421,7 +421,7 @@ func TestSplitPartsCutAtBoundaries(t *testing.T) {
 const wantLoadingInstruction = "The definitions are this task's instructions: they change between versions, and a definition's later parts often carry the steps and checks the response is held to, so knowing a token's name or an earlier version of its text does not stand in for reading this text in full. " +
 	"This text is paged, whether it arrived as a tool result or as your instructions, and each `Next:` line is a shell command. Before any other tool call, run the command on the last `Next:` line of this text with your shell tool, " +
 	"then the command on the `Next:` line of that result, and continue until a tool result contains the exact line `" + wantDoneLine + "`. " +
-	"A page is loaded when one tool result contains both its first line, `--- Page N of M begins ---`, and its last line, which is a `Next:` line or `" + wantDoneLine + "`. " +
+	"A page after the first is loaded when one tool result contains both its first line, `--- Page N of M begins ---`, and its last line, which is a `Next:` line or `" + wantDoneLine + "`. " +
 	"If a result lacks either line for a page, fetch that page again by running the `Next:` line of the last page loaded before it, one page per tool call, and continue forward from there. " +
 	"A page counts only if it arrived as `bar` printed it: a page whose lines another program removed, filtered, or rewrote is not loaded, while a page that arrived whole still counts when other pages in the same result were cut. " +
 	"Once pages 2 to M are all loaded, quote the `" + wantDoneLine + "` line before any tool call that does not run a `Next:` command. " +

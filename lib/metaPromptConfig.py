@@ -333,7 +333,7 @@ EMBED_LOADING: str = (
     "Before any other tool call, run the command on the last `Next:` line of this text with your shell tool, "
     "then the command on the `Next:` line of that result, and continue until a tool result contains "
     "the exact line `{done}`. "
-    "A page is loaded when one tool result contains both its first line, `--- Page N of M begins ---`, "
+    "A page after the first is loaded when one tool result contains both its first line, `--- Page N of M begins ---`, "
     "and its last line, which is a `Next:` line or `{done}`. "
     "If a result lacks either line for a page, fetch that page again by running the `Next:` line of the last page loaded before it, "
     "one page per tool call, and continue forward from there. "

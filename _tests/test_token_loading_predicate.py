@@ -31,3 +31,9 @@ if bootstrap is not None:
                 "a part that arrived whole still counts when other parts in the same result were cut",
                 mpc.TOKEN_LOADING,
             )
+
+        def test_embed_page_predicate_names_pages_after_the_first(self) -> None:
+            self.assertIn(
+                "A page after the first is loaded when one tool result contains both its first line, `--- Page N of M begins ---`",
+                mpc.EMBED_LOADING,
+            )

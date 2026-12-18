@@ -1,5 +1,5 @@
 """Regression guard: atomic token 'step' is bound to the unit-of-change, not an
-assistant turn, and the response may end only at an enumerated 'Exit:' form.
+assistant turn, and the response may end only in an enumerated ending state.
 The allow-list replaces the earlier deny-list ("do not return control ... unless
 a step requires user input"), which let agents stop by reporting unfinished work
 (see design note 20260522000153-6621: atomic is granularity control only;
@@ -26,22 +26,20 @@ def test_atomic_binds_step_to_unit_of_change():
 
 def test_atomic_enumerates_permitted_exits():
     d = _atomic()
-    for form in ("'Exit: complete'", "'Exit: blocked'", "'Exit: terminal", "'Exit: requester decision"):
-        assert form in d, form
-    assert set(re.findall(r"'Exit: ([a-z]+(?: [a-z]+)?)", d)) == {"complete", "blocked", "terminal", "requester decision"}
+    for state in ("complete ⇔", "blocked ⇔", "terminal, when", "requester decision, naming"):
+        assert state in d, state
+    assert "the response ends in exactly one state, and says which" in d
 
 
-def test_atomic_requires_one_line_per_obligation():
+def test_atomic_accounts_for_each_obligation():
     d = _atomic()
-    assert "one line per obligation" in d
-    assert "met by:" in d
-    assert "— needs: <input> — attempted: <action> — result:" in d
-    assert "'Exit: blocked' carries at least one" in d
+    assert "Met(o) ⇔ ∃e: e shows o holds" in d
+    assert "the input o lacks, the action it attempted, and the record that action produced" in d
     assert "together cover every part of the request text" in d
 
 
 def test_atomic_treats_unaccounted_obligation_as_outstanding():
-    assert "is outstanding work: perform it before exiting" in _atomic()
+    assert "is outstanding work: it is performed before the response ends" in _atomic()
 
 
 def test_atomic_disclaims_evidence_sufficiency():

@@ -403,14 +403,13 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "claim it supports and at least one condition under which it would not support that claim.",
         "atomic": "The response makes one observable change per step, where a step is a single unit of change — not an assistant turn. Let Δ_k be the change step k makes, O the obligation set — "
         "the verbatim request clauses that together cover every part of the request text, or, where an active token's definition requires a declared obligation set to entail every "
-        "explicit request constraint, the members of that set — and e text from an earlier command, test, or endpoint result. The targets are: - ∀k: a line 'Step: <k> — change: "
-        '"<Δ_k>"\' precedes step k\'s action, Δ_k is one change, and its result is observable on its own; - Met(o) ⇔ a line \'"<o>" met by: "<e, or text from this response\'s own '
-        'output>"\'; - Needs(o) ⇔ a line \'"<o>" — needs: <input> — attempted: <action> — result: "<e>"\'; - Outstanding(o) ⇔ ¬Met(o) ∧ ¬Needs(o); an outstanding obligation is '
-        "outstanding work: perform it before exiting; - the task content ends with an 'Exit:' line in one of these forms: 'Exit: complete', when ∀o ∈ O: Met(o); 'Exit: blocked', when "
-        "∀o ∈ O: Met(o) ∨ Needs(o) and ∃o: Needs(o); 'Exit: terminal — \"<a terminal-state line defined in another active token's definition, as emitted earlier>\"'; or 'Exit: "
-        "requester decision — <decision> — open in: \"<verbatim request text>\" — unsettled by: \"<e>\"'. 'Exit: complete' and 'Exit: blocked' are followed by one line per obligation; "
-        "'Exit: complete' carries no needs line and 'Exit: blocked' carries at least one. Sections the output format requires after the task content follow the Exit line. Whether that "
-        "evidence is sufficient is for verification tokens to judge.",
+        "explicit request constraint, the members of that set — and e a record: text from an earlier command, test, or endpoint result. The targets are: - Single(k) ⇔ Δ_k is one "
+        "change, its result is observable on its own by a record, and the response states Δ_k before it takes the action; - Met(o) ⇔ ∃e: e shows o holds; Needs(o) ⇔ the response states "
+        "the input o lacks, the action it attempted, and the record that action produced; Outstanding(o) ⇔ ¬Met(o) ∧ ¬Needs(o); an outstanding obligation is outstanding work: it is "
+        "performed before the response ends; - the response ends in exactly one state, and says which: complete ⇔ ∀o ∈ O: Met(o); blocked ⇔ ∀o ∈ O: Met(o) ∨ Needs(o), with some "
+        "Needs(o); terminal, when another active token's definition names a terminal state, the response names that state and the record where it reached it; requester decision, naming "
+        "the decision, the verbatim request text it is open in, and the record that leaves it unsettled. Sections the output format requires after the task content follow the ending "
+        "state. Whether that evidence is sufficient is for verification tokens to judge.",
         "automate": "The response enhances the task by modeling what can be expressed as automatic, repeatable operations and preferring those over manual, human-dependent steps — identifying "
         "where human intervention can be eliminated or reduced, and expressing solutions in terms of what the system can do without human involvement.",
         "balance": "The response describes the equilibrium state of a system — the balance point between opposing forces — naming the tolerances within which balance holds and naming at least "
@@ -460,7 +459,12 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "configuration — if an alternative arrangement would produce the same behavior without the claimed organization, the determination is incomplete.",
         "deduce": "The response enhances the task by applying deductive reasoning, deriving conclusions that must follow from stated premises or assumptions and making logical entailment "
         "explicit.",
-        "depends": "The response enhances the task by tracing dependency relationships, identifying what depends on what and how changes propagate through the system.",
+        "depends": "The response enhances the task by tracing dependency relationships. Let E be the elements of the focus F, a ⇝ b mean b cannot hold or work without a, r a record — text from "
+        "the subject or from an earlier command, test, or result — and pos the transcript position. The targets are: - Supported(a ⇝ b) ⇔ ∃r: pos(r) < pos(the first step that relies "
+        "on a ⇝ b) ∧ r shows b failing without a or being specified as requiring a; Assumed(a ⇝ b) ⇔ ¬Supported(a ⇝ b); a response that relies on an assumed edge says it is assumed "
+        "where it relies on it; - Reach(c) is every b joined to c by a path of Supported or Assumed edges; for every change to c, each b ∈ Reach(c) is accounted for before the next "
+        "step relies on b: its state is observed, or the response says what it takes that state to be and why; - Ordered(a ⇝ b) ⇔ the step producing a has a lower pos than the step "
+        "relying on b; - an edge learned from a record joins the set at that record's pos; no step before it is held to it.",
         "diagnose": "The response enhances the task by seeking causes whose presence would produce the observed symptom and whose absence would not, narrowing hypotheses through evidence, "
         "falsification pressure, and targeted checks before proposing fixes or changes.",
         "dimension": "The response enhances the task by exploring multiple dimensions or axes of analysis, making implicit factors explicit and examining how they interact.",

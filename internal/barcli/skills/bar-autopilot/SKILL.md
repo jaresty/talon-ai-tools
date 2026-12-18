@@ -23,7 +23,7 @@ This skill requires Claude to **run `bar build` before every response** and use 
 
 Assumes:
 - `bar` CLI is installed and accessible
-- The LLM can run `bar help llm` (or `bar help tokens` for older versions) to discover available tokens
+- The LLM can run `bar help llm` to discover available tokens
 - The LLM has access to the Bash tool for executing bar commands
 
 ## High-level Workflow
@@ -82,21 +82,6 @@ Each step is a required gate. Do not advance to the next step until the current 
 
 **Targeted lookup:** When the input is a natural-language intent phrase, the only permitted discovery call is `bar lookup "<intent>" --axis <axis>`; `bar help tokens --plain | grep` is not a permitted substitute for this case. Use `--plain` only when the raw four-field tab-separated record (heuristics or distinctions text verbatim) is required.
 
-### Fallback (legacy `bar help tokens`)
-
-**For older bar versions without `bar help llm`:**
-
-1. Run `bar help tokens` to discover all available tokens
-2. Use sectioned queries for focused discovery:
-   ```bash
-   bar help tokens scope method    # Discover scope and method axes
-   bar help tokens form            # Discover form axis
-   bar help tokens persona         # Discover persona options (if needed)
-   ```
-3. Use the heuristics below for token selection
-
-**Grammar note:** Token order is: persona → static → completeness → scope (1-2) → method (1-3) → form → channel → directional.
-
 ## Token Selection Strategy
 
 **IMPORTANT:** Never hardcode tokens in your reasoning. Always discover them from `bar help llm` or `bar help tokens` first.
@@ -122,24 +107,12 @@ Each step is a required gate. Do not advance to the next step until the current 
 6. **Discover available tokens** - Read reference § "Token Catalog" to see:
    - All tokens available for each axis
    - Descriptions of what each token does
-   - Complete list across all 7 axes
+   - Complete list across all axes
 
 7. **Verify composition** - Read reference § "Composition Rules" to check:
    - Token ordering requirements
    - Axis capacity constraints
    - Token incompatibilities
-
-### Legacy Token Selection (without bar help llm)
-
-Use `bar lookup` to find tokens by intent:
-
-```bash
-bar lookup "<your intent>"               # find matching tokens across all axes
-bar lookup "<your intent>" --axis method # restrict to method tokens only
-bar lookup "<your intent>" --axis scope  # restrict to scope tokens only
-```
-
-Fall back to `bar help tokens scope method form` only if `bar lookup` is also unavailable.
 
 ### Freeform Discovery
 
@@ -161,10 +134,6 @@ After selecting tokens via discovery:
 **With `bar help llm`:**
 - **Tool calls:** 1 navigation guide + targeted section loads as needed
 - **Benefits:** `bar lookup` handles most discovery with no load; sections load only what's needed
-
-**Legacy approach:**
-- **Tool calls:** 3-5 discovery queries per request
-- Still fully functional with embedded heuristics
 
 ## Cross-Agent Compatibility Notes
 
@@ -236,12 +205,3 @@ When `bar build` fails, follow this retry logic:
 - If `bar` command not found: Fall back to normal response
 - If `bar help llm` and `bar help tokens` both fail: Fall back to normal response
 - Always prefer graceful degradation over blocking the user
-
-## Version Detection
-
-To check if `bar help llm` is available:
-```bash
-bar help llm 2>/dev/null || bar help tokens
-```
-
-If the first command succeeds (exit 0), use the new reference approach. Otherwise, fall back to legacy discovery.

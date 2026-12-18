@@ -23,7 +23,7 @@ This skill requires Claude to **execute a sequence of `bar build` commands** for
 
 Assumes:
 - `bar` CLI is installed and accessible
-- The LLM can run `bar help llm` (or `bar help tokens` for older versions) to discover available tokens
+- The LLM can run `bar help llm` to discover available tokens
 - The LLM has access to the Bash tool for executing bar commands
 
 ## High-level Workflow
@@ -106,16 +106,6 @@ Each step is a required gate. Do not advance to the next step until the current 
 
 **Targeted lookup:** When the input is a natural-language intent phrase, the only permitted discovery call is `bar lookup "<intent>" --axis <axis>`; `bar help tokens --plain | grep` is not a permitted substitute for this case. Use `--plain` only when the raw four-field tab-separated record (heuristics or distinctions text verbatim) is required.
 
-### Fallback (legacy `bar help tokens`)
-
-**For older bar versions without `bar help llm`:**
-
-1. Run `bar help tokens` to discover available tokens
-2. Use sectioned queries: `bar help tokens scope method form`
-3. Apply embedded heuristics for workflow construction
-
-**Grammar note:** Token order is: persona → static → completeness → scope (1-2) → method (1-3) → form → channel → directional.
-
 ## Workflow Construction Strategy
 
 **IMPORTANT:** Never hardcode tokens. Always discover them from `bar help llm` or `bar help tokens` first.
@@ -161,17 +151,6 @@ After discovering tokens from the reference, common patterns include:
 - Step 1: Use diagnostic-category methods (discover from reference)
 - Step 2: Use understanding-category methods (discover from reference)
 - Step 3: Use decision-category methods (discover from reference)
-
-### Legacy Workflow Construction (without bar help llm)
-
-Use `bar lookup` to find tokens by intent:
-
-```bash
-bar lookup "<your intent>"               # find matching tokens across all axes
-bar lookup "<your intent>" --axis method # restrict to method tokens only
-```
-
-Fall back to `bar help tokens scope method form` only if `bar lookup` is also unavailable.
 
 ### Freeform Discovery
 
@@ -275,29 +254,12 @@ bar build <understanding-tokens> --subject "analyze results from step 1"
 bar build <decision-tokens> --subject "synthesize into recommendations"
 ```
 
-**Legacy approach:**
-
-```bash
-# Step 1: Discover tokens
-bar help tokens scope method form
-
-# Step 2: Plan progression based on discovered tokens
-# Step 3: Execute workflow
-bar build <discovered-broad-tokens> --subject "initial probe"
-bar build <discovered-analysis-tokens> --subject "analyze results"
-bar build <discovered-action-tokens> --subject "synthesize recommendations"
-```
-
 ## Performance Notes
 
 **With `bar help llm`:**
 - **Tool calls:** 1 navigation guide load + on-demand section loads as needed
 - **Benefits:** Load only what is needed for the current workflow step
 - **Planning:** `bar help llm` → navigate; `--section heuristics` → method/scope guidance; `bar help token <slug>` → per-token detail
-
-**Legacy approach:**
-- **Tool calls:** 1-2 discovery queries per workflow
-- Still fully functional with embedded heuristics
 
 ## Cross-Agent Compatibility Notes
 
@@ -384,15 +346,3 @@ When `bar build` fails in a workflow step, follow this retry logic:
 **Additional error handling:**
 - If bar unavailable: Fall back to single-step autopilot or normal response
 - Always prefer partial results over complete failure
-
-## Version Detection
-
-To check if `bar help llm` is available:
-```bash
-bar help llm 2>/dev/null || bar help tokens
-```
-
-If the first command succeeds (exit 0), use the navigation-endpoint approach:
-- `bar help llm` → small navigation guide listing sections and sub-commands
-- `bar help llm --section <name>` → load a specific section on demand
-- `bar help token <slug>` → per-token detail (definition, heuristics, distinctions)

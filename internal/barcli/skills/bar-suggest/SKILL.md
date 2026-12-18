@@ -23,11 +23,11 @@ For ambiguous or open-ended requests, bar-suggest uses a **single `bar build ...
 1. Run one `bar build` command with `form:interactive` and tokens appropriate to the request domain — this is the only bar invocation during the refinement phase.
 2. Follow the `form:interactive` contract across N turns: each response names the current state of understanding, names at least one available input (dimension the user could clarify), and ends with a prompt that names those inputs.
 3. The dialogue continues until the **stop condition** is met:
-   - **Sufficient signal**: the transcript contains a named token value for task (required) and for any other axes that are relevant to the request — scope, method, form, completeness, persona (voice, audience, tone, intent), channel, topology, and directional are all optional but must be accumulated when the user's answers provide signal for them — each derived from a user answer appearing above the stop declaration in the transcript. A named token value is a token slug appearing in the form `<axis>: <token>` or as a backtick-quoted slug preceded by the axis name within the same sentence — a prose mention of a token name without this format does not satisfy the named-token-value requirement. A stop declaration that appears before a named task token value is present does not satisfy this requirement. OR
+   - **Sufficient signal**: the transcript contains a named token value for task (required) and for any other axes that are relevant to the request — scope, method, form, completeness, persona (voice, audience, tone, intent), channel, topology, and directional are all optional but must be accumulated when the user's answers provide signal for them — each derived from a user answer given before the stop declaration. Name each token value as `<axis>: <token>` (or a backtick-quoted slug with its axis in the same sentence), not as a prose mention. Declare stop only after a task token value is named. OR
    - **User says "go"**: the user explicitly asks to proceed with the current understanding.
-4. Once the stop condition fires, generate the final menu (see Refinement Turn Structure) — do not execute any `bar build` command before the user has selected from the menu. A menu selection is a user message that begins with or contains a digit matching an option number (`1`, `2`, `3`, or `4`) or contains the phrase `option <N>` — a message lacking either pattern does not satisfy the menu-selection gate. A `bar build` execution that appears before a qualifying user menu selection does not satisfy this requirement.
+4. Once the stop condition fires, generate the final menu (see Refinement Turn Structure) — do not execute any `bar build` command before the user has selected from the menu. A menu selection is a user message that begins with or contains a digit matching an option number (`1`, `2`, `3`, or `4`) or contains the phrase `option <N>`.
 
-**Ambiguous or partial user answers:** If the user's answer does not name a specific value for the asked dimension (e.g., "maybe" / "I'm not sure" / answers a different question), treat the dimension as still unresolved and ask a more specific follow-up that names two concrete options. A turn that exits refinement without a named token value (in the form `<axis>: <token>` or backtick-quoted slug preceded by axis name) for each required axis does not satisfy the sufficient-signal stop condition.
+**Ambiguous or partial user answers:** If the user's answer does not name a specific value for the asked dimension (e.g., "maybe" / "I'm not sure" / answers a different question), treat the dimension as still unresolved and ask a more specific follow-up that names two concrete options.
 
 **No additional `bar build` invocations occur during refinement turns** — the single `bar build form:interactive` output governs the whole dialogue until the stop condition. `bar lookup` and `bar guide` calls are permitted and required during refinement (see Refinement Turn Structure).
 
@@ -58,13 +58,13 @@ If the request is **not** ambiguous — the user has given sufficient signal abo
 ## Skill Behavior Rules
 
 - **Do not answer directly before the menu is presented and the user has selected.** Run `bar build probe form:interactive` first, follow the refinement dialogue until the stop condition fires, then generate the final menu.
-- **A response that addresses the original request is permitted only when a final menu containing at least one literal `` `bar build `` string and the user's menu selection (a message beginning with or containing a digit `1`–`4` or the phrase `option <N>`) both appear above it in the transcript — a response addressing the original request before both are present does not satisfy this requirement.**
+- **A response that addresses the original request is permitted only when a final menu containing at least one literal `` `bar build `` string and the user's menu selection (a message beginning with or containing a digit `1`–`4` or the phrase `option <N>`) both appear above it in the transcript.**
 - **Use `form:interactive` for refinement, not a flat menu.** The refinement is intent-driven: ask the question that eliminates the most ambiguity given the current state of understanding.
 - **Never hardcode tokens.** Discover via `bar help llm` and `bar lookup`.
 - **Use kebab-case for multi-word tokens.** Convert spaces to hyphens (e.g., "as-kent-beck").
 - **Be transparent about usage.** After the stop condition fires and the final `bar build` executes, state: "Based on your answers I used `bar build [tokens]` — [token]: [reason], ..."
-- **Show commands in menu.** Each menu option must contain a literal `` `bar build `` or `` `bar sequence show `` string — a menu option without one does not satisfy this requirement. Every `` `bar build` `` command in the menu must include a task token — a command string without a task token does not satisfy this requirement.
-- **Execute final command.** A final `bar build` tool result must appear in the transcript above a response whose content addresses the user's original request domain (identifiable by the presence of the user's original subject matter or a direct answer to the request) — such a response appearing before the `bar build` tool result does not satisfy this requirement.
+- **Show commands in menu.** Each menu option must contain a literal `` `bar build `` or `` `bar sequence show `` string. Every `` `bar build` `` command in the menu must include a task token.
+- **Execute final command.** A final `bar build` tool result must appear in the transcript above a response whose content addresses the user's original request domain (identifiable by the presence of the user's original subject matter or a direct answer to the request).
 
 ## Discovery Workflow
 
@@ -98,9 +98,9 @@ Use bar-suggest when the request is:
    # e.g., "diagnose performance bottleneck" not "slow API endpoint"
    # e.g., "evaluate architectural tradeoffs" not "microservices vs monolith"
    ```
-   The query must contain a verb naming how to think about the task (audit, compare, diagnose, evaluate, surface, map, review, trace). A query containing only task-content words without such a verb does not satisfy this requirement. Note which tokens surface and their axes — include any clearly confirmed by the request as seed tokens; leave ambiguous ones for the dialogue to resolve.
+   The query must contain a verb naming how to think about the task (audit, compare, diagnose, evaluate, surface, map, review, trace). Note which tokens surface and their axes — include any clearly confirmed by the request as seed tokens; leave ambiguous ones for the dialogue to resolve.
 
-2. **Run `bar build probe form:interactive`** — always use `probe` as the task token for the initiation; `probe` reflects that the dialogue itself is probing to understand the request, not yet executing it. Include any clearly-confirmed seed tokens from the initial lookup. This is the only `bar build` invocation during refinement. The final task token (which may differ from `probe`) is derived from the dialogue answers at the stop condition. A `bar build form:interactive` invocation that does not have a `bar lookup` tool result block appearing above it in the transcript does not satisfy this requirement.
+2. **Run `bar build probe form:interactive`** (after the `bar lookup` above) — always use `probe` as the task token for the initiation; `probe` reflects that the dialogue itself is probing to understand the request, not yet executing it. Include any clearly-confirmed seed tokens from the initial lookup. This is the only `bar build` invocation during refinement. The final task token (which may differ from `probe`) is derived from the dialogue answers at the stop condition.
 
 3. **Follow the `form:interactive` contract** across N turns:
    - Name the current state of understanding (what is clear, what is ambiguous)
@@ -121,18 +121,18 @@ bar lookup "<cognitive operation>" --axis method  # restrict if the answer names
 # e.g., user says "just give me the plan" → bar lookup "sequence ordered steps structured plan"
 ```
 
-Show the top 2-3 results (token name + short label + axis). Fold confirmed candidates into the accumulating token set. **Note any `sequences` arrays on token results** (e.g., `result.sequences[].name`) — record the sequence names as candidates to verify after the stop condition fires. Do not treat a token-level sequence reference as sufficient to describe or include a sequence — verification via `bar sequence show` is required. A refinement turn that does not run `bar lookup` does not satisfy this requirement.
+Show the top 2-3 results (token name + short label + axis). Fold confirmed candidates into the accumulating token set. **Note any `sequences` arrays on token results** (e.g., `result.sequences[].name`) — record the sequence names as candidates to verify after the stop condition fires. Do not treat a token-level sequence reference as sufficient to describe or include a sequence — verification via `bar sequence show` is required. Run `bar lookup` in every refinement turn.
 
 ### Refinement Turn Structure
 
 Each refinement turn must follow the `form:interactive` contract:
-- **Name current state**: the turn must contain a sentence beginning with the literal prefix `Currently understood:` — a turn that restates the original request without this prefix does not satisfy this requirement
-- **Name available inputs**: the turn must name at least one dimension as a bracketed choice list using `[` and `/` as the literal delimiters — choices must be phrased as user goals or outcomes, not token slugs (e.g., `[understand it broadly / decide whether to adopt it / debug a specific problem]` not `[understand / evaluate / diagnose]`) — a turn without a `[` ... `/` ... `]` pattern does not satisfy this requirement; a bracketed list whose items are bare token slugs without goal context does not satisfy this requirement
-- **End with a prompt**: the final line of the turn must end with `?` as its last character — a turn whose final line does not end with `?` does not satisfy this requirement
+- **Name current state**: the turn must contain a sentence beginning with the literal prefix `Currently understood:`
+- **Name available inputs**: the turn must name at least one dimension as a bracketed choice list using `[` and `/` as the literal delimiters — choices must be phrased as user goals or outcomes, not token slugs (e.g., `[understand it broadly / decide whether to adopt it / debug a specific problem]` not `[understand / evaluate / diagnose]`)
+- **End with a prompt**: the final line of the turn must end with `?` as its last character
 
 **After stop condition fires**, generate a final menu of 2-4 options before executing:
 
-1. **Disambiguate near-neighbor tokens**: if any `bar lookup` result during the dialogue returned a `guide` entry for an ambiguous token, run `bar guide <token>` for that token. Skip this step if no lookup result contained a guide indicator — a `bar guide` invocation with no prior guide indicator in a lookup result does not satisfy this requirement and will error.
+1. **Disambiguate near-neighbor tokens**: if any `bar lookup` result during the dialogue returned a `guide` entry for an ambiguous token, run `bar guide <token>` for that token. Skip this step otherwise — `bar guide` errors on tokens without a guide entry.
    ```bash
    bar guide <token>   # side-by-side distinctions and combination guidance
    ```
@@ -146,16 +146,15 @@ Each refinement turn must follow the `form:interactive` contract:
    #   "surface failure modes adversarial"
    #   "map structure dependencies"
    #   "diagnose root cause"
-   # The alternative verb must differ from the primary verb — a query using the same
-   # cognitive operation as the primary does not satisfy this requirement.
+   # The alternative verb must name a different cognitive operation from the primary.
    ```
-   For each alternative framing, assemble a full token set using judgment over the lookup results — select whichever tokens across method, scope, form, and completeness best serve that framing given the subject matter. Do not default to the top result; pick tokens that produce a meaningfully different response. An option that differs from the primary in exactly one axis token position does not satisfy this requirement — each option must differ from every other option in at least two axis token positions, evaluator-checkable by comparing the two `bar build` token lists.
+   For each alternative framing, assemble a full token set using judgment over the lookup results — select whichever tokens across method, scope, form, and completeness best serve that framing given the subject matter. Do not default to the top result; pick tokens that produce a meaningfully different response. Each option should differ from every other option in at least two axis token positions.
 
-4. **Include sequences if applicable**: run `bar sequence list` — a `bar sequence list` Bash tool-result block must appear in the transcript before the final menu is presented; a menu presented without this block does not satisfy this requirement. For each candidate sequence name (from `result.sequences[]` references collected during dialogue, or by matching the task domain against the `bar sequence list` descriptions), run `bar sequence show <name>` for that sequence — a menu containing N named sequence options without N corresponding `bar sequence show` tool-result blocks appearing above the menu does not satisfy this requirement. A menu option for a named sequence must contain a string that appears verbatim in the immediately preceding `bar sequence show <name>` tool-result block for that sequence — a menu option whose description text shares no verbatim substring of 5 or more consecutive words with the `bar sequence show` output does not satisfy this requirement. If no named sequence fits the task's phases and the domain inherently benefits from staged output (e.g., explore→evaluate, diagnose→fix), generate an ad-hoc 2-3 step sequence as an additional option — an ad-hoc sequence menu option must list each step as a numbered literal `bar build` command; a prose description of steps without literal `bar build` strings does not satisfy this requirement.
+4. **Include sequences if applicable**: run `bar sequence list` before presenting the menu. For each candidate sequence name (from `result.sequences[]` references collected during dialogue, or by matching the task domain against the `bar sequence list` descriptions), run `bar sequence show <name>` before offering it, and describe it in words taken from that output. If no named sequence fits the task's phases and the domain inherently benefits from staged output (e.g., explore→evaluate, diagnose→fix), offer an ad-hoc 2-3 step sequence as an additional option, listing each step as a numbered literal `bar build` command.
 
 5. **Distinctness check**: before presenting, verify each option would produce noticeably different output from the others — different reasoning process, different output shape, or different angle of attack. If two options are too similar (same methods, same scope, same form — differing only in one minor token), replace one with a more divergent framing by running a new `bar lookup` with a more contrasting intent phrase.
 
-6. **Present the final menu** to the user — 2-4 options. Each option must contain: a short label, a literal `` `bar build <tokens>` `` command (or named sequence identifier of the form `` `bar sequence show <name>` ``), and one sentence naming what it emphasizes. End with `[1 / 2 / 3 ...]`. A menu option whose text does not contain a literal `` `bar build `` or `` `bar sequence show `` string does not satisfy this requirement — prose descriptions of approach without a command string do not satisfy this requirement. Every `` `bar build` `` command in the menu must include a task token — a `` `bar build` `` command string that does not contain a task token does not satisfy this requirement.
+6. **Present the final menu** to the user — 2-4 options. Each option must contain: a short label, a literal `` `bar build <tokens>` `` command (or named sequence identifier of the form `` `bar sequence show <name>` ``), and one sentence naming what it emphasizes. End with `[1 / 2 / 3 ...]`. Every `` `bar build` `` command in the menu must include a task token.
 
 7. **Execute the chosen option**:
    - Single `bar build`: execute directly
@@ -278,7 +277,7 @@ When `bar build` fails (either during option generation or execution), follow th
    - Reorder tokens according to grammar (persona → static → completeness → scope → method → form → channel → directional)
    - Remove incompatible combinations (consult reference § "Composition Rules")
    - Reduce token count if over capacity
-   - Retry the command once with the specific token named in the error corrected — a retry that does not change the token named in the error does not satisfy this requirement
+   - Retry the command once with the specific token named in the error corrected
 
 3. **Handle errors appropriately** - Depending on when the error occurs:
    - If error during option generation: Fix the token issue and retry; do not present options without valid bar commands
@@ -290,12 +289,3 @@ When `bar build` fails (either during option generation or execution), follow th
 **Additional error handling:**
 - If bar unavailable: This skill cannot function without the bar CLI — inform the user that bar is required
 - If token discovery fails: Check bar installation and try again; do not proceed without valid tokens
-
-## Version Detection
-
-To check if `bar help llm` is available:
-```bash
-bar help llm 2>/dev/null || bar help tokens
-```
-
-If the first command succeeds (exit 0), use the reference approach for option generation.

@@ -1,6 +1,6 @@
 ---
 name: bar
-description: bar CLI — structured prompting tool. Use when the user wants to run bar build, apply bar tokens, build a workflow, or get help with bar commands. Covers autopilot, workflow, suggest, manual, dictionary, and all bar token usage.
+description: bar CLI — structured prompting tool. Use whenever the user names bar tokens (e.g. "bar build probe mirror", "run bar show full"), wants to run bar build, apply bar tokens, build a workflow, or get help with bar commands. Covers autopilot, workflow, suggest, manual, dictionary, and all bar token usage.
 allowed-tools: Bash(bar:*)
 ---
 

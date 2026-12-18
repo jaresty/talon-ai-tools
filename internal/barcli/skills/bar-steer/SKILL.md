@@ -210,12 +210,3 @@ When `bar build` or `bar lookup` fails:
 **Additional:**
 - If `bar` is unavailable: this skill cannot function — inform the user.
 - If `AskUserQuestion` is unavailable: use the numbered text menu fallback.
-
-## Version Detection
-
-```bash
-bar help llm 2>/dev/null || bar help tokens
-```
-
-If the first command succeeds, use the reference approach; otherwise fall back to
-legacy discovery (`bar help tokens`, `bar lookup`).

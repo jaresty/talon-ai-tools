@@ -11,7 +11,7 @@ This skill helps users **manually build bar commands** when they ask how to use 
 Use this skill when the user wants to learn or get help with bar, not when automatically
 structuring responses (use bar-autopilot, bar-workflow, or bar-suggest for automatic usage).
 
-This skill **does not encode grammar**. Instead, it **teaches users to discover tokens and patterns via `bar help llm`** (or `bar help tokens` for older versions).
+This skill **does not encode grammar**. Instead, it **teaches users to discover tokens and patterns via `bar help llm`**.
 
 Assumes:
 - `bar` CLI is installed and accessible
@@ -45,13 +45,6 @@ Do NOT use bar-manual for:
 3. **Build recipe together**: Use discovered tokens to construct bar command
 4. **Optional exploration**: Teach `bar shuffle` for alternatives
 
-### Fallback (legacy `bar help tokens`)
-
-1. **Discover tokens**: Run `bar help tokens` or sectioned variants
-2. **Build recipe**: Guide user through token selection
-3. **Iterate**: Adjust based on needs
-4. **Optional shuffle**: Explore with `bar shuffle`
-
 ## Teaching Approach
 
 ### Step 1: Show the Reference
@@ -64,22 +57,12 @@ bar help llm
 ```
 
 Explain what they'll see:
-- ~500 lines of markdown documentation
-- All available tokens across 7 axes
+- A short navigation page listing the reference sections
+- Section commands for tokens, heuristics, patterns, and composition rules
 - Usage patterns for common scenarios
 - Token selection heuristics
 - Composition rules and constraints
 - Complete examples
-
-**For older bar versions:**
-
-Fall back to discovery commands:
-```bash
-bar help tokens              # All tokens
-bar help tokens task       # Tasks only
-bar help tokens scope method # Multiple axes
-bar help tokens persona      # Persona system
-```
 
 ### Step 2: Guide to Relevant Sections
 
@@ -168,18 +151,6 @@ bar help reference
 
 # Per-token disambiguation (near-neighbor guidance, combination entries):
 bar guide <token>    # e.g. bar guide probe — when to use probe vs check vs fix
-```
-
-**Legacy (older bar versions):**
-```bash
-# Discover all tokens
-bar help tokens
-
-# Discover specific sections
-bar help tokens task
-bar help tokens axes
-bar help tokens scope method
-bar help tokens persona persona-intents
 ```
 
 ### Building Commands
@@ -301,18 +272,6 @@ bar build <tokens-user-discovered> --subject "User's topic"
 bar shuffle --include scope,method
 ```
 
-**Legacy approach:**
-```bash
-# Step 1: Discover tokens
-bar help tokens
-
-# Step 2: Pick tokens from help output
-bar build <discovered-tokens> --subject "User's topic"
-
-# Step 3 (optional): Shuffle
-bar shuffle --include scope,method
-```
-
 ## Performance Notes
 
 **With `bar help llm`:**
@@ -320,11 +279,6 @@ bar shuffle --include scope,method
 - Users see all available options at once
 - Integrated examples and heuristics
 - Better learning experience
-
-**Legacy approach:**
-- Multiple queries to discover tokens
-- Fragmented information
-- Still fully functional
 
 ## Cross-Agent Compatibility Notes
 
@@ -375,12 +329,3 @@ When teaching users about bar errors:
    - Show users how to verify token names via `bar help llm` or `bar help tokens`
    - Demonstrate checking composition rules before building complex commands
    - Explain that error messages are helpful, not just failures
-
-## Version Detection
-
-To check if `bar help llm` is available:
-```bash
-bar help llm 2>/dev/null && echo "Available" || echo "Use bar help tokens"
-```
-
-Teach users this command to check their bar version capabilities.

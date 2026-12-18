@@ -214,3 +214,46 @@ func TestSkillsSkipReferenceWhenTokensKnown(t *testing.T) {
 		}
 	}
 }
+
+// Skills describe bar as shipped: bar help llm always exists.
+func TestSkillsHaveNoOldVersionFallbacks(t *testing.T) {
+	entries, err := embeddedSkills.ReadDir("skills")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, e := range entries {
+		body := readEmbeddedSkill(t, e.Name())
+		for _, stale := range []string{"older bar versions", "Version Detection", "for older versions", "Legacy approach", "~500 lines", "7 axes"} {
+			if strings.Contains(body, stale) {
+				t.Errorf("%s still contains %q", e.Name(), stale)
+			}
+		}
+	}
+}
+
+// Axis listing reaches for the per-axis listing before the full catalog.
+func TestDictionaryAxisListingPrefersPerAxis(t *testing.T) {
+	body := readEmbeddedSkill(t, "bar-dictionary")
+	op3 := body[strings.Index(body, "## Operation 3"):]
+	op3 = op3[:strings.Index(op3[1:], "\n## ")+1]
+	perAxis, full := strings.Index(op3, "bar help tokens --plain <axis>"), strings.Index(op3, "bar help llm --section tokens")
+	if perAxis < 0 || (full >= 0 && full < perAxis) {
+		t.Errorf("Operation 3 does not lead with bar help tokens --plain <axis>")
+	}
+}
+
+// Suggest states intent, not evaluator pass/fail criteria.
+func TestSuggestHasNoEvaluatorCriteria(t *testing.T) {
+	if n := strings.Count(readEmbeddedSkill(t, "bar-suggest"), "does not satisfy"); n > 0 {
+		t.Errorf("bar-suggest has %d 'does not satisfy' clauses", n)
+	}
+}
+
+// The stub triggers on a bare token request, not only on the word "build".
+func TestStubDescriptionTriggersOnNamedTokens(t *testing.T) {
+	body := readEmbeddedSkill(t, "bar")
+	desc := body[:strings.Index(body, "\n---")]
+	if !strings.Contains(desc, "names bar tokens") {
+		t.Errorf("stub description does not trigger on named tokens: %s", desc)
+	}
+}

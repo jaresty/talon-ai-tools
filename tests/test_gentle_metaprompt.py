@@ -14,7 +14,7 @@ FORMAT = ("Each active token shapes the content and structure of the answer itse
 META = ("After the Token application section, a section headed '## Model interpretation' states what a reader needs to judge the answer: "
         "the scope used, key assumptions as short bullets, any conflict between a token and the channel, up to three items worth verifying, "
         "and one improved framing sentence. It may end with 'Suggestion: <axis>=<token>' for a future prompt, only when that token's "
-        "definition appears earlier in this transcript and its heuristics and distinctions, when available, confirm the fit. This section is not carried into the SUBJECT or ADDENDUM of a later bar build.")
+        "definition appears earlier in this transcript and its heuristics and distinctions, when available, confirm the fit; that line then gives the full bar build command with the token added, ready to run. This section is not carried into the SUBJECT or ADDENDUM of a later bar build.")
 
 
 def test_preamble():

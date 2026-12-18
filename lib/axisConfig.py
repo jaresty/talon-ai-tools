@@ -718,6 +718,8 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "K:' line reads it differently from every other frame's. The enumeration is a precondition: all N frames and the shared facts are listed before any frame is applied. The "
         "response then produces one headed output block per frame, N in total, applying that frame to the subject after its opening lines.",
         "probability": "The response enhances the task by applying probability or statistical reasoning to characterize uncertainty and likely outcomes.",
+        "prospect": "The response treats the subject as not yet existing: it reasons from the subject's stated intent and the conditions it will meet, names each assumption about the subject's "
+        "eventual form, and does not substitute an existing thing that resembles it.",
         "prune": "The response states the purpose the subject exists to serve, then treats every element of the subject as removable until it names a function that element performs toward that "
         "purpose and that no other retained element performs. An element that performs no such function, or whose function a retained element already performs, is listed as removed "
         "together with the function it was tested against. The response ends with the retained set, stated as the smallest set of elements that still serves the stated purpose.",
@@ -1164,6 +1166,7 @@ AXIS_KEY_TO_LABEL: Dict[str, Dict[str, str]] = {
         "prioritize": "Rank items by importance or impact",
         "prism": "Multi-frame enumeration",
         "probability": "Probabilistic and statistical reasoning",
+        "prospect": "Reason about a subject not yet built",
         "prune": "Presume removable; retain only what uniquely serves the purpose",
         "pulse": "Content vs medium; how the medium changes what arrives",
         "rebase": "Re-express in alternative basis",
@@ -1459,6 +1462,7 @@ AXIS_KEY_TO_KANJI: Dict[str, Union[Dict[str, str], Dict[str, Dict[str, str]]]] =
         "prioritize": "優",
         "prism": "稜",
         "probability": "確",
+        "prospect": "予",
         "prune": "削",
         "pulse": "伝",
         "rebase": "換",
@@ -1703,6 +1707,7 @@ AXIS_KEY_TO_CATEGORY: Dict[str, Dict[str, str]] = {
         "prioritize": "Comparative",
         "prism": "Generative",
         "probability": "Reasoning",
+        "prospect": "Temporal/Dynamic",
         "prune": "Comparative",
         "pulse": "Temporal/Dynamic",
         "rebase": "Generative",
@@ -1975,6 +1980,7 @@ AXIS_KEY_TO_ROUTING_CONCEPT: Dict[str, Dict[str, str]] = {
         "prioritize": "Rank by importance",
         "prism": "Enumerate frames then apply each",
         "probability": "Statistical reasoning",
+        "prospect": "Not-yet-existing subject",
         "prune": "Presume removable; keep what uniquely serves",
         "pulse": "Content/medium separation and the medium's effect on delivery",
         "rebase": "Alternative basis re-expression",
@@ -5656,6 +5662,10 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         "problem": {
             "distinctions": [
                 {
+                    "note": "problem = lay out current versus desired state; prospect = a stance toward the subject, with no layout",
+                    "token": "prospect",
+                },
+                {
                     "note": "log = work log entry for archival and reference; problem = gap statements of current vs desired state with no solutions",
                     "token": "log",
                 },
@@ -9247,6 +9257,31 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
                 "separate signal from noise in measurements",
             ],
         },
+        "prospect": {
+            "distinctions": [
+                {
+                    "note": "simulation = play a scenario forward over time; prospect = treat the subject itself as not yet existing and reason from its intent",
+                    "token": "simulation",
+                },
+                {
+                    "note": "robust = choose what holds across uncertain futures; prospect = fix the referent as an unbuilt thing so nothing existing stands in for it",
+                    "token": "robust",
+                },
+                {
+                    "note": "problem = lay out current versus desired state; prospect = a stance toward the subject, with no layout",
+                    "token": "problem",
+                },
+            ],
+            "heuristics": [
+                "design for something not built yet",
+                "this does not exist yet",
+                "planned feature",
+                "proposed design",
+                "before it is built",
+                "reason about the future version",
+                "don't confuse it with what we already have",
+            ],
+        },
         "prune": {
             "distinctions": [
                 {
@@ -9523,6 +9558,10 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         },
         "robust": {
             "distinctions": [
+                {
+                    "note": "robust = choose what holds across uncertain futures; prospect = fix the referent as an unbuilt thing so nothing existing stands in for it",
+                    "token": "prospect",
+                },
                 {
                     "note": "robust = select options that perform across uncertain futures; absorb = reason as if each step may be repeated and favor forms where the first "
                     "performance suffices",
@@ -9808,6 +9847,10 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         },
         "simulation": {
             "distinctions": [
+                {
+                    "note": "simulation = play a scenario forward over time; prospect = treat the subject itself as not yet existing and reason from its intent",
+                    "token": "prospect",
+                },
                 {
                     "note": "sim = standalone scenario narrative of what unfolds; simulation method = enriches probe/plan with thought-experiment reasoning about feedback "
                     "loops, tipping points, and emergent system behaviour",

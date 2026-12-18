@@ -1070,6 +1070,7 @@ class MethodAxisMetadataTests(unittest.TestCase):
         "shear",
         "shift",
         "shoshin",
+        "prospect",
         "simulation",
         "snag",
         "split",

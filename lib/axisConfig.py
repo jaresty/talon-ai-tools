@@ -390,8 +390,8 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "absorb": "The response enhances the task by reasoning with repetition in mind: it treats every step it proposes as one that may be performed again, states for each what a second "
         "performance would change, and favors forms in which the first performance leaves nothing for a repeat to do.",
         "actors": "The response enhances the task by identifying and centering people, roles, or agents involved in the system.",
-        "adversarial": "The response enhances the task by first naming the categories of failure it will examine — each category must be nameable as a type (e.g. edge case, unstated assumption, "
-        "failure mode, counterexample, etc.) — then for each named category, naming at least one specific instance found in the subject.",
+        "adversarial": "The response examines the subject for weaknesses, and each weakness it reports names its kind (e.g. edge case, unstated assumption, failure mode, counterexample) together "
+        "with the place in the subject where it occurs.",
         "align": "The response restructures relationships, assumptions, or responsibilities by naming each pair of elements that contradicted one another and naming the specific change that "
         "makes them no longer contradict.",
         "amorph": "The response enhances the task by identifying regions where behavior, meaning, or interaction depends on ambiguous, fluid, or emergent structure rather than stable, explicit "
@@ -708,7 +708,7 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "presumed: it is closed by 'Deferred: <choice>' and not carried into effect beyond what the response itself produced, the work that does not depend on it is still completed, "
         "and the part that does is produced only in a form removable with no effect beyond what the response itself produced, closed by 'Withdrawn by: <means>'. Every Deferred choice, "
         "at whatever depth it arose, is reported where the response reports its outcome.",
-        "prioritize": "The response enhances the task by ordering items by a named criterion stated in the response, naming the criterion before applying it, and making the ranking explicit.",
+        "prioritize": "The response ranks the elements of the subject, taken as one set, by a criterion it names before ranking, so the order is explicit.",
         "prism": "The response enhances the task by first enumerating N named cognitive frames as a governing artifact, where N is stated as a numeral in the enumeration artifact, followed by a "
         "numbered list of the shared facts of the subject that every frame will read — a cognitive frame is a way of construing the subject that fixes what it is taken to be, what "
         "unstated background it brings, and how the same facts read under it; each frame is introduced by a named label that appears as a heading in the transcript, and each frame "
@@ -929,8 +929,8 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "view": "The response focuses on how the subject appears from a specific role or positional perspective, making that viewpoint explicit without asserting it as definitive.",
     },
     "topology": {
-        "audit": "The response makes each claim by naming the evidence or premise it depends on before stating the claim. Each paragraph or step names its supporting evidence or premise in the "
-        "same paragraph or step before stating any conclusion.",
+        "audit": "The response places every claim, including an opening or summary sentence, after the evidence or premise it rests on, close enough that a reader can check the claim where it "
+        "stands.",
         "blind": "The response opens each section that uses prior-session or cross-section context with an assumption block — a labeled list of the assumptions and constraints being carried "
         "forward — before any conclusion in that section that depends on them. Each conclusion that depends on prior context names the specific assumption block it draws from, by "
         "label, in the same section.",

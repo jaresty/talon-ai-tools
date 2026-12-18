@@ -4,7 +4,7 @@ TOPOLOGY = ("audit", "blind", "live", "relay", "solo", "witness")
 
 # The literal text each definition must keep: the observable the token requires.
 ANCHORS = {
-    "audit": ("before stating", "evidence or premise"),
+    "audit": ("after the evidence or premise", "every claim"),
     "blind": ("assumption block", "by label"),
     "live": ("observation line", "within that paragraph"),
     "relay": ("each named before", "schemas"),

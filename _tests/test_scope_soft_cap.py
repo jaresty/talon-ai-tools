@@ -66,3 +66,10 @@ class MethodOverProductTests(unittest.TestCase):
     def test_method_output_computed_over_product(self):
         from lib.metaPromptConfig import AXIS_INTERACTION
         self.assertIn("m ∘ (s₁ × s₂) is one term and never m + (s₁ × s₂)", AXIS_INTERACTION)
+
+    def test_subject_in_definitions_denotes_the_focus(self):
+        from lib.metaPromptConfig import AXIS_INTERACTION
+        self.assertIn(
+            "In every token definition, \"the subject\" denotes F, the focus the scopes form; it denotes the raw subject only when no scope is present.",
+            AXIS_INTERACTION,
+        )

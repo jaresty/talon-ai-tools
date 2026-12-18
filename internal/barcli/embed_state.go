@@ -114,9 +114,9 @@ func loadEmbedBuild(id string) (*BuildResult, error) {
 // shortNextCommand is the continuation command for a saved build.
 func shortNextCommand(id string, page int, after string) string {
 	if after == "" {
-		return fmt.Sprintf("bar build --page %d --id %s", page, id)
+		return fmt.Sprintf("%s build --page %d --id %s", programWord(), page, id)
 	}
-	return fmt.Sprintf("bar build --page %d --id %s --after %s", page, id, after)
+	return fmt.Sprintf("%s build --page %d --id %s --after %s", programWord(), page, id, after)
 }
 
 // runEmbedContinuation serves `bar build --page N --id ID`: it renders page N of a

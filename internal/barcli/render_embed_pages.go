@@ -301,7 +301,7 @@ func shellQuote(s string) string {
 // fullBuildCommand is the Next command that needs no saved state: the original
 // build arguments plus --embed and the requested page.
 func fullBuildCommand(tokens []string, addendum, subject string, page int, after string) string {
-	parts := []string{"bar", "build"}
+	parts := []string{programWord(), "build"}
 	parts = append(parts, tokens...)
 	if strings.TrimSpace(addendum) != "" {
 		parts = append(parts, "--addendum", shellQuote(addendum))
@@ -322,4 +322,17 @@ func laterPages(n int) string {
 		return "page 2"
 	}
 	return fmt.Sprintf("pages 2 to %d", n)
+}
+
+// ProgramName is how Next lines name this program. It is "bar" unless the
+// binary was invoked by path, in which case cmd/bar sets the absolute path so a
+// continuation runs the same binary.
+var ProgramName = "bar"
+
+// programWord is ProgramName as one shell word: quoted only when it needs it.
+func programWord() string {
+	if strings.ContainsAny(ProgramName, " \t'\"$`\\") {
+		return shellQuote(ProgramName)
+	}
+	return ProgramName
 }

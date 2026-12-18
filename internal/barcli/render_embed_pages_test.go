@@ -652,3 +652,17 @@ func TestPageOneListsLaterPagesBeforeFormat(t *testing.T) {
 		}
 	}
 }
+
+// Next lines name the program the way it was invoked, so a binary run by path
+// continues with the same binary.
+func TestNextLineUsesProgramName(t *testing.T) {
+	old := ProgramName
+	ProgramName = "/tmp/some dir/bar"
+	t.Cleanup(func() { ProgramName = old })
+	if got := shortNextCommand("abc", 2, "deadbeef"); !strings.HasPrefix(got, "'/tmp/some dir/bar' build --page 2") {
+		t.Fatalf("short Next command should start with the quoted program path, got %q", got)
+	}
+	if got := fullBuildCommand([]string{"make"}, "", "x", 2, ""); !strings.HasPrefix(got, "'/tmp/some dir/bar' build make") {
+		t.Fatalf("full Next command should start with the quoted program path, got %q", got)
+	}
+}

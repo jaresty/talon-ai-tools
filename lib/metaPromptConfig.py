@@ -294,22 +294,17 @@ def first_meta_preview_line(meta_text: str) -> str:
 # standard token-loading ceremony with a plain lookup instruction; the checkable
 # record is the closing "## Token application" section, not the loading step.
 TOKEN_LOADING: str = (
-    "The definitions are this task's instructions: they change between versions, and a definition's later parts "
-    "often carry the steps and checks the response is held to, so knowing a token's name or an earlier version of "
-    "its text does not stand in for reading this text in full. "
-    "Look up the definition of each token in the list below before any other tool call, whatever the call is for. "
-    "Use `bar help token <slug>`; several slugs can go in one call: "
-    "`bar help token <slug> <slug> ...`. "
-    "A definition is loaded when, for each of its parts, one tool result that follows this build's output contains both "
-    "the part's heading line, which begins `# Token: <slug>` (a later part's reads `# Token: <slug> (part N of M)`), and the line that ends that part: the next `# Token:` heading, "
-    "a `Remaining (not loaded): ...` line, or the closing `— end token: <slug> —` line, which ends the definition's last part. "
-    "If a result lacks either line for a part, run `bar help token <name>` for that part alone, where `<name>` is `<slug>` "
-    "for the first part and `<slug>@N` for part N. "
-    "A part counts only if it arrived as `bar` printed it: a part whose lines another program removed, filtered, or rewrote "
-    "is not loaded, while a part that arrived whole still counts when other parts in the same result were cut. "
-    "If the output ends with a `Remaining (not loaded): ...` line, repeat the call with the remaining slugs "
-    "until that line no longer appears; a name such as `<slug>@2` is the next part of a long definition. "
-    "Once the definitions are in hand, go ahead with the task, use each token while writing the answer, and finish with the "
+    "The definitions are this task's instructions: they change between versions and their later parts often carry "
+    "the checks the response is held to, so a token's name or an earlier version of its text does not stand in for this text. "
+    "Look up the definition of each token in the list below before any other tool call, whatever the call is for, with `bar help token <slug> <slug> ...`. "
+    "A part p of a definition is loaded ⇔ some tool result after this build contains p as `bar` printed it, "
+    "from its heading `# Token: <slug>` (a later part: `# Token: <slug> (part N of M)`) to its end line: "
+    "the next `# Token:` heading, a `Remaining (not loaded): ...` line, or `— end token: <slug> —`; "
+    "a part whose lines another program removed, filtered, or rewrote is not loaded, while a part that arrived whole still counts when other parts in the same result were cut. "
+    "A definition is loaded ⇔ all its parts are. "
+    "For a part not loaded, run `bar help token <slug>` for the first part or `bar help token <slug>@N` for part N; "
+    "while a result ends with a `Remaining (not loaded): ...` line, call again with the names it lists. "
+    "Once every definition is loaded, carry out the task using each token and finish with the "
     "'## Token application' record described in the format section."
 )
 

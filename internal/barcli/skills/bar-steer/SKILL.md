@@ -173,7 +173,7 @@ lookups for that iteration are complete.
 
 1. **Check for cached reference** — if `bar help llm` was already run this
    conversation, reuse it.
-2. **Load reference once** — run `bar help llm` (no args) as a standalone Bash
+2. **Load reference once** — If the tokens are already known (the user named them), skip this step and run `bar build` directly — it embeds every active token's definition. Otherwise, run `bar help llm` (no args) as a standalone Bash
    command (no pipe). A compliant invocation produces a tool-result containing
    `## Context window`.
 3. **Frame with prism** each iteration (step 1 of the loop).

@@ -179,3 +179,38 @@ func TestBarSkillsGetUnknown(t *testing.T) {
 		t.Errorf("expected skill name in error output, got: %s", stderr.String())
 	}
 }
+
+func readEmbeddedSkill(t *testing.T, name string) string {
+	t.Helper()
+	data, err := embeddedSkills.ReadFile("skills/" + name + "/SKILL.md")
+	if err != nil {
+		t.Fatalf("read %s: %v", name, err)
+	}
+	return string(data)
+}
+
+// P1: skills must point at the section bar build actually emits.
+func TestSkillsNameTokenDefinitionsSection(t *testing.T) {
+	entries, err := embeddedSkills.ReadDir("skills")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, e := range entries {
+		if strings.Contains(readEmbeddedSkill(t, e.Name()), "CONSTRAINTS section") {
+			t.Errorf("%s references nonexistent CONSTRAINTS section", e.Name())
+		}
+	}
+	if !strings.Contains(readEmbeddedSkill(t, "bar-autopilot"), "TOKEN DEFINITIONS") {
+		t.Errorf("bar-autopilot does not name the TOKEN DEFINITIONS section")
+	}
+}
+
+// P2: reference loading is only for choosing tokens; bar build embeds definitions.
+func TestSkillsSkipReferenceWhenTokensKnown(t *testing.T) {
+	for _, name := range []string{"bar", "bar-autopilot", "bar-workflow", "bar-manual", "bar-steer"} {
+		body := readEmbeddedSkill(t, name)
+		if !strings.Contains(body, "If the tokens are already known") || !strings.Contains(body, "embeds") {
+			t.Errorf("%s does not let known tokens skip reference loading", name)
+		}
+	}
+}

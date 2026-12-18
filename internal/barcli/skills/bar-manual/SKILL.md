@@ -35,7 +35,7 @@ Do NOT use bar-manual for:
 
 ### With `bar help llm` (preferred)
 
-1. **Load navigation guide**: Run `bar help llm` (no args) as a standalone Bash command — do not pipe its output. A compliant invocation produces a tool-result block containing `## Context window`. Teach users the same pattern.
+1. **Load navigation guide**: If the tokens are already known (the user named them), skip this step and run `bar build` directly — it embeds every active token's definition. Otherwise, run `bar help llm` (no args) as a standalone Bash command — do not pipe its output. A compliant invocation produces a tool-result block containing `## Context window`. Teach users the same pattern.
 2. **Guide to relevant sections on demand**:
    - `bar help llm --section heuristics` → Token Selection Heuristics (Choosing Method/Scope/Form)
    - `bar help llm --section tokens` → full Token Catalog (compliant when tool-result contains `### Directional (0-1 token)`)

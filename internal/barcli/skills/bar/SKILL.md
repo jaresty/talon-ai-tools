@@ -10,8 +10,11 @@ bar is a structured prompting CLI that shapes LLM responses via token axes (task
 
 ## Start here
 
-If you have not yet run `bar skills list` this session, run it before any `bar skills get`
-or `bar build` command — its output tells you which skill to load and when:
+If the tokens are already known (e.g. "run bar build probe mirror"), run `bar build` directly —
+it embeds every active token's definition, so no skill or reference load is needed.
+
+Otherwise, if you have not yet run `bar skills list` this session, run it before any
+`bar skills get` command — its output tells you which skill to load and when:
 
 ```bash
 bar skills list

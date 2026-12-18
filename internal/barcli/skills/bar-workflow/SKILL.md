@@ -31,7 +31,7 @@ Assumes:
 Each step is a required gate. Do not advance to the next step until the current one is complete.
 
 1. **Analyze request** and decide on the number of steps and progression strategy
-2. **Load navigation guide** via `bar help llm` (no args), then load sections on demand
+2. **Load navigation guide** — If the tokens are already known (the user named them), skip this step and run `bar build` directly — it embeds every active token's definition. Otherwise, load it via `bar help llm` (no args), then load sections on demand
 3. **Explore tokens, packs, and sequences** — use `bar lookup` to find candidate tokens,
    starter packs, and sequences for each planned step. `bar lookup` returns four kinds
    in one ranked list: `kind=token` (append to `bar build`), `kind=pack` (runnable `bar build`

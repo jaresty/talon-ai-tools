@@ -103,3 +103,16 @@ func TestShuffleJoinReproducible(t *testing.T) {
 		t.Fatalf("expected identical tokens, got %v and %v", a.Tokens, b.Tokens)
 	}
 }
+
+// P16: bar shuffle embeds definitions by default, like bar build; --fetch turns it off.
+func TestShuffleEmbedsByDefault(t *testing.T) {
+	t.Setenv(disableStateEnv, "1")
+	embedded := runBuildCLI(t, []string{"shuffle", "--seed", "3", "--subject", "x"}, nil)
+	if embedded.Exit != 0 || !strings.Contains(embedded.Stdout, sectionTokenDefinitions) {
+		t.Fatalf("expected embedded definitions by default (exit %d), got:\n%s%s", embedded.Exit, embedded.Stdout, embedded.Stderr)
+	}
+	fetched := runBuildCLI(t, []string{"shuffle", "--seed", "3", "--subject", "x", "--fetch"}, nil)
+	if fetched.Exit != 0 || strings.Contains(fetched.Stdout, sectionTokenDefinitions) {
+		t.Fatalf("expected no embedded definitions with --fetch (exit %d), got:\n%s%s", fetched.Exit, fetched.Stdout, fetched.Stderr)
+	}
+}

@@ -1098,6 +1098,9 @@ func runShuffle(opts *cli.Config, stdin io.Reader, stdout, stderr io.Writer) int
 		emitError(shuffleErr, opts.JSON, stdout, stderr)
 		return 1
 	}
+	// Embed definitions by default, as bar build does; --fetch turns it off.
+	result.EmbedDefinitions = opts.Embed || os.Getenv("BAR_EMBED") == "1"
+	result.PlainText = RenderPlainText(result)
 
 	if opts.JSON {
 		payload, err := json.MarshalIndent(result, "", "  ")

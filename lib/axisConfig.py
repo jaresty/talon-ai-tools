@@ -462,9 +462,9 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "depends": "The response enhances the task by tracing dependency relationships. Let E be the elements of the focus F, a ⇝ b mean b cannot hold or work without a, r a record — text from "
         "the subject or from an earlier command, test, or result — and pos the transcript position. The targets are: - Supported(a ⇝ b) ⇔ ∃r: pos(r) < pos(the first step that relies "
         "on a ⇝ b) ∧ r shows b failing without a or being specified as requiring a; Assumed(a ⇝ b) ⇔ ¬Supported(a ⇝ b); a response that relies on an assumed edge says it is assumed "
-        "where it relies on it; - Reach(c) is every b joined to c by a path of Supported or Assumed edges; for every change to c, each b ∈ Reach(c) is accounted for before the next "
-        "step relies on b: its state is observed, or the response says what it takes that state to be and why; - Ordered(a ⇝ b) ⇔ the step producing a has a lower pos than the step "
-        "relying on b; - an edge learned from a record joins the set at that record's pos; no step before it is held to it.",
+        "where it relies on it; - Prop(c) is every b joined to c by a path of Supported or Assumed edges; for every change to c, each b ∈ Prop(c) is accounted for before the next step "
+        "relies on b: its state is observed, or the response says what it takes that state to be and why; - an edge learned from a record joins the set at that record's pos; no step "
+        "before it is held to it.",
         "diagnose": "The response enhances the task by seeking causes whose presence would produce the observed symptom and whose absence would not, narrowing hypotheses through evidence, "
         "falsification pressure, and targeted checks before proposing fixes or changes.",
         "dimension": "The response enhances the task by exploring multiple dimensions or axes of analysis, making implicit factors explicit and examining how they interact.",
@@ -914,10 +914,10 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "over which the state that o_a reports on changes appreciably. A relation whose terms the subject does not give is undefined for a; an action with no o_a in the subject has no "
         "finite Lag.",
         "lever": "The response focuses on intervention points. Let the subject's system be elements with influence relations x → y, y a behaviour or stable state of interest, and G(x → y) the "
-        "strength of an influence where the subject gives one. The relations are: Reach(x, y) ⇔ a path of influences leads from x to y; Cut(x, y) ⇔ every such path passes through x; G(x, "
-        "y) is the product of the strengths along a path of influences from x to y; Lever(x, y) ⇔ Reach(x, y) ∧ (Cut(x, y) ∨ x lies on a feedback loop whose gain changes with x ∨ G(x, y) "
-        "exceeds G(x′, y) for each other x′ with Reach(x′, y)); a lever's order follows Meadows' ordering, from parameter through delay, loop, information flow, rule and goal. A lever is "
-        "a place where Lever(x, y) holds: the response states where it holds and which of Reach, Cut, loop gain or G makes it hold, and names no change to x. A comparison the subject "
+        "strength of an influence where the subject gives one. The relations are: Infl(x, y) ⇔ a path of influences leads from x to y; Cut(x, y) ⇔ every such path passes through x; G(x, "
+        "y) is the product of the strengths along a path of influences from x to y; Lever(x, y) ⇔ Infl(x, y) ∧ (Cut(x, y) ∨ x lies on a feedback loop whose gain changes with x ∨ G(x, y) "
+        "exceeds G(x′, y) for each other x′ with Infl(x′, y)); a lever's order follows Meadows' ordering, from parameter through delay, loop, information flow, rule and goal. A lever is "
+        "a place where Lever(x, y) holds: the response states where it holds and which of Infl, Cut, loop gain or G makes it hold, and names no change to x. A comparison the subject "
         "gives no strengths for is decided by structure alone, and left undefined if structure does not decide it.",
         "mean": "The response focuses on how something is conceptually framed or understood—its purpose, interpretation, definitions, categorization, or theoretical role.",
         "motifs": "The response focuses on recurring structural or thematic forms that appear in multiple places, identifying repeated configurations or isomorphic patterns.",

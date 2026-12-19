@@ -22,8 +22,8 @@ def test_edges_are_supported_by_a_record_or_marked_assumed():
 
 def test_changes_account_for_what_they_reach():
     d = _depends()
-    assert "Reach(c) is every b joined to c by a path of Supported or Assumed edges" in d
-    assert "each b ∈ Reach(c) is accounted for before the next step relies on b" in d
+    assert "Prop(c) is every b joined to c by a path of Supported or Assumed edges" in d
+    assert "each b ∈ Prop(c) is accounted for before the next step relies on b" in d
 
 
 def test_edges_learned_late_bind_only_later_steps():

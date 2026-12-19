@@ -17,14 +17,14 @@ def test_defines_influence_structure_and_strength_only_where_given():
 
 def test_reach_cut_and_strength_are_relations():
     d = _lever()
-    assert "Reach(x, y) ⇔ a path of influences leads from x to y" in d
+    assert "Infl(x, y) ⇔ a path of influences leads from x to y" in d
     assert "Cut(x, y) ⇔ every such path passes through x" in d
     assert "G(x, y) is the product of the strengths along a path of influences from x to y" in d
 
 
 def test_lever_holds_by_cut_loop_gain_or_strength():
     d = _lever()
-    assert "Lever(x, y) ⇔ Reach(x, y) ∧ (Cut(x, y) ∨ x lies on a feedback loop whose gain changes with x ∨ G(x, y) exceeds G(x′, y) for each other x′ with Reach(x′, y))" in d
+    assert "Lever(x, y) ⇔ Infl(x, y) ∧ (Cut(x, y) ∨ x lies on a feedback loop whose gain changes with x ∨ G(x, y) exceeds G(x′, y) for each other x′ with Infl(x′, y))" in d
 
 
 def test_order_follows_meadows():
@@ -34,7 +34,7 @@ def test_order_follows_meadows():
 def test_a_lever_is_a_place_not_a_proposal():
     d = _lever()
     assert "A lever is a place where Lever(x, y) holds" in d
-    assert "which of Reach, Cut, loop gain or G makes it hold, and names no change to x" in d
+    assert "which of Infl, Cut, loop gain or G makes it hold, and names no change to x" in d
 
 
 def test_comparisons_without_strengths_are_decided_by_structure_or_left_undefined():

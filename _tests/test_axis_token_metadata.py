@@ -500,7 +500,7 @@ class ScopeAxisMetadataTests(unittest.TestCase):
         )
 
         self.assertIn(
-            "how the subject's states can be detected — the means that could reveal them, what each means makes distinguishable and what it leaves indistinguishable, how using a means alters or depends on what it observes, and what no available means can detect.",
+            "how the subject's states can be detected.",
             AXIS_KEY_TO_VALUE["scope"].get("gauge", ""),
         )
         self.assertEqual(

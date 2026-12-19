@@ -894,8 +894,12 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "what crosses at each end and in what state, including work still in flight when the edge is reached.",
         "fail": "The response focuses on breakdowns, stress, uncertainty, or limits by examining how and under what conditions something stops working—risks, edge cases, fragility, or failure "
         "modes.",
-        "gauge": "The response focuses on how the subject's states can be detected — the means that could reveal them, what each means makes distinguishable and what it leaves indistinguishable, "
-        "how using a means alters or depends on what it observes, and what no available means can detect.",
+        "gauge": "The response focuses on how the subject's states can be detected. Let X be the subject's states of interest, M the means the subject gives for detecting them, and m(x) the "
+        "reading means m gives when the subject is in state x. The definitions are: Dist(m, x, x′) ⇔ m(x) ≠ m(x′); Cls(m) is the partition of X into states m cannot tell apart; Blind(x, "
+        "x′) ⇔ no m ∈ M has Dist(m, x, x′); Obs(x) ⇔ for every other state x′ of interest, some m ∈ M has Dist(m, x, x′); Alter(m) ⇔ applying m changes the state it reads or depends on a "
+        "state it does not read. A state with Blind to every other state is undetectable by M. A means the subject does not name is not in M: the response may name one as a candidate "
+        "only together with the pairs of states it would separate, and offers no candidate that separates none; for each Blind(x, x′), the response names a candidate c with Dist(c, x, "
+        "x′), taking one with ¬Alter(c) when there is one.",
         "good": "The response focuses on the criteria, metrics, standards, or values by which the subject is judged — assuming a framing for what counts as success, drawn from the subject's "
         "purpose, audience, and context rather than generic standards.",
         "jobs": "The response focuses on the outcomes the subject is trying to achieve and the pressures that would persist even if every current solution were removed — the pressures that make "

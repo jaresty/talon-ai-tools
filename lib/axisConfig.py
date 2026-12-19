@@ -903,11 +903,18 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "lacuna": "The response focuses on what the subject's present structure leaves unoccupied. It first names the elements that are present, then identifies each region those elements bound "
         "and imply but do not fill, stating for each the surrounding elements that define it and what would occupy it. A region counts only when the present elements imply it; an "
         "absence the structure does not outline is not named.",
-        "lag": "The response focuses on the return path from an action to the one who took it — for each action, the result that reports back on it, where that result becomes observable to the "
-        "actor, how much time or how many intervening steps pass before it does, and what lengthens, blurs, or shortens that interval.",
-        "lever": "The response focuses on intervention points—places in the system where applied force shifts equilibrium; identifying feedback loops, constraints, delays, rules, or parameters "
-        "whose change propagates to alter which stable states the system settles into. Includes load-bearing elements whose change disproportionately alters the outcome, even before any "
-        "deliberate intervention.",
+        "lag": "The response focuses on the return path from an action to the one who took it. Let a be an action, o_a the result that reports on a to its actor, and t(e) the time or step count "
+        "at which event e occurs or becomes observable to the actor. The relations are: Lag(a) = t(o_a) − t(a), the interval from the action to the point its result is observable; Lag(a) = "
+        "Dead(a) + Settle(a), where Dead(a) is the interval in which no part of o_a is observable and Settle(a) is the interval from the first observable part of o_a to its full value; "
+        "Path(a) is the elements the return passes through, and an element c lengthens Lag(a) only when c ∈ Path(a) and removing c shortens it; Crit(a) ⇔ Lag(a) is no shorter than the time "
+        "over which the state that o_a reports on changes appreciably. A relation whose terms the subject does not give is undefined for a; an action with no o_a in the subject has no "
+        "finite Lag.",
+        "lever": "The response focuses on intervention points. Let the subject's system be elements with influence relations x → y, y a behaviour or stable state of interest, and G(x → y) the "
+        "strength of an influence where the subject gives one. The relations are: Reach(x, y) ⇔ a path of influences leads from x to y; Cut(x, y) ⇔ every such path passes through x; G(x, "
+        "y) is the product of the strengths along a path of influences from x to y; Lever(x, y) ⇔ Reach(x, y) ∧ (Cut(x, y) ∨ x lies on a feedback loop whose gain changes with x ∨ G(x, y) "
+        "exceeds G(x′, y) for each other x′ with Reach(x′, y)); a lever's order follows Meadows' ordering, from parameter through delay, loop, information flow, rule and goal. A lever is "
+        "a place where Lever(x, y) holds: the response states where it holds and which of Reach, Cut, loop gain or G makes it hold, and names no change to x. A comparison the subject "
+        "gives no strengths for is decided by structure alone, and left undefined if structure does not decide it.",
         "mean": "The response focuses on how something is conceptually framed or understood—its purpose, interpretation, definitions, categorization, or theoretical role.",
         "motifs": "The response focuses on recurring structural or thematic forms that appear in multiple places, identifying repeated configurations or isomorphic patterns.",
         "must": "The response focuses on what the subject must always satisfy, whether imposed on it from outside (limits, requirements, rules) or guaranteed by it from inside (invariants, "

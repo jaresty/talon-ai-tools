@@ -932,6 +932,12 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "same": "The response focuses on what makes something one and the same. It names the criterion by which two encounters count as one entity rather than two alike, and whose criterion it is "
         "where parties differ. It then names a pair from the subject that looks alike but is two under that criterion, a change the entity survives, a change that ends it, and where one "
         "entity wears several forms or one form covers several.",
+        "scale": "The response focuses on the magnitude of the subject. Let Q be the quantities of the subject that have a size, count, or amount, n the quantity whose value the response varies, "
+        "and v_q(n) the value of q ∈ Q when n is the driver's value, in the unit the subject gives or, where it gives none, as an order of magnitude. The relations are: Gain(q, n, k) = "
+        "v_q(k·n) / v_q(n) for k > 1, the factor by which q changes when n is multiplied by k; Lin(q) ⇔ Gain(q, n, k) = k across the range; Sub(q) ⇔ Gain(q, n, k) < k across the range; "
+        "Sup(q) ⇔ Gain(q, n, k) > k across the range; Per(q, n) = v_q(n) / n, the amount of q for each unit of n; Knee(q, n*) ⇔ q is Lin, Sub, or Sup below n* and a different one of the "
+        "three above it. A relation whose terms the subject does not give is undefined for q: the response gives a range between bounds the subject does give, or states the value "
+        "unknown, and states no figure it was not given.",
         "stable": "The response focuses on equilibrium, persistence, and self-reinforcing states within a system—identifying configurations that maintain themselves, and the properties preserved "
         "as the system changes — what returns to itself after a disturbance.",
         "storage": "The response focuses on the storage dimension — what state or output must survive beyond the current operation, what medium it is stored in, the lifetime and recovery "
@@ -1240,6 +1246,7 @@ AXIS_KEY_TO_LABEL: Dict[str, Dict[str, str]] = {
         "product": "Who it serves, what they need and receive",
         "relations": "Connections between entities as primary object",
         "same": "Identity and sameness",
+        "scale": "How much, how many, and how that changes with size",
         "stable": "Stability and persistence of states",
         "storage": "Durable state and storage layer",
         "struct": "Arrangement and relationships",
@@ -1599,6 +1606,7 @@ AXIS_KEY_TO_KANJI: Dict[str, Union[Dict[str, str], Dict[str, Dict[str, str]]]] =
         "product": "商",
         "relations": "縁",
         "same": "同",
+        "scale": "量",
         "stable": "安",
         "storage": "庫",
         "struct": "造",
@@ -2055,6 +2063,7 @@ AXIS_KEY_TO_ROUTING_CONCEPT: Dict[str, Dict[str, str]] = {
         "product": "Audience and value exchange",
         "relations": "Connections / relationships between things",
         "same": "Identity and sameness",
+        "scale": "Magnitude and growth",
         "stable": "Self-maintaining, persistent states",
         "storage": "Durable state and storage layer",
         "struct": "Entities/boundaries",
@@ -10654,6 +10663,10 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         "cost": {
             "distinctions": [
                 {
+                    "note": "cost = what is spent and by whom; scale = how large a quantity is and how it changes as the subject grows",
+                    "token": "scale",
+                },
+                {
                     "note": "cost = what is spent and by whom; lag = how long the actor waits to learn the outcome",
                     "token": "lag",
                 },
@@ -10801,6 +10814,10 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         },
         "fail": {
             "distinctions": [
+                {
+                    "note": "fail = the conditions and modes under which something stops working; scale = where a quantity's growth changes class as its driver changes",
+                    "token": "scale",
+                },
                 {
                     "note": "fail = the conditions and modes under which something stops working; cost = what is spent in normal operation",
                     "token": "cost",
@@ -11396,8 +11413,51 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
                 "when does it become a different one",
             ],
         },
+        "scale": {
+            "distinctions": [
+                {
+                    "note": "scale = how large a quantity is and how it changes as the subject grows; cost = what is spent and by whom",
+                    "token": "cost",
+                },
+                {
+                    "note": "scale = how large a quantity is and how it changes with size; time = when things occur and how they change over time",
+                    "token": "time",
+                },
+                {
+                    "note": "scale = how much of each thing there is; struct = how the parts are arranged and related",
+                    "token": "struct",
+                },
+                {
+                    "note": "scale = how many of each entity there are and how large; thing = which entities are in view",
+                    "token": "thing",
+                },
+                {
+                    "note": "scale = where a quantity's growth changes class as its driver changes; fail = the conditions and modes under which something stops working",
+                    "token": "fail",
+                },
+                {
+                    "note": "scale = how a quantity changes as its driver changes; stable = configurations that maintain themselves after a disturbance",
+                    "token": "stable",
+                },
+            ],
+            "heuristics": [
+                "how big is it",
+                "how many are there",
+                "how does this scale",
+                "what happens at ten times the size",
+                "does it grow linearly",
+                "orders of magnitude",
+                "amount per unit",
+                "where does the growth change shape",
+                "how much of it is there",
+            ],
+        },
         "stable": {
             "distinctions": [
+                {
+                    "note": "stable = configurations that maintain themselves after a disturbance; scale = how a quantity changes as its driver changes",
+                    "token": "scale",
+                },
                 {
                     "note": "stable = configurations that maintain themselves after a disturbance; same = which changes an entity survives as itself and which make it a different "
                     "one",
@@ -11483,6 +11543,10 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         },
         "struct": {
             "distinctions": [
+                {
+                    "note": "struct = how the parts are arranged and related; scale = how much of each thing there is",
+                    "token": "scale",
+                },
                 {
                     "note": "struct = how the parts are arranged and related, whether or not one produces another; cause = the producing relation between elements",
                     "token": "cause",
@@ -11595,6 +11659,10 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         "thing": {
             "distinctions": [
                 {
+                    "note": "thing = which entities are in view; scale = how many of each entity there are and how large",
+                    "token": "scale",
+                },
+                {
                     "note": "thing = which entities are in view; same = what makes an entity one and the same across encounters",
                     "token": "same",
                 },
@@ -11632,6 +11700,10 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         },
         "time": {
             "distinctions": [
+                {
+                    "note": "time = when things occur and how they change over time; scale = how large a quantity is and how it changes with size",
+                    "token": "scale",
+                },
                 {
                     "note": "time = when things occur and how they change over time; lag = the interval between an action and the actor observing its result",
                     "token": "lag",

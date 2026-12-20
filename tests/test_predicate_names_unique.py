@@ -34,18 +34,9 @@ def _repo_places():
     return places
 
 
-# Duplicates that predate this guard. Each needs a reason; the test below compares for equality, so a
-# new duplicate fails it and an exception that is no longer a duplicate must be removed from here.
-KNOWN_DUPLICATES = {
-    # ground: P(x) = P1(x) ∧ … ∧ Pn(x) (the conjunction of properties); falsify: P(A) = records on which A passes.
-    # Renaming means editing two core tokens that are used together; tracked as a follow-up, not done here.
-    "P": ["method.falsify", "method.ground"],
-}
-
-
-# [P1.1] every predicate name has exactly one definer in the shipped definitions, apart from the known list
+# [P1.1] every predicate name has exactly one definer in the shipped definitions
 def test_no_predicate_name_is_defined_in_two_places():
-    assert duplicated(_repo_places()) == KNOWN_DUPLICATES
+    assert duplicated(_repo_places()) == {}
 
 
 # [P2.1] depends states no ordering predicate of its own; the axis preamble already carries it
@@ -80,3 +71,10 @@ def test_detector_flags_a_duplicate_across_forms():
 def test_detector_passes_unique_names_and_repeats_within_one_place():
     assert duplicated({"a": "Foo(x) ⇔ p; Bar(y) is q", "b": "Baz(x) = r"}) == {}
     assert duplicated({"a": "Foo(x) = p. Foo(x) is q"}) == {}
+
+
+# [P2.1] falsify's failing- and passing-record sets have their own names, so P belongs to ground alone
+def test_falsify_record_sets_are_not_named_f_and_p():
+    d = AXIS_KEY_TO_VALUE["method"]["falsify"]
+    assert "FailSet(A)" in d and "PassSet(A)" in d
+    assert "F(A)" not in d and "P(A)" not in d

@@ -78,19 +78,19 @@ def test_record_check_line_is_retired():
 
 def test_construction_is_triggered_by_record_state():
     text = _text()
-    assert "F(A) = { r of G on a : res_A(r) = fail } and P(A) = { r of G on a : res_A(r) = pass }" in text
-    assert "F(A) = ∅ ⇒ the next action on A is a change of a to a′ with res_A(G(a′)) = fail ∧ ∀B ≠ A: res_B(G(a′)) = pass, then apply G" in text
-    assert "no line about A establishes membership in F(A) or P(A)" in text
+    assert "FailSet(A) = { r of G on a : res_A(r) = fail } and PassSet(A) = { r of G on a : res_A(r) = pass }" in text
+    assert "FailSet(A) = ∅ ⇒ the next action on A is a change of a to a′ with res_A(G(a′)) = fail ∧ ∀B ≠ A: res_B(G(a′)) = pass, then apply G" in text
+    assert "no line about A establishes membership in FailSet(A) or PassSet(A)" in text
 
 
 def test_baseline_observation_before_first_change():
     text = _text()
     assert "a will be changed ∧ G exists ⇒ before the first change to a, apply G to a and retain its record r_base" in text
-    assert "r_base ∈ F(A) for every A with res_A(r_base) = fail" in text
+    assert "r_base ∈ FailSet(A) for every A with res_A(r_base) = fail" in text
     assert "not an order on writing guards and artifacts" in text
 
 
 def test_task_is_to_empty_the_residual_sets():
     text = _text()
-    assert "N_F = { behavioral A ∈ E : F(A) = ∅ } and N_P = { behavioral A ∈ E : P(A) = ∅ }; a passing record does not remove A from N_F" in text
+    assert "N_F = { behavioral A ∈ E : FailSet(A) = ∅ } and N_P = { behavioral A ∈ E : PassSet(A) = ∅ }; a passing record does not remove A from N_F" in text
     assert "The response's task is to empty N_F and N_P; the report is written only after both are empty, or when no applicable guard can be applied" in text

@@ -100,7 +100,7 @@ def test_ground_falsify_no_old_six_step_reference():
 
 
 def test_falsify_chain_entry_retired():
-    """falsify+chain is retired: falsify's baseline and F(A) targets already order change after the fail record."""
+    """falsify+chain is retired: falsify's baseline and FailSet(A) targets already order change after the fail record."""
     assert _get_entry("falsify+chain") is None
 
 

@@ -3,8 +3,8 @@ import re
 
 from lib.axisConfig import AXIS_KEY_TO_AXIS_DESC, AXIS_KEY_TO_VALUE
 
-OBVIOUS = "How much a step is compressed is set by the completeness token, never by how obvious the result seems."
-RECORD = "A record that a step is complete counts only when the evidence it relies on appears in the transcript."
+OBVIOUS = "Each step is taken to depth κ, however obvious its result."
+RECORD = "A step is complete iff the evidence it relies on is in the transcript."
 
 
 def test_p1_obviousness_does_not_set_compression():

@@ -4,12 +4,8 @@ import unittest
 from pathlib import Path
 
 GRAMMAR = Path(__file__).parent.parent / "internal" / "barcli" / "embed" / "prompt-grammar.json"
-RULE = (
-    "A directional changes the angle from which the subject is treated, never the facts about it: "
-    "it introduces no detail about the subject that the subject or input does not supply, except where "
-    "that detail is presented as an illustration rather than as part of the subject."
-)
-PRIOR = "The angle the response takes toward the subject, on a compass: abstract↑ concrete↓ reflect← act→; jog is no push."
+RULE = "Facts(R) ⊆ Facts(F) ∪ Illustrations: δ changes the angle on F and adds no facts."
+PRIOR = "δ is a position in the space spanned by abstract–concrete and reflect–act"
 
 
 class DirectionalNoInventionTests(unittest.TestCase):

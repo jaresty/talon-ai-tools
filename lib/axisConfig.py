@@ -2104,25 +2104,26 @@ AXIS_KEY_TO_ROUTING_CONCEPT: Dict[str, Dict[str, str]] = {
 # what the axis means, when to use it, and what skipping it means.
 AXIS_KEY_TO_AXIS_DESC: Dict[str, str] = {
     "audience": "Who this is for — shapes vocabulary, depth, and framing.",
-    "channel": "The artifact type or platform the response targets (diagram, script, slides, HTML, image/video, etc.). Where the channel has a construct that can carry text another axis requires, that "
-    "text goes in the construct; where it has none, it goes in a block beside the output.",
-    "completeness": "How much of the subject the response covers, and how deeply.",
-    "directional": "The angle the response takes toward the subject, on a compass: abstract↑ concrete↓ reflect← act→; jog is no push. A compound spans its directions at once, not in turn: fly = "
-    "abstract, dip = concrete, fip = both, combined with rog (reflect), ong (act) or bog (both). A directional changes the angle from which the subject is treated, never the facts about "
-    "it: it introduces no detail about the subject that the subject or input does not supply, except where that detail is presented as an illustration rather than as part of the subject.",
-    "form": "How the response is organised (bullets, table, recipe, story, map, etc.). With a channel, the channel sets the format and the form organises the content within it.",
+    "channel": "Each active channel c is a separate delivery of R, and the deliveries do not join. Where a delivery has a construct that can carry text another axis requires, that text goes in the "
+    "construct; where it has none, it goes in a block beside the delivery.",
+    "completeness": "κ bounds how deeply the response R treats any part of F: for each part x of F, the treatment of x goes no further than κ allows. κ changes depth only; it does not change which "
+    "parts of F are in scope.",
+    "directional": "δ is a position in the space spanned by abstract–concrete and reflect–act; a compound is a region of that space held at once. Facts(R) ⊆ Facts(F) ∪ Illustrations: δ changes the "
+    "angle on F and adds no facts.",
+    "form": "R = φ(claims): φ rearranges the claims of R and neither adds nor removes any; connective text may be added. With a channel, the channel fixes the format and φ arranges the claims within "
+    "it.",
     "intent": "The purpose of the response — the motivation the speaker has.",
-    "method": "The approach the work takes — the way of proceeding applied to the problem, from the first step rather than only in the final output. Up to five can be combined. A step's results appear "
-    "before the work that relies on them. How much a step is compressed is set by the completeness token, never by how obvious the result seems. A record that a step is complete counts only "
-    "when the evidence it relies on appears in the transcript.",
-    "persona": "Communication style — who speaks, for whom, and in what tone.",
+    "method": "Each method m constrains the steps that produce R from the first step, not only the final output; up to five methods m₁ … m_j hold jointly, together M. If step b relies on step a, a's "
+    "result precedes b. A step is complete iff the evidence it relies on is in the transcript. Each step is taken to depth κ, however obvious its result.",
+    "persona": "Persona fixes how R is voiced, for whom and in what tone. It changes expression only: Facts(R) and the steps of M are unchanged.",
     "persona_preset": "A bundled preset combining voice, audience, and tone in one choice.",
-    "scope": "Which aspect of the subject the response concentrates on. Up to three.",
+    "scope": "Each scope s names a question Q_s that can be asked of any part of the subject; up to three scopes. F is the subject with Q_{s₁}, …, Q_{s_k} asked together of each of its parts x: the "
+    "answers A_i(x) form one finding about x, and the findings about F include at least one claim resting on more than one A_i.",
     "task": "What the response does — the primary action to perform.",
     "tone": "The emotional register — how the response sounds.",
-    "topology": "Who the response is written for — a future reader picking the work up later, a live observer following each step, a challenger testing each claim, or no reader at all — and what "
-    "supporting text it includes for them; that text comes before the conclusions that depend on it. Where a completeness token caps depth absolutely, that text compresses to its shortest "
-    "labelled form; the label and each conclusion's reference to it survive, and only the elaboration is suppressed.",
+    "topology": "τ fixes who R is written for, Reader(R), and for each conclusion k the support text sup(k) that Reader(R) needs in order to follow or test k, with pos(sup(k)) < pos(k); sup(k) is empty "
+    "when no reader needs any. Under an absolute completeness cap, sup(k) is its shortest labelled form: the label and each conclusion's reference to sup(k) remain, and only the elaboration "
+    "is suppressed.",
     "voice": "Who is speaking — the perspective and expertise level.",
 }
 

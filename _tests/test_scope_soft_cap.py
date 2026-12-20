@@ -34,7 +34,7 @@ class ScopeSoftCapTests(unittest.TestCase):
     def test_scope_axis_description_states_three(self):
         """property [3]: the scope axis description states the cap as three."""
         desc = AXIS_KEY_TO_AXIS_DESC.get("scope", "")
-        self.assertIn("Up to three.", desc, "property [3]: scope description must say 'Up to three.'")
+        self.assertIn("up to three scopes", desc, "property [3]: scope description must state the cap as three")
         self.assertNotIn("Up to two.", desc, "property [3]: scope description must not say 'Up to two.'")
 
 

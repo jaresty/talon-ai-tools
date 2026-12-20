@@ -889,8 +889,8 @@ func TestTopologyCapacityGuidanceDelivered(t *testing.T) {
 		t.Fatal("topology axis description missing")
 	}
 	for _, phrase := range []string{
-		"caps depth absolutely",
-		"compresses to its shortest labelled form",
+		"absolute completeness cap",
+		"shortest labelled form",
 		"only the elaboration is suppressed",
 	} {
 		if !strings.Contains(desc, phrase) {

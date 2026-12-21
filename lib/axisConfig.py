@@ -900,8 +900,10 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "state it does not read. A state with Blind to every other state is undetectable by M. A means the subject does not name is not in M: the response may name one as a candidate "
         "only together with the pairs of states it would separate, and offers no candidate that separates none; for each Blind(x, x′), the response names a candidate c with Dist(c, x, "
         "x′), taking one with ¬Alter(c) when there is one.",
-        "good": "The response focuses on the criteria, metrics, standards, or values by which the subject is judged — assuming a framing for what counts as success, drawn from the subject's "
-        "purpose, audience, and context rather than generic standards.",
+        "good": "The response focuses on the criteria by which the subject is judged. Let C be the criteria that the subject's own purpose, audience, and context give, Src(c) the part of them "
+        "that gives c ∈ C, and j_c(s) the judgment of a state s of the subject under c. The relations are: Meets(s, c) ⇔ j_c(s) is acceptable under c; Conf(c, c′) ⇔ some change to s "
+        "improves j_c(s) and worsens j_c′(s); a criterion with no Src(c) in the subject is not in C, and the response does not name one. For each Conf(c, c′), the response names which of "
+        "c and c′ the subject's purpose, audience, or context ranks higher, or states that it does not say.",
         "jobs": "The response focuses on the outcomes the subject is trying to achieve and the pressures that would persist even if every current solution were removed — the pressures that make "
         "the outcome non-negotiable rather than merely convenient.",
         "lacuna": "The response focuses on what the subject's present structure leaves unoccupied. It first names the elements that are present, then identifies each region those elements bound "

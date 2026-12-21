@@ -31,7 +31,7 @@ if not TYPE_CHECKING:
         "authority": "how their choices influence results",
         "cross": "become distributed across partitions",
         "fail": "failure modes",
-        "good": "assuming a framing for what counts as success",
+        "good": "the criteria that the subject's own purpose, audience, and context give",
         "mean": "theoretical role",
         "motifs": "isomorphic patterns",
         "relations": "primary object of study",

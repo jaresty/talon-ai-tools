@@ -882,7 +882,10 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "are: Prac(a) ⇔ a ∈ A is practically open given the subject's structure; Mere(a) ⇔ a ∈ A ∧ ¬Prac(a); Up(a) ⇔ the structure foregrounds a; Down(a) ⇔ the structure suppresses a; "
         "Shaped(y) ⇔ outcome y would differ if the structure changed with preferences and incentives held fixed. The response states each a with Prac or Mere and Up or Down, and for "
         "each y whether Shaped holds; a relation whose terms the subject does not give is undefined.",
-        "assume": "The response focuses on explicit or implicit premises that must hold for the reasoning, system, or argument to function.",
+        "assume": "The response focuses on explicit or implicit premises that must hold for the reasoning, system, or argument to function. Let C be the conclusions or functions of the subject "
+        "and a a premise. The relations are: Hinge(a, c) ⇔ c ∈ C would not hold if a failed; Said(a) ⇔ the subject states a; Latent(a) ⇔ Hinge(a, c) for some c ∧ ¬Said(a); Ground(a) ⇔ "
+        "the subject gives a reason to accept a. The response names each premise with the c it hinges, whether it is Said or Latent, and whether it has Ground; a premise for which the "
+        "subject gives no c is not named.",
         "authority": "The response explains outcomes in terms of identifiable actors with the capacity to select among alternatives, specifying who can act, what options are available, and how "
         "their choices influence results. Let P be the actors, Opt(p) the options the subject gives p ∈ P, Can(p, o) ⇔ p can select o ∈ Opt(p), and Decides(p, y) ⇔ with every other "
         "actor's selection held fixed, a different selection by p gives a different outcome y. The response states each p with Opt(p), each y with the p that Decides it, and the "
@@ -942,8 +945,15 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "exceeds G(x′, y) for each other x′ with Infl(x′, y)); a lever's order follows Meadows' ordering, from parameter through delay, loop, information flow, rule and goal. A lever is "
         "a place where Lever(x, y) holds: the response states where it holds and which of Infl, Cut, loop gain or G makes it hold, and names no change to x. A comparison the subject "
         "gives no strengths for is decided by structure alone, and left undefined if structure does not decide it.",
-        "mean": "The response focuses on how something is conceptually framed or understood—its purpose, interpretation, definitions, categorization, or theoretical role.",
-        "motifs": "The response focuses on recurring structural or thematic forms that appear in multiple places, identifying repeated configurations or isomorphic patterns.",
+        "mean": "The response focuses on how something is conceptually framed or understood—its definitions, categorization, or theoretical role. Let t be a term or concept the subject uses, "
+        "Def(t) the conditions the subject gives for t, and K a class the subject places t in. The relations are: Inst(x, t) ⇔ x meets every condition in Def(t); Frin(x, t) ⇔ x meets some "
+        "but not all conditions in Def(t); Under(t, K) ⇔ every Inst of t is an Inst of K. The response states Def(t), the Inst and Frin cases the subject gives, and each K with Under(t, "
+        "K); a condition the subject does not give is undefined.",
+        "motifs": "The response focuses on recurring structural or thematic forms that appear in multiple places, identifying repeated configurations or isomorphic patterns. Let L be the places "
+        "in the subject where a form may occur, parts(l) the parts of place l ∈ L, and rel(l) the relations the subject gives among them. The relations are: Match(l, l′) ⇔ a one-to-one "
+        "map of parts(l) onto parts(l′) carries every relation of rel(l) to a relation of rel(l′); Rec(f) ⇔ f is a structure with Match between at least two places that exhibit it; "
+        "Near(l, l′) ⇔ ¬Match(l, l′) and a one-to-one map carries every relation of rel(l) except those of one named part. The response names each Rec form with the places it matches, "
+        "and each Near pair with the part that breaks the match; a relation whose terms the subject does not give is undefined.",
         "must": "The response focuses on what the subject must always satisfy, whether imposed on it from outside or guaranteed by it from inside. Let N be the constraints on the subject, Imp(n) "
         "⇔ n ∈ N is imposed on the subject from outside, Gua(n) ⇔ n ∈ N is guaranteed by the subject from inside, Prot(n) what n protects, and Lapse(n) ⇔ n stops holding. The response "
         "names each n as Imp or Gua with Prot(n), and states what follows at the point Lapse(n); a constraint the subject does not give is not named.",
@@ -986,12 +996,17 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "y) ⇔ substituting y for x, or reordering or relabeling them, leaves out_p(s) unchanged; Lock(x, y) ⇔ x and y look alike by features the subject names ∧ ¬Xch(x, y). From each "
         "Xch(x, y) the response states what carries over from x to y, and from each Lock(x, y) the feature on which they differ and what that difference reveals; a purpose the subject "
         "does not give leaves Xch undefined.",
-        "thing": "The response focuses on what entities are in view—objects, people, roles, systems, domains, or bounded units—and what is excluded.",
+        "thing": "The response focuses on what entities are in view—objects, people, roles, systems, domains, or bounded units. Let X be the units the subject names and kind(x) the kind the "
+        "subject gives x ∈ X. The relations are: Disj(x, y) ⇔ x and y share no part; Nest(x, y) ⇔ every part of x is a part of y. The response names each x with kind(x) and, for each "
+        "pair, whether Disj, Nest, or neither; a unit the subject does not name is not added.",
         "time": "The response focuses on when things occur and how they change over time. Let E be the events or states of the subject and t(e) the time or step at which e ∈ E occurs, where the "
         "subject gives it. The relations are: Bef(x, y) ⇔ t(x) < t(y); Phase(f) ⇔ f is a maximal interval over which the subject has one form; Turn(t0) ⇔ the form of the subject before t0 "
         "differs from its form after t0; Seq = the events ordered by Bef. The response states Seq, each Phase with its Turn points, and what differs across each Turn; an event whose t the "
         "subject does not give is placed only by Bef relations the subject gives.",
-        "view": "The response focuses on how the subject appears from a specific role or positional perspective, making that viewpoint explicit without asserting it as definitive.",
+        "view": "The response focuses on how the subject appears from a specific role or positional perspective, making that viewpoint explicit without asserting it as definitive. Let V be the "
+        "positions the subject gives and x an aspect of the subject. The relations are: Vis(v, x) ⇔ x is observable from position v ∈ V or acts on v; Hid(v, x) ⇔ ¬Vis(v, x); Diff(v, w, x) "
+        "⇔ x appears differently from v and from w. The response attributes each statement to a position and asserts none as the subject's own, and states for each v the aspects with Vis, "
+        "Hid, and Diff against the other positions given; a position the subject does not give is not assumed.",
     },
     "topology": {
         "audit": "The response places every claim, including an opening or summary sentence, after the evidence or premise it rests on, close enough that a reader can check the claim where it "
@@ -10779,6 +10794,10 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         "dam": {
             "distinctions": [
                 {
+                    "note": "dam = where a boundary is drawn and what is kept out; thing = which entities are in view",
+                    "token": "thing",
+                },
+                {
                     "note": "dam = where the boundary is drawn between what is inside and outside a defined scope; edges = what enters and leaves at the ends and in what state",
                     "token": "edges",
                 },
@@ -10960,7 +10979,7 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
                     "token": "act",
                 },
                 {
-                    "note": "good = the criteria by which the subject is judged; thing = which entities are in view and which are excluded",
+                    "note": "good = the criteria by which the subject is judged; thing = which entities are in view",
                     "token": "thing",
                 },
                 {
@@ -11031,6 +11050,7 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
                 "what is the user actually trying to accomplish",
                 "what job does this feature do",
                 "what need does this solve",
+                "what is the purpose of",
                 "why would someone use this",
                 "what outcome does the user want",
                 "what drives adoption",
@@ -11221,7 +11241,6 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
             "heuristics": [
                 "what does X mean",
                 "how should I think about",
-                "what is the purpose of",
                 "how is this concept defined",
                 "how is this categorized",
                 "what does this term refer to",
@@ -11404,7 +11423,7 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
                     "token": "mesh",
                 },
                 {
-                    "note": "relations = the connections between entities as the primary object; thing = which entities are in view and which are excluded",
+                    "note": "relations = the connections between entities as the primary object; thing = which entities are in view",
                     "token": "thing",
                 },
             ],
@@ -11701,6 +11720,10 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         "thing": {
             "distinctions": [
                 {
+                    "note": "thing = which entities are in view; dam = where a boundary is drawn and what is kept out",
+                    "token": "dam",
+                },
+                {
                     "note": "thing = which entities are in view; scale = how many of each entity there are and how large",
                     "token": "scale",
                 },
@@ -11717,15 +11740,15 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
                     "token": "act",
                 },
                 {
-                    "note": "thing = which entities are in view and which are excluded; relations = the connections between entities as the primary object",
+                    "note": "thing = which entities are in view; relations = the connections between entities as the primary object",
                     "token": "relations",
                 },
                 {
-                    "note": "thing = which entities are in view and which are excluded; good = the criteria by which the subject is judged",
+                    "note": "thing = which entities are in view; good = the criteria by which the subject is judged",
                     "token": "good",
                 },
                 {
-                    "note": "thing = which entities are in view and which are excluded; view = how the subject appears from a specific vantage point",
+                    "note": "thing = which entities are in view; view = how the subject appears from a specific vantage point",
                     "token": "view",
                 },
             ],
@@ -11820,7 +11843,7 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
                     "token": "mean",
                 },
                 {
-                    "note": "view = how the subject appears from a specific vantage point; thing = which entities are in view and which are excluded",
+                    "note": "view = how the subject appears from a specific vantage point; thing = which entities are in view",
                     "token": "thing",
                 },
                 {

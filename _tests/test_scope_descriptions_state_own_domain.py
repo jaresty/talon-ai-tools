@@ -36,7 +36,7 @@ if not TYPE_CHECKING:
         "motifs": "isomorphic patterns",
         "relations": "primary object of study",
         "struct": "how the parts of the subject are arranged and related",
-        "thing": "and what is excluded",
+        "thing": "what entities are in view",
         "time": "when things occur and how they change over time",
         "view": "making that viewpoint explicit",
     }

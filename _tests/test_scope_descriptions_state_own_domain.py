@@ -35,7 +35,7 @@ if not TYPE_CHECKING:
         "mean": "theoretical role",
         "motifs": "isomorphic patterns",
         "relations": "primary object of study",
-        "struct": "internal topology of units",
+        "struct": "how the parts of the subject are arranged and related",
         "thing": "and what is excluded",
         "time": "temporal dynamics",
         "view": "making that viewpoint explicit",

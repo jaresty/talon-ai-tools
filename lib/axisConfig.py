@@ -882,16 +882,22 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "assume": "The response focuses on explicit or implicit premises that must hold for the reasoning, system, or argument to function.",
         "authority": "The response explains outcomes in terms of identifiable actors with the capacity to select among alternatives, specifying who can act, what options are available, and how "
         "their choices influence results.",
-        "cause": "The response focuses on what produces what in the subject — the causes, the effects, and the mechanisms linking them, in either direction — separating a link that is established "
-        "from one that is only assumed, and a cause that is necessary from one that merely contributes.",
+        "cause": "The response focuses on what produces what in the subject. Let E be the events or states of the subject, Link(x, y) ⇔ the subject says that x ∈ E produces y ∈ E, and Mech(x, y) "
+        "is the intermediate states by which the subject says x brings about y. The relations are: Est(x, y) ⇔ Link(x, y) ∧ the subject gives Mech(x, y); Asm(x, y) ⇔ Link(x, y) ∧ the "
+        "subject does not give Mech(x, y); Nec(x, y) ⇔ y does not occur unless x occurs; Contrib(x, y) ⇔ Link(x, y) ∧ ¬Nec(x, y). The response states each link in both directions, the "
+        "causes of each y and the effects of each x, marks each as Est or Asm and as Nec or Contrib, and treats a relation whose terms the subject does not give as undefined for that "
+        "link.",
         "cost": "The response focuses on what the subject consumes and who bears it — the resources, effort, time, or attention spent, the rate at which each is spent, and what is given up by "
         "spending it there instead of elsewhere.",
         "cross": "The response focuses on concerns or forces that propagate across otherwise distinct units, layers, or domains—examining how they traverse boundaries or become distributed across "
         "partitions.",
         "dam": "The response focuses on containment boundaries — what remains within defined limits, what is explicitly excluded or kept out, and where boundaries are drawn between what belongs "
         "inside versus outside a defined scope.",
-        "edges": "The response focuses on the edges of the subject's life — what it needs in order to start, what is true when it stops (and how a clean stop differs from an interrupted one), and "
-        "what crosses at each end and in what state, including work still in flight when the edge is reached.",
+        "edges": "The response focuses on the edges of the subject's life. Let u be the subject's unit of life, Begin(u) and End(u) its two edges, Req(u) the conditions the subject needs in order "
+        "for Begin(u) to occur, Post(u) what the subject declares true after End(u), Carry(e) the things that cross edge e, and st(z) the state of z when it crosses. The relations are: "
+        "Clean(u) ⇔ Post(u) holds at End(u); Intr(u) ⇔ End(u) occurs while Post(u) does not hold; Fly(u) = the work started and not finished at End(u), carried across End(u) with its st. "
+        "The response states Req(u), Post(u), and Carry(e) with st at each edge, and whether the stop is Clean or Intr; a relation whose terms the subject does not give is undefined for "
+        "u.",
         "fail": "The response focuses on breakdowns, stress, uncertainty, or limits by examining how and under what conditions something stops working—risks, edge cases, fragility, or failure "
         "modes.",
         "gauge": "The response focuses on how the subject's states can be detected. Let X be the subject's states of interest, M the means the subject gives for detecting them, and m(x) the "
@@ -929,8 +935,10 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "attention and shapes what is easy or hard to take in.",
         "product": "The response focuses on the people or parties the subject serves — what each needs from it, what it gives them, and why that matters to them — suppressing concerns that do not "
         "bear on that exchange.",
-        "relations": "The response treats the connections between entities as the primary object of study. It names each relationship type present, characterizes what each type asserts, and "
-        "examines how the relationship structure as a whole enables or constrains the entities it connects.",
+        "relations": "The response treats the connections between entities as the primary object of study. Let T be the relationship types present in the subject, (x, y) ∈ t for t ∈ T when the "
+        "subject relates x to y by t, and Asrt(t) what t says about each pair it relates. The relations are: Sym(t) ⇔ (x, y) ∈ t implies (y, x) ∈ t; Tran(t) ⇔ (x, y) ∈ t and (y, z) ∈ "
+        "t imply (x, z) ∈ t; Bind(t, x) ⇔ removing t from the structure changes what x can be or do. The response names each t ∈ T with Asrt(t), states whether it is Sym and Tran, "
+        "and for each entity names the t with Bind(t, x), treating a relation whose terms the subject does not give as undefined.",
         "same": "The response focuses on what makes something one and the same. It names the criterion by which two encounters count as one entity rather than two alike, and whose criterion it is "
         "where parties differ. It then names a pair from the subject that looks alike but is two under that criterion, a change the entity survives, a change that ends it, and where one "
         "entity wears several forms or one form covers several.",
@@ -944,8 +952,10 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "as the system changes — what returns to itself after a disturbance.",
         "storage": "The response focuses on the storage dimension — what state or output must survive beyond the current operation, what medium it is stored in, the lifetime and recovery "
         "guarantees, and the conditions under which it can be lost or corrupted.",
-        "struct": "The response focuses on how parts of a system are arranged and related—dependencies, coordination, constraints, incentives, or organizing configurations—analyzing the internal "
-        "topology of units.",
+        "struct": "The response focuses on how the parts of the subject are arranged and related. Let V be the parts of the subject and Dep(x, y) ⇔ x ∈ V needs y ∈ V in order to function, where "
+        "the subject gives such a relation. The relations are: Cyc(x) ⇔ x lies on a loop of Dep; Isol(x) ⇔ no relation the subject gives joins x to any other part; Comp(S) ⇔ S is a "
+        "maximal set of parts each reachable from the others through relations the subject gives. The response states the parts, each Dep, the Cyc and Isol parts, and the Comp sets, and "
+        "treats a relation whose terms the subject does not give as undefined for that part.",
         "swap": "The response focuses on what can be exchanged without making a difference. It names parts of the subject, or of what it describes, that can be swapped, reordered, or relabeled "
         "without changing it for the purpose at hand, and what that sameness lets one conclude. It then names parts that look alike but cannot be exchanged, and what that difference "
         "reveals.",

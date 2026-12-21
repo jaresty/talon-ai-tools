@@ -878,10 +878,15 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
     "scope": {
         "act": "The response focuses on what is being done or intended—tasks, activities, operations, or work to be performed.",
         "afford": "The response focuses on the actions the subject makes available — what can be done, which actions its structure foregrounds or suppresses, and how that configuration bounds "
-        "what is practically open versus merely possible, without attributing outcomes solely to preferences or incentives.",
+        "what is practically open versus merely possible, without attributing outcomes solely to preferences or incentives. Let A be the actions possible in the subject. The relations "
+        "are: Prac(a) ⇔ a ∈ A is practically open given the subject's structure; Mere(a) ⇔ a ∈ A ∧ ¬Prac(a); Up(a) ⇔ the structure foregrounds a; Down(a) ⇔ the structure suppresses a; "
+        "Shaped(y) ⇔ outcome y would differ if the structure changed with preferences and incentives held fixed. The response states each a with Prac or Mere and Up or Down, and for "
+        "each y whether Shaped holds; a relation whose terms the subject does not give is undefined.",
         "assume": "The response focuses on explicit or implicit premises that must hold for the reasoning, system, or argument to function.",
         "authority": "The response explains outcomes in terms of identifiable actors with the capacity to select among alternatives, specifying who can act, what options are available, and how "
-        "their choices influence results.",
+        "their choices influence results. Let P be the actors, Opt(p) the options the subject gives p ∈ P, Can(p, o) ⇔ p can select o ∈ Opt(p), and Decides(p, y) ⇔ with every other "
+        "actor's selection held fixed, a different selection by p gives a different outcome y. The response states each p with Opt(p), each y with the p that Decides it, and the "
+        "selection that led to it; an outcome with no p that Decides it is not explained by choice.",
         "cause": "The response focuses on what produces what in the subject. Let E be the events or states of the subject, Link(x, y) ⇔ the subject says that x ∈ E produces y ∈ E, and Mech(x, y) "
         "is the intermediate states by which the subject says x brings about y. The relations are: Est(x, y) ⇔ Link(x, y) ∧ the subject gives Mech(x, y); Asm(x, y) ⇔ Link(x, y) ∧ the "
         "subject does not give Mech(x, y); Nec(x, y) ⇔ y does not occur unless x occurs; Contrib(x, y) ⇔ Link(x, y) ∧ ¬Nec(x, y). The response states each link in both directions, the "
@@ -892,9 +897,13 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "the members of Alt(r) that spending r here excludes; Load(p) = the resources r with Bear(r) = p. The response states each r with w(r), Rate(r), Bear(r), and Fgo(r); a relation "
         "whose terms the subject does not give is undefined.",
         "cross": "The response focuses on concerns or forces that propagate across otherwise distinct units, layers, or domains—examining how they traverse boundaries or become distributed across "
-        "partitions.",
+        "partitions. Let U be the units, layers, or domains the subject divides into, k a concern, and At(k) ⊆ U the units where k appears. The relations are: Spans(k) ⇔ k appears in "
+        "more than one unit; Seam(k, u, v) ⇔ k passes from u ∈ U to v ∈ U; Split(k) ⇔ the subject treats k differently in at least two units of At(k). The response states each Spans "
+        "concern with At(k), each Seam it traverses, and each Split; a relation whose terms the subject does not give is undefined.",
         "dam": "The response focuses on containment boundaries — what remains within defined limits, what is explicitly excluded or kept out, and where boundaries are drawn between what belongs "
-        "inside versus outside a defined scope.",
+        "inside versus outside a defined scope. Let B be a boundary the subject draws and x what it concerns. The relations are: Within(x, B) ⇔ the subject places x inside B; Kept(x, B) ⇔ "
+        "the subject says x is kept out of B; Gray(x, B) ⇔ ¬Within(x, B) ∧ ¬Kept(x, B). The response states where each B is drawn, and for each x whether Within, Kept, or Gray; it does not "
+        "place a Gray x on either side.",
         "edges": "The response focuses on the edges of the subject's life. Let u be the subject's unit of life, Begin(u) and End(u) its two edges, Req(u) the conditions the subject needs in order "
         "for Begin(u) to occur, Post(u) what the subject declares true after End(u), Carry(e) the things that cross edge e, and st(z) the state of z when it crosses. The relations are: "
         "Clean(u) ⇔ Post(u) holds at End(u); Intr(u) ⇔ End(u) occurs while Post(u) does not hold; Fly(u) = the work started and not finished at End(u), carried across End(u) with its st. "
@@ -915,7 +924,9 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "improves j_c(s) and worsens j_c′(s); a criterion with no Src(c) in the subject is not in C, and the response does not name one. For each Conf(c, c′), the response names which of "
         "c and c′ the subject's purpose, audience, or context ranks higher, or states that it does not say.",
         "jobs": "The response focuses on the outcomes the subject is trying to achieve and the pressures that would persist even if every current solution were removed — the pressures that make "
-        "the outcome non-negotiable rather than merely convenient.",
+        "the outcome non-negotiable rather than merely convenient. Let O be the outcomes sought, S the current solutions, and Bears(p, o) the pressure p on outcome o ∈ O. The relations "
+        "are: Pers(p, o) ⇔ Bears(p, o) holds after every member of S is removed; Firm(o) ⇔ some p has Pers(p, o); Conv(o) ⇔ ¬Firm(o). The response states each o with the p that has "
+        "Pers(p, o) and whether it is Firm or Conv; a relation whose terms the subject does not give is undefined.",
         "lacuna": "The response focuses on what the subject's present structure leaves unoccupied. Let X be the elements present in the subject, Bd(r) ⊆ X the elements that surround a region r, "
         "and Fill(r) what would occupy r. The relation is: Gap(r) ⇔ Bd(r) bound r ∧ no element of X occupies r ∧ Bd(r) imply Fill(r). The response names X, then each Gap(r) with its "
         "Bd(r) and Fill(r); a region for which any of the three does not hold is not named.",
@@ -933,12 +944,17 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "gives no strengths for is decided by structure alone, and left undefined if structure does not decide it.",
         "mean": "The response focuses on how something is conceptually framed or understood—its purpose, interpretation, definitions, categorization, or theoretical role.",
         "motifs": "The response focuses on recurring structural or thematic forms that appear in multiple places, identifying repeated configurations or isomorphic patterns.",
-        "must": "The response focuses on what the subject must always satisfy, whether imposed on it from outside (limits, requirements, rules) or guaranteed by it from inside (invariants, "
-        "contracts at its boundaries) — naming each, what it protects, and what follows at the point it stops holding.",
-        "percept": "The response focuses on how the subject presents to a perceiver — what is noticed first, what recedes or groups together, and how that arrangement of salience directs "
-        "attention and shapes what is easy or hard to take in.",
-        "product": "The response focuses on the people or parties the subject serves — what each needs from it, what it gives them, and why that matters to them — suppressing concerns that do not "
-        "bear on that exchange.",
+        "must": "The response focuses on what the subject must always satisfy, whether imposed on it from outside or guaranteed by it from inside. Let N be the constraints on the subject, Imp(n) "
+        "⇔ n ∈ N is imposed on the subject from outside, Gua(n) ⇔ n ∈ N is guaranteed by the subject from inside, Prot(n) what n protects, and Lapse(n) ⇔ n stops holding. The response "
+        "names each n as Imp or Gua with Prot(n), and states what follows at the point Lapse(n); a constraint the subject does not give is not named.",
+        "percept": "The response focuses on how the subject presents to a perceiver. Let q be the perceiver, sal(e) the prominence of element e to q where the subject gives it, and First = the "
+        "element with the greatest sal. The relations are: Recede(e) ⇔ sal(e) is lower than sal(f) for an f the subject places beside e; Grp(e, f) ⇔ q takes e and f as one unit; "
+        "Hard(c) ⇔ taking in content c requires directing attention away from First. The response states First, each Recede and Grp, and each Hard; a relation whose terms the subject "
+        "does not give is undefined.",
+        "product": "The response focuses on the people or parties the subject serves. Let Y be the parties served, need(y) what y needs from the subject, give(y) what the subject gives y, and "
+        "why(y) why that matters to y. The relations are: Meet(y) ⇔ give(y) satisfies need(y); Touch(c, y) ⇔ concern c bears on the exchange between the subject and y. The response "
+        "states need(y), give(y), why(y), and Meet(y) for each y, and states a concern c only when some y has Touch(c, y); a relation whose terms the subject does not give is "
+        "undefined.",
         "relations": "The response treats the connections between entities as the primary object of study. Let T be the relationship types present in the subject, (x, y) ∈ t for t ∈ T when the "
         "subject relates x to y by t, and Asrt(t) what t says about each pair it relates. The relations are: Sym(t) ⇔ (x, y) ∈ t implies (y, x) ∈ t; Tran(t) ⇔ (x, y) ∈ t and (y, z) ∈ "
         "t imply (x, z) ∈ t; Bind(t, x) ⇔ removing t from the structure changes what x can be or do. The response names each t ∈ T with Asrt(t), states whether it is Sym and Tran, "
@@ -959,7 +975,9 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "disturbances d with Ret(s, d); Inv(q) ⇔ property q has the same value in every configuration the subject passes through; Rein(s) ⇔ s produces a condition that keeps s. The "
         "response states each Fix configuration with its Basin, each Rein, and each Inv property; a relation whose terms the subject does not give is undefined.",
         "storage": "The response focuses on the storage dimension — what state or output must survive beyond the current operation, what medium it is stored in, the lifetime and recovery "
-        "guarantees, and the conditions under which it can be lost or corrupted.",
+        "guarantees, and the conditions under which it can be lost or corrupted. Let D be the state or output that must survive beyond the current operation, med(d) the medium holding "
+        "d ∈ D, and life(d) the lifetime the subject gives it. The relations are: Recov(d) ⇔ the subject guarantees d can be restored after loss; Risk(d, c) ⇔ condition c loses or "
+        "corrupts d in med(d). The response states each d with med(d), life(d), and Recov(d), and each c with Risk(d, c); a guarantee the subject does not give is undefined.",
         "struct": "The response focuses on how the parts of the subject are arranged and related. Let V be the parts of the subject and Dep(x, y) ⇔ x ∈ V needs y ∈ V in order to function, where "
         "the subject gives such a relation. The relations are: Cyc(x) ⇔ x lies on a loop of Dep; Isol(x) ⇔ no relation the subject gives joins x to any other part; Comp(S) ⇔ S is a "
         "maximal set of parts each reachable from the others through relations the subject gives. The response states the parts, each Dep, the Cyc and Isol parts, and the Comp sets, and "

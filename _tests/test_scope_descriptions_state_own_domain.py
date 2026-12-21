@@ -30,14 +30,14 @@ if not TYPE_CHECKING:
         "act": "work to be performed",
         "authority": "how their choices influence results",
         "cross": "become distributed across partitions",
-        "fail": "failure modes",
+        "fail": "under what conditions something stops working",
         "good": "the criteria that the subject's own purpose, audience, and context give",
         "mean": "theoretical role",
         "motifs": "isomorphic patterns",
         "relations": "primary object of study",
         "struct": "how the parts of the subject are arranged and related",
         "thing": "and what is excluded",
-        "time": "temporal dynamics",
+        "time": "when things occur and how they change over time",
         "view": "making that viewpoint explicit",
     }
 

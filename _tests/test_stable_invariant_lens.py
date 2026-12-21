@@ -32,8 +32,7 @@ class StableInvariantLensTests(unittest.TestCase):
     def test_definition_promotes_invariant_lens(self):
         """property [1]: invariant lens is a named focus in the definition tail."""
         self.assertIn(
-            "the properties preserved as the system changes "
-            "— what returns to itself after a disturbance",
+            "Inv(q) ⇔ property q has the same value in every configuration the subject passes through",
             _STABLE_DEF,
             "stable definition must promote the invariant lens to a named focus",
         )

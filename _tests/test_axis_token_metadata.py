@@ -432,7 +432,7 @@ class ScopeAxisMetadataTests(unittest.TestCase):
 
         desc = AXIS_KEY_TO_VALUE["scope"].get("same", "")
         self.assertIn("what makes something one and the same", desc)
-        self.assertIn("a pair from the subject that looks alike but is two", desc)
+        self.assertIn("Twin(a, b) ⇔ a and b look alike by features the subject names", desc)
         self.assertEqual(AXIS_KEY_TO_LABEL["scope"].get("same"), "Identity and sameness")
         self.assertEqual(AXIS_KEY_TO_KANJI["scope"].get("same"), "同")
         self.assertEqual(
@@ -459,7 +459,7 @@ class ScopeAxisMetadataTests(unittest.TestCase):
 
         desc = AXIS_KEY_TO_VALUE["scope"].get("swap", "")
         self.assertIn("what can be exchanged without making a difference", desc)
-        self.assertIn("parts that look alike but cannot be exchanged", desc)
+        self.assertIn("Lock(x, y) ⇔ x and y look alike by features the subject names", desc)
         self.assertNotIn("sym", AXIS_KEY_TO_VALUE["scope"], "renamed: sym sounds like sim")
         self.assertEqual(
             AXIS_KEY_TO_LABEL["scope"].get("swap"), "What can be exchanged without making a difference"

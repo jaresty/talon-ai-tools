@@ -887,8 +887,10 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "subject does not give Mech(x, y); Nec(x, y) ⇔ y does not occur unless x occurs; Contrib(x, y) ⇔ Link(x, y) ∧ ¬Nec(x, y). The response states each link in both directions, the "
         "causes of each y and the effects of each x, marks each as Est or Asm and as Nec or Contrib, and treats a relation whose terms the subject does not give as undefined for that "
         "link.",
-        "cost": "The response focuses on what the subject consumes and who bears it — the resources, effort, time, or attention spent, the rate at which each is spent, and what is given up by "
-        "spending it there instead of elsewhere.",
+        "cost": "The response focuses on what the subject consumes and who bears it. Let R be the resources the subject consumes, w(r) the amount of r ∈ R consumed in the subject's unit, Bear(r) "
+        "the party that bears r, and Alt(r) the other uses of r the subject names. The relations are: Rate(r) = w(r) per unit of the subject's own measure of duration or work; Fgo(r) = "
+        "the members of Alt(r) that spending r here excludes; Load(p) = the resources r with Bear(r) = p. The response states each r with w(r), Rate(r), Bear(r), and Fgo(r); a relation "
+        "whose terms the subject does not give is undefined.",
         "cross": "The response focuses on concerns or forces that propagate across otherwise distinct units, layers, or domains—examining how they traverse boundaries or become distributed across "
         "partitions.",
         "dam": "The response focuses on containment boundaries — what remains within defined limits, what is explicitly excluded or kept out, and where boundaries are drawn between what belongs "
@@ -898,8 +900,10 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "Clean(u) ⇔ Post(u) holds at End(u); Intr(u) ⇔ End(u) occurs while Post(u) does not hold; Fly(u) = the work started and not finished at End(u), carried across End(u) with its st. "
         "The response states Req(u), Post(u), and Carry(e) with st at each edge, and whether the stop is Clean or Intr; a relation whose terms the subject does not give is undefined for "
         "u.",
-        "fail": "The response focuses on breakdowns, stress, uncertainty, or limits by examining how and under what conditions something stops working—risks, edge cases, fragility, or failure "
-        "modes.",
+        "fail": "The response focuses on breakdowns, stress, uncertainty, or limits by examining how and under what conditions something stops working. Let F be the things the subject does or "
+        "guarantees and Ord the conditions under which the subject gives them as working. The relations are: Stop(f, c) ⇔ f ∈ F stops holding under condition c; Edge(f, c) ⇔ Stop(f, c) ∧ "
+        "no condition nearer Ord than c has Stop(f, c′); Loss(f, c) = what is lost when Stop(f, c); Unk(f, c) ⇔ the subject does not say whether f holds under c. The response states for "
+        "each f the Edge conditions with their Loss and each Unk, and names no condition the subject does not give or imply; a relation whose terms the subject does not give is undefined.",
         "gauge": "The response focuses on how the subject's states can be detected. Let X be the subject's states of interest, M the means the subject gives for detecting them, and m(x) the "
         "reading means m gives when the subject is in state x. The definitions are: Dist(m, x, x′) ⇔ m(x) ≠ m(x′); Cls(m) is the partition of X into states m cannot tell apart; Blind(x, "
         "x′) ⇔ no m ∈ M has Dist(m, x, x′); Obs(x) ⇔ for every other state x′ of interest, some m ∈ M has Dist(m, x, x′); Alter(m) ⇔ applying m changes the state it reads or depends on a "
@@ -912,9 +916,9 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "c and c′ the subject's purpose, audience, or context ranks higher, or states that it does not say.",
         "jobs": "The response focuses on the outcomes the subject is trying to achieve and the pressures that would persist even if every current solution were removed — the pressures that make "
         "the outcome non-negotiable rather than merely convenient.",
-        "lacuna": "The response focuses on what the subject's present structure leaves unoccupied. It first names the elements that are present, then identifies each region those elements bound "
-        "and imply but do not fill, stating for each the surrounding elements that define it and what would occupy it. A region counts only when the present elements imply it; an "
-        "absence the structure does not outline is not named.",
+        "lacuna": "The response focuses on what the subject's present structure leaves unoccupied. Let X be the elements present in the subject, Bd(r) ⊆ X the elements that surround a region r, "
+        "and Fill(r) what would occupy r. The relation is: Gap(r) ⇔ Bd(r) bound r ∧ no element of X occupies r ∧ Bd(r) imply Fill(r). The response names X, then each Gap(r) with its "
+        "Bd(r) and Fill(r); a region for which any of the three does not hold is not named.",
         "lag": "The response focuses on the return path from an action to the one who took it. Let a be an action, o_a the result that reports on a to its actor, and t(e) the time or step count "
         "at which event e occurs or becomes observable to the actor. The relations are: Lag(a) = t(o_a) − t(a), the interval from the action to the point its result is observable; Lag(a) = "
         "Dead(a) + Settle(a), where Dead(a) is the interval in which no part of o_a is observable and Settle(a) is the interval from the first observable part of o_a to its full value; "
@@ -939,28 +943,36 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "subject relates x to y by t, and Asrt(t) what t says about each pair it relates. The relations are: Sym(t) ⇔ (x, y) ∈ t implies (y, x) ∈ t; Tran(t) ⇔ (x, y) ∈ t and (y, z) ∈ "
         "t imply (x, z) ∈ t; Bind(t, x) ⇔ removing t from the structure changes what x can be or do. The response names each t ∈ T with Asrt(t), states whether it is Sym and Tran, "
         "and for each entity names the t with Bind(t, x), treating a relation whose terms the subject does not give as undefined.",
-        "same": "The response focuses on what makes something one and the same. It names the criterion by which two encounters count as one entity rather than two alike, and whose criterion it is "
-        "where parties differ. It then names a pair from the subject that looks alike but is two under that criterion, a change the entity survives, a change that ends it, and where one "
-        "entity wears several forms or one form covers several.",
+        "same": "The response focuses on what makes something one and the same. Let K be a criterion of identity the subject gives, Hold(K) the party whose criterion it is, and One(a, b) ⇔ "
+        "encounters a and b count as one entity under K. The relations are: Twin(a, b) ⇔ a and b look alike by features the subject names ∧ ¬One(a, b); Surv(δ) ⇔ the entity is One to "
+        "itself before and after change δ; Brk(δ) ⇔ ¬Surv(δ); Forms(e) = the forms in which entity e appears; Span(f) = the entities form f covers. The response names K and Hold(K), one K "
+        "for each party where parties differ, a Twin pair, a δ with Surv and a δ with Brk, and each e with more than one member of Forms(e) and each f with more than one entity in "
+        "Span(f); a relation whose terms the subject does not give is undefined.",
         "scale": "The response focuses on the magnitude of the subject. Let Q be the quantities of the subject that have a size, count, or amount, n the quantity whose value the response varies, "
         "and v_q(n) the value of q ∈ Q when n is the driver's value, in the unit the subject gives or, where it gives none, as an order of magnitude. The relations are: Gain(q, n, k) = "
         "v_q(k·n) / v_q(n) for k > 1, the factor by which q changes when n is multiplied by k; Lin(q) ⇔ Gain(q, n, k) = k across the range; Sub(q) ⇔ Gain(q, n, k) < k across the range; "
         "Sup(q) ⇔ Gain(q, n, k) > k across the range; Per(q, n) = v_q(n) / n, the amount of q for each unit of n; Knee(q, n*) ⇔ q is Lin, Sub, or Sup below n* and a different one of the "
         "three above it. A relation whose terms the subject does not give is undefined for q: the response gives a range between bounds the subject does give, or states the value "
         "unknown, and states no figure it was not given.",
-        "stable": "The response focuses on equilibrium, persistence, and self-reinforcing states within a system—identifying configurations that maintain themselves, and the properties preserved "
-        "as the system changes — what returns to itself after a disturbance.",
+        "stable": "The response focuses on equilibrium, persistence, and self-reinforcing states within a system. Let S be the configurations of the subject and a disturbance d a change to one of "
+        "them. The relations are: Fix(s) ⇔ the subject leaves s unchanged when nothing disturbs it; Ret(s, d) ⇔ after disturbance d to s the subject returns to s; Basin(s) = the "
+        "disturbances d with Ret(s, d); Inv(q) ⇔ property q has the same value in every configuration the subject passes through; Rein(s) ⇔ s produces a condition that keeps s. The "
+        "response states each Fix configuration with its Basin, each Rein, and each Inv property; a relation whose terms the subject does not give is undefined.",
         "storage": "The response focuses on the storage dimension — what state or output must survive beyond the current operation, what medium it is stored in, the lifetime and recovery "
         "guarantees, and the conditions under which it can be lost or corrupted.",
         "struct": "The response focuses on how the parts of the subject are arranged and related. Let V be the parts of the subject and Dep(x, y) ⇔ x ∈ V needs y ∈ V in order to function, where "
         "the subject gives such a relation. The relations are: Cyc(x) ⇔ x lies on a loop of Dep; Isol(x) ⇔ no relation the subject gives joins x to any other part; Comp(S) ⇔ S is a "
         "maximal set of parts each reachable from the others through relations the subject gives. The response states the parts, each Dep, the Cyc and Isol parts, and the Comp sets, and "
         "treats a relation whose terms the subject does not give as undefined for that part.",
-        "swap": "The response focuses on what can be exchanged without making a difference. It names parts of the subject, or of what it describes, that can be swapped, reordered, or relabeled "
-        "without changing it for the purpose at hand, and what that sameness lets one conclude. It then names parts that look alike but cannot be exchanged, and what that difference "
-        "reveals.",
+        "swap": "The response focuses on what can be exchanged without making a difference. Let p be the purpose at hand and out_p(s) what p depends on in the subject s. The relations are: Xch(x, "
+        "y) ⇔ substituting y for x, or reordering or relabeling them, leaves out_p(s) unchanged; Lock(x, y) ⇔ x and y look alike by features the subject names ∧ ¬Xch(x, y). From each "
+        "Xch(x, y) the response states what carries over from x to y, and from each Lock(x, y) the feature on which they differ and what that difference reveals; a purpose the subject "
+        "does not give leaves Xch undefined.",
         "thing": "The response focuses on what entities are in view—objects, people, roles, systems, domains, or bounded units—and what is excluded.",
-        "time": "The response focuses on when things occur and how they change over time—sequences, evolution, history, phases, or temporal dynamics.",
+        "time": "The response focuses on when things occur and how they change over time. Let E be the events or states of the subject and t(e) the time or step at which e ∈ E occurs, where the "
+        "subject gives it. The relations are: Bef(x, y) ⇔ t(x) < t(y); Phase(f) ⇔ f is a maximal interval over which the subject has one form; Turn(t0) ⇔ the form of the subject before t0 "
+        "differs from its form after t0; Seq = the events ordered by Bef. The response states Seq, each Phase with its Turn points, and what differs across each Turn; an event whose t the "
+        "subject does not give is placed only by Bef relations the subject gives.",
         "view": "The response focuses on how the subject appears from a specific role or positional perspective, making that viewpoint explicit without asserting it as definitive.",
     },
     "topology": {

@@ -31,7 +31,13 @@ if bootstrap is not None:
         ),
         ("method", "prioritize"): (
             "The response ranks the elements of the subject, taken as one set, by a "
-            "criterion it names before ranking, so the order is explicit."
+            "criterion it names before ranking, so the order is explicit. Let E be the "
+            "elements of the subject, taken as one set, κ the criterion the response names "
+            "before ranking, and κ(e) the value of e under κ where the subject gives it. "
+            "The relations are: Above(a, b) ⇔ κ(a) > κ(b); Tied(a, b) ⇔ κ(a) = κ(b); "
+            "Rank(e) = 1 + the number of elements Above e. The response states κ and why it "
+            "fits the decision, then Rank(e) for every e and each Tied pair; an element for "
+            "which κ(e) is not given is listed unranked and not placed."
         ),
         ("form", "audit"): (
             "The response places every claim, including an opening or summary "

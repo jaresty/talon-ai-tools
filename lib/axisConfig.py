@@ -707,12 +707,12 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "An absence across the whole subject counts as an observation. A claim with no recorded observation is labelled inferred or hypothesized and is never stated as fact. It earns its "
         "keep where access to the subject is indirect, such as a black-box system, an interview, or field notes. For software the observation is an input with its output or trace; for a "
         "source or experiment it is the passage, measurement, or session record.",
-        "pinch": "The response names every constraint the subject operates under — including the limits of whatever must hold, carry out, or receive it — before assessing any of them, then gives "
-        "each constraint one line 'Margin: <constraint> — <distance between the demand placed on it and its limit, with the basis for both>'. A margin is a quantity when the limit and "
-        "the demand are both stated or derivable, and an ordering (tight, moderate, or loose) with a stated reason otherwise. A constraint whose limit or demand is missing gets 'Margin "
-        "unknown: <constraint> — <what is missing>' and is not ranked. When relaxing one constraint reduces another's margin, that dependency is named on both lines. After the last "
-        "margin line, the response states 'Binding: <constraint> — <what the subject can no longer do once its margin is spent>' for the constraint with the least margin, or 'Binding: "
-        "none ranked' when no constraint has a known margin.",
+        "pinch": "The response names every constraint the subject operates under — including the limits of whatever must hold, carry out, or receive it — before assessing any of them. Let K be "
+        "those constraints, lim(c) the limit of c ∈ K, dem(c) the demand placed on it, and Marg(c) = lim(c) − dem(c) where both are stated or derivable, otherwise an ordering (tight, "
+        "moderate, or loose) with a stated reason. Coupled(c, c′) ⇔ relaxing c reduces Marg(c′). Each constraint gets one line 'Margin: <constraint> — <distance between the demand "
+        "placed on it and its limit, with the basis for both>', or 'Margin unknown: <constraint> — <what is missing>' when its limit or demand is missing, and a constraint with unknown "
+        "margin is not ranked. Each Coupled pair is named on both lines. After the last margin line, the response states 'Binding: <constraint> — <what the subject can no longer do once "
+        "its margin is spent>' for the constraint with the least Marg, or 'Binding: none ranked' when no constraint has a known margin.",
         "polar": "The response models behavior as shaped by what it is drawn toward (desired or rewarded states) and what it is pushed away from (avoided or penalized states), distinguishing "
         "pursuit from avoidance.",
         "preserve": "The response modifies the task by naming each existing interface or assumption the change touches and showing that no named interface or assumption is absent from the "
@@ -727,7 +727,10 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "presumed: it is closed by 'Deferred: <choice>' and not carried into effect beyond what the response itself produced, the work that does not depend on it is still completed, "
         "and the part that does is produced only in a form removable with no effect beyond what the response itself produced, closed by 'Withdrawn by: <means>'. Every Deferred choice, "
         "at whatever depth it arose, is reported where the response reports its outcome.",
-        "prioritize": "The response ranks the elements of the subject, taken as one set, by a criterion it names before ranking, so the order is explicit.",
+        "prioritize": "The response ranks the elements of the subject, taken as one set, by a criterion it names before ranking, so the order is explicit. Let E be the elements of the subject, "
+        "taken as one set, κ the criterion the response names before ranking, and κ(e) the value of e under κ where the subject gives it. The relations are: Above(a, b) ⇔ κ(a) > "
+        "κ(b); Tied(a, b) ⇔ κ(a) = κ(b); Rank(e) = 1 + the number of elements Above e. The response states κ and why it fits the decision, then Rank(e) for every e and each Tied "
+        "pair; an element for which κ(e) is not given is listed unranked and not placed.",
         "prism": "The response enhances the task by first enumerating N named cognitive frames as a governing artifact, where N is stated as a numeral in the enumeration artifact, followed by a "
         "numbered list of the shared facts of the subject that every frame will read — a cognitive frame is a way of construing the subject that fixes what it is taken to be, what "
         "unstated background it brings, and how the same facts read under it; each frame is introduced by a named label that appears as a heading in the transcript, and each frame "

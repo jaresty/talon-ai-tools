@@ -911,7 +911,10 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "dynamic operates, not further interventions.",
     },
     "scope": {
-        "act": "The response focuses on what is being done or intended—tasks, activities, operations, or work to be performed.",
+        "act": "The response focuses on what is being done or intended—tasks, activities, operations, or work to be performed. Let K be the operations the subject performs or intends, in(k) what "
+        "k takes and out(k) what it produces where the subject gives them. The relations are: Done(k) ⇔ the subject performs k; Plan(k) ⇔ the subject intends k and does not yet perform it. "
+        "The response states each k with Done or Plan and its in(k) and out(k), and does not state as Done what the subject only intends; an in or out the subject does not give is "
+        "undefined.",
         "afford": "The response focuses on the actions the subject makes available — what can be done, which actions its structure foregrounds or suppresses, and how that configuration bounds "
         "what is practically open versus merely possible, without attributing outcomes solely to preferences or incentives. Let A be the actions possible in the subject. The relations "
         "are: Prac(a) ⇔ a ∈ A is practically open given the subject's structure; Mere(a) ⇔ a ∈ A ∧ ¬Prac(a); Up(a) ⇔ the structure foregrounds a; Down(a) ⇔ the structure suppresses a; "

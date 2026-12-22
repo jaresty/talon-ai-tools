@@ -867,6 +867,12 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "determine what remains credible.",
         "sweep": "The response enhances the task by listing approaches without asserting any as preferred — each approach named must differ from the others in at least one named structural "
         "property, and none is evaluated or committed to.",
+        "syn": "The response explains the difficult structure through sensory metaphor alone. Let S be the elements of the subject and the relations among them that are hard to grasp directly, "
+        "st(s) the status the subject gives s (observed, inferred, or unknown), M the elements of one model built from the smallest set of senses that suffices, and μ(m) ∈ S what m stands "
+        "for. The relations are: Faith(m) ⇔ μ(m) is defined; Keep(m) ⇔ removing m loses a discrimination the model supports; Pres(m) ⇔ the status m conveys equals st(μ(m)); Var(τ, d) ⇔ τ "
+        "changes a dimension d native to the sense, d carries no μ, and the elements and relations modelled are unchanged; Cons(τ) ⇔ a relation among elements of S is unchanged by τ and "
+        "was not evident before it. The response states μ for every m, removes each m without Faith or Keep, keeps Pres for every m, and gives one Var(τ, d) with its Cons(τ) only when one "
+        "exists, otherwise says none does; it names the practical implication the model makes available.",
         "systemic": "The response enhances the task by reasoning about the subject as an interacting whole, identifying components, boundaries, flows, feedback loops, and emergent behaviour that "
         "arise from their interactions rather than from parts in isolation.",
         "thrust": "The response enhances the task by identifying and cataloging competing structural forces or design pressures, making explicit for each force the specific constraint it imposes "
@@ -1285,6 +1291,7 @@ AXIS_KEY_TO_LABEL: Dict[str, Dict[str, str]] = {
         "stumble": "Predict and explain where a reader stumbles",
         "survive": "Environmental survival of claims",
         "sweep": "Enumerate option space without evaluating",
+        "syn": "Sensory model with explicit mapping",
         "systemic": "Interacting whole and feedback loops",
         "thrust": "Catalog competing structural forces",
         "trace": "Narrate sequential progression",
@@ -1582,6 +1589,7 @@ AXIS_KEY_TO_KANJI: Dict[str, Union[Dict[str, str], Dict[str, Dict[str, str]]]] =
         "stumble": "誤",
         "survive": "存",
         "sweep": "探",
+        "syn": "官",
         "systemic": "系",
         "thrust": "衡",
         "trace": "跡",
@@ -2102,6 +2110,7 @@ AXIS_KEY_TO_ROUTING_CONCEPT: Dict[str, Dict[str, str]] = {
         "stumble": "Reader stumbles",
         "survive": "Environmental arbitration",
         "sweep": "Enumerate option space",
+        "syn": "Sensory metaphor model",
         "systemic": "System as whole",
         "thrust": "Catalog structural forces",
         "trace": "Sequential narration",
@@ -6738,6 +6747,11 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         "analog": {
             "distinctions": [
                 {
+                    "note": "analog = reasoning from any known case, examining where it holds or breaks; syn = a model whose source is the senses, with every element mapped and "
+                    "a variation tested for an invariant",
+                    "token": "syn",
+                },
+                {
                     "note": "analog = map relational structure from a chosen known case onto the subject and test where it holds; norm = audit the subject against established "
                     "practice for the same purpose",
                     "token": "norm",
@@ -10212,6 +10226,31 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
                 "explore the solution space before committing to this design",
             ],
         },
+        "syn": {
+            "distinctions": [
+                {
+                    "note": "syn = a model whose source is the senses, with every element mapped and a variation tested for an invariant; analog = reasoning from any known case, "
+                    "examining where it holds or breaks",
+                    "token": "analog",
+                },
+                {
+                    "note": "syn = explains a structure through a sensory model; gauge = which means could detect the subject's states and what each distinguishes",
+                    "token": "gauge",
+                },
+                {
+                    "note": "syn = explains a structure through a sensory model; percept = how the subject presents to a perceiver and where attention goes",
+                    "token": "percept",
+                },
+            ],
+            "heuristics": [
+                "explain this through the senses",
+                "what would this sound like",
+                "what does this feel like to touch",
+                "give me a sensory model",
+                "make this intuitive through a sense",
+                "sensory metaphor",
+            ],
+        },
         "systemic": {
             "distinctions": [
                 {
@@ -10937,6 +10976,10 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         "gauge": {
             "distinctions": [
                 {
+                    "note": "gauge = which means could detect the subject's states and what each distinguishes; syn = explains a structure through a sensory model",
+                    "token": "syn",
+                },
+                {
                     "note": "gauge = how a state of the subject could be detected; must = what the subject must always satisfy",
                     "token": "must",
                 },
@@ -11355,6 +11398,10 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         },
         "percept": {
             "distinctions": [
+                {
+                    "note": "percept = how the subject presents to a perceiver and where attention goes; syn = explains a structure through a sensory model",
+                    "token": "syn",
+                },
                 {
                     "note": "percept = what a perceiver notices unaided and where attention goes; gauge = the instruments and procedures that can be applied to detect a state",
                     "token": "gauge",

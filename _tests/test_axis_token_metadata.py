@@ -1080,6 +1080,7 @@ class MethodAxisMetadataTests(unittest.TestCase):
         "stumble",
         "survive",
         "sweep",
+        "syn",
         "systemic",
         "thrust",
         "trace",

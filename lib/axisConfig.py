@@ -895,17 +895,13 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "falsifiable claim. verify does not govern which layer those constraints must satisfy — it requires only that the negative space be visible.",
         "visual": "The response enhances the task by reasoning through perceptual encoding: each relationship under analysis is assigned to a perceivable dimension (such as position, size, "
         "grouping, contrast, or order), each concept takes a value on that dimension, and the relationships are read from the resulting arrangement rather than stated apart from it.",
-        "winnow": "The response first lists each candidate under consideration and states their count as a numeral, then resizes each candidate to the smallest form that still changes the "
-        "decision it serves, then selects among the resized candidates by a value-over-cost score that the response must name — keeping, when no budget is given, the candidate whose "
-        "expected decision-value is greatest relative to its total cost and dropping the rest — where total cost includes production effort, ongoing maintenance, the cost of gathering "
-        "the evidence the candidate depends on, and, when no budget is given, the value of the best forgone alternative. Taking no action is always among the candidates: when no "
-        "candidate's expected value exceeds its total cost, the response selects taking no action. Let C be the candidates, V(c) the expected decision-value of resized candidate c, "
-        "Cost(c) its total cost, and B the budget on total cost the subject gives, if any. Score(c) = V(c) / Cost(c); Worth(c) ⇔ V(c) > Cost(c); Choose(c) ⇔ Worth(c) and Score(c) is "
-        "the greatest among the candidates; Idle(C) ⇔ no candidate is Worth, and then the response selects taking no action; Fits(c, F) ⇔ Cost(c) does not exceed B less the total Cost "
-        "of the candidates in F; Fund(F) ⇔ F lists the Worth candidates in descending Score, each included when Fits(c, F) holds for the candidates listed before it and skipped "
-        "otherwise; Brink = the first Worth candidate Fund skips; Lost(c) ⇔ c is Worth and not in Fund. With no B the response selects the one candidate with Choose; with B it states "
-        "Fund, Brink, each Lost candidate with its V, and how Fund would change if B moved by Cost(Brink), and Cost(c) then omits the value of the best forgone alternative, which B "
-        "already prices. A value or cost the subject does not give is stated as unknown and not estimated into the score, and a budget is never invented.",
+        "winnow": "The response first lists each candidate under consideration and states their count as a numeral, then resizes each candidate to the form with the greatest value-over-cost "
+        "score that the response must name, where total cost includes production effort, ongoing maintenance, the cost of gathering the evidence the form depends on, and the value of "
+        "the best forgone alternative. The response does not rank, select, or fund among the candidates. Taking no action is always among the forms of each candidate: when no form's "
+        "expected value exceeds its total cost, the response reports that taking no action is the best form. Let C be the candidates, F(c) the forms of c ∈ C the subject allows, V(f) "
+        "the expected decision-value of form f, and Cost(f) its total cost. Score(f) = V(f) / Cost(f); Worth(f) ⇔ V(f) > Cost(f); Best(c) = the Worth form of c with the greatest "
+        "Score(f); Idle(c) ⇔ no form of c is Worth. The response states Best(c) for each c with what was cut from c to reach it, and reports each Idle(c) as best left alone, neither "
+        "dropped nor compared with the others. A value or cost the subject does not give is stated as unknown and not estimated into the score.",
         "yield": "The response advances the task by naming the specific minimal intervention taken, naming the specific dynamic or structure that resolves the remaining tension after that "
         "intervention, and attributing resolution to those named system dynamics rather than to additional interventions — any content beyond this names conditions under which the named "
         "dynamic operates, not further interventions.",
@@ -1315,7 +1311,7 @@ AXIS_KEY_TO_LABEL: Dict[str, Dict[str, str]] = {
         "unknowns": "Surface critical unknown unknowns",
         "verify": "Falsification pressure",
         "visual": "Reason through perceptual encoding",
-        "winnow": "Resize, then keep the best value-over-cost",
+        "winnow": "Resize each candidate to its best value-over-cost form",
         "yield": "Minimal action, allow natural resolution",
     },
     "scope": {
@@ -2134,7 +2130,7 @@ AXIS_KEY_TO_ROUTING_CONCEPT: Dict[str, Dict[str, str]] = {
         "unknowns": "Unknown unknowns",
         "verify": "Falsification pressure",
         "visual": "Perceptual encoding",
-        "winnow": "Resize candidates, then keep the greatest decision-value per unit total cost",
+        "winnow": "Resize each candidate to its best value per cost",
         "yield": "Minimal intervention / natural resolution",
     },
     "scope": {
@@ -6880,7 +6876,7 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
                     "token": "chain",
                 },
                 {
-                    "note": "atomic = one observable change per execution step; winnow = a selection-time gate on which whole candidate to pursue",
+                    "note": "atomic = one observable change per execution step; winnow = resizes each candidate to its best value-over-cost form before it is pursued",
                     "token": "winnow",
                 },
             ],
@@ -7278,7 +7274,7 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
                     "token": "prune",
                 },
                 {
-                    "note": "collapse = minimize the response's form; winnow = minimize the candidate work under decision before comparing",
+                    "note": "collapse = minimize the response's form; winnow = resizes each candidate to its best value-over-cost form",
                     "token": "winnow",
                 },
             ],
@@ -7646,8 +7642,8 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
                     "token": "mirror",
                 },
                 {
-                    "note": "earn = audit a finished subject's differences from a reference by whether the reference can serve the purpose; winnow = resize candidates for a "
-                    "decision and choose among them by value over cost",
+                    "note": "earn = audit a finished subject's differences from a reference by whether the reference can serve the purpose; winnow = resizes each candidate for a "
+                    "decision by value over cost, without choosing among them",
                     "token": "winnow",
                 },
             ],
@@ -9097,7 +9093,8 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
                     "token": "prioritize",
                 },
                 {
-                    "note": "pilot = orders by uncertainty resolved per unit of time; winnow = resizes candidates and keeps the best decision-value per cost",
+                    "note": "pilot = orders by uncertainty resolved per unit of time; winnow = resizes each candidate to its best decision-value per cost, without choosing among "
+                    "them",
                     "token": "winnow",
                 },
                 {
@@ -9157,11 +9154,6 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         },
         "pinch": {
             "distinctions": [
-                {
-                    "note": "pinch = states how much margin remains on each constraint and names the one that binds; winnow = chooses among candidates by value over cost, and "
-                    "with a stated budget funds them in order until it is spent",
-                    "token": "winnow",
-                },
                 {
                     "note": "pinch = states how much margin remains on each constraint and names the one that binds; operations = names the objective, the constraints that bound "
                     "it, and the tradeoffs among them",
@@ -9432,8 +9424,8 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
                     "token": "collapse",
                 },
                 {
-                    "note": "prune = presume each existing element removable and require it to name a function no other retained element performs; winnow = choose among candidate "
-                    "work by value over cost, with taking no action always a candidate",
+                    "note": "prune = presume each existing element removable and require it to name a function no other retained element performs; winnow = resizes each candidate "
+                    "to its best value-over-cost form, reporting any not worth a form",
                     "token": "winnow",
                 },
                 {
@@ -10514,34 +10506,29 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         "winnow": {
             "distinctions": [
                 {
-                    "note": "winnow = chooses among candidates by value over cost, and with a stated budget funds them in order until it is spent; pinch = states how much margin "
-                    "remains on each constraint and names the one that binds",
-                    "token": "pinch",
-                },
-                {
-                    "note": "winnow = resize candidates for a decision and choose among them by value over cost; earn = audit a finished subject's differences from a reference "
-                    "by whether the reference can serve the purpose",
+                    "note": "winnow = resizes each candidate for a decision by value over cost, without choosing among them; earn = audit a finished subject's differences from a "
+                    "reference by whether the reference can serve the purpose",
                     "token": "earn",
                 },
                 {
-                    "note": "pick = select among fixed given candidates; winnow = resize each candidate first, then select by a named value-over-cost score (may select 'no "
-                    "action')",
+                    "note": "pick = select among fixed given candidates; winnow = resizes each candidate by value over cost without choosing among them",
                     "token": "pick",
                 },
                 {
-                    "note": "collapse = minimize the response's form; winnow = minimize the candidate work under decision before comparing",
+                    "note": "collapse = minimize the response's form; winnow = resizes each candidate to its best value-over-cost form",
                     "token": "collapse",
                 },
                 {
-                    "note": "atomic = one observable change per execution step; winnow = a selection-time gate on which whole candidate to pursue",
+                    "note": "atomic = one observable change per execution step; winnow = resizes each candidate to its best value-over-cost form before it is pursued",
                     "token": "atomic",
                 },
                 {
-                    "note": "winnow = resizes candidates and keeps the best decision-value per cost; pilot = orders by uncertainty resolved per unit of time",
+                    "note": "winnow = resizes each candidate to its best decision-value per cost, without choosing among them; pilot = orders by uncertainty resolved per unit of "
+                    "time",
                     "token": "pilot",
                 },
                 {
-                    "note": "winnow = choose among candidate work by value over cost, with taking no action always a candidate; prune = presume each existing element removable "
+                    "note": "winnow = resizes each candidate to its best value-over-cost form, reporting any not worth a form; prune = presume each existing element removable "
                     "and require it to name a function no other retained element performs",
                     "token": "prune",
                 },
@@ -10553,9 +10540,6 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
                 "is more evidence worth gathering",
                 "compare value against total cost",
                 "avoid over-investing",
-                "keep the best, drop the rest",
-                "what fits within the budget",
-                "where is the cut line",
             ],
         },
         "yield": {

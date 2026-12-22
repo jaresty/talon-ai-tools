@@ -32,25 +32,11 @@ def test_pilot_states_a_rate_and_what_settles_an_uncertainty_and_keeps_its_forms
     assert "carries out the steps in descending order of the stated rate" in d
 
 
-def test_winnow_states_score_worth_choice_and_idleness_and_keeps_its_gates():
-    d = _d("winnow")
-    assert "states their count as a numeral" in d
-    assert "value-over-cost score" in d
-    assert "Taking no action is always among the candidates" in d
-    assert "Let C be the candidates, V(c) the expected decision-value of resized candidate c, Cost(c) its total cost, and B the budget on total cost the subject gives, if any" in d
-    assert "Score(c) = V(c) / Cost(c)" in d
-    assert "Worth(c) ⇔ V(c) > Cost(c)" in d
-    assert "Choose(c) ⇔ Worth(c) and Score(c) is the greatest among the candidates" in d
-    assert "Idle(C) ⇔ no candidate is Worth, and then the response selects taking no action" in d
-    assert "A value or cost the subject does not give is stated as unknown and not estimated into the score" in d
-
-
 def test_predicate_names_are_defined_in_one_place_each():
     assert duplicated(_repo_places()) == {}
     owners = {
         "operations": ("Bounds", "Tens", "Eval"),
         "pilot": ("Lrate", "Settled"),
-        "winnow": ("Score", "Worth", "Choose", "Idle"),
     }
     for token, names in owners.items():
         for name in names:

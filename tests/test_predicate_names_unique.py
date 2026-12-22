@@ -5,7 +5,7 @@ Both definition forms are matched: 'Name(args) ⇔ ...' / 'Name(args) = ...' and
 import re
 from collections import defaultdict
 
-from lib.axisConfig import AXIS_KEY_TO_VALUE
+from lib.axisConfig import AXIS_KEY_TO_AXIS_DESC, AXIS_KEY_TO_VALUE
 from lib.compositionConfig import COMPOSITIONS
 
 _DEF = re.compile(r"(?<![A-Za-z_])([A-Z][A-Za-z]*)\([^()]*(?:\([^()]*\))?[^()]*\)\s*(?:⇔|=(?!=)|is\b)")
@@ -29,6 +29,8 @@ def _repo_places():
     for axis, tokens in AXIS_KEY_TO_VALUE.items():
         for token, text in tokens.items():
             places[f"{axis}.{token}"] = text
+    for axis, text in AXIS_KEY_TO_AXIS_DESC.items():
+        places[f"axis:{axis}"] = text
     for c in COMPOSITIONS:
         places[f"composition:{c['name']}"] = c["prose"]
     return places

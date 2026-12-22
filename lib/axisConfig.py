@@ -194,31 +194,46 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "spatial scale, time (minutes → years), complexity tiers, or fuzzy buckets.",
     },
     "directional": {
-        "bog": "The response additionally orients across the full horizontal axis — spanning both the reflective/structural dimension (rog) and the acting/extending dimension (ong), "
-        "covering structure, implications, actions, and extensions together.",
-        "dig": "The response additionally orients toward the concrete and specific — examining grounded details and examples rather than abstractions.",
+        "bog": "The response additionally orients across the full horizontal axis — spanning both the reflective/structural dimension and the acting/extending dimension, covering structure, "
+        "implications, actions, and extensions together. δ_h is the whole axis: some facts are presented Str and some Do, and each framing is tied to a fact the other covers.",
+        "dig": "The response additionally orients toward the concrete and specific — examining grounded details and examples rather than abstractions. δ_v = Con: every Free fact on the "
+        "abstract–concrete axis is presented Con, and at least one fact is.",
         "dip bog": "The response additionally orients toward the concrete across the full horizontal span — grounded in specific examples and details, shaped by structural examination and "
-        "action together.",
+        "action together. δ_v = Con: every Free fact on the abstract–concrete axis is presented Con, and at least one fact is. δ_h is the whole axis: some facts are presented Str "
+        "and some Do, and each framing is tied to a fact the other covers.",
         "dip ong": "The response additionally orients toward the concrete and acting — grounded in specific examples and details, shaped toward identifying what to do and extending those "
-        "actions.",
-        "dip rog": "The response additionally orients toward the concrete and structural — grounded in specific examples and details, shaped by how they are organized and what that reveals.",
-        "fig": "The response additionally orients across the full vertical axis — spanning both the abstract/general dimension (fog) and the concrete/specific dimension (dig), using each to "
-        "illuminate the other.",
-        "fip bog": "The response additionally orients across all four compass dimensions — spanning abstract and concrete while shaped by structural examination and action together.",
+        "actions. δ_v = Con: every Free fact on the abstract–concrete axis is presented Con, and at least one fact is. δ_h = Do: every Free fact on the reflect–act axis is "
+        "presented Do, and at least one fact is.",
+        "dip rog": "The response additionally orients toward the concrete and structural — grounded in specific examples and details, shaped by how they are organized and what that reveals. "
+        "δ_v = Con: every Free fact on the abstract–concrete axis is presented Con, and at least one fact is. δ_h = Str: every Free fact on the reflect–act axis is presented Str, "
+        "and at least one fact is.",
+        "fig": "The response additionally orients across the full vertical axis — spanning both the abstract/general dimension and the concrete/specific dimension, using each to illuminate "
+        "the other. δ_v is the whole axis: some facts are presented Gen and some Con, and each framing is tied to a fact the other covers.",
+        "fip bog": "The response additionally orients across all four compass dimensions — spanning abstract and concrete while shaped by structural examination and action together. δ_v is "
+        "the whole axis: some facts are presented Gen and some Con, and each framing is tied to a fact the other covers. δ_h is the whole axis: some facts are presented Str and "
+        "some Do, and each framing is tied to a fact the other covers.",
         "fip ong": "The response additionally orients across the full vertical axis toward action — spanning abstract and concrete, shaped toward identifying what to do and extending those "
-        "actions.",
+        "actions. δ_v is the whole axis: some facts are presented Gen and some Con, and each framing is tied to a fact the other covers. δ_h = Do: every Free fact on the "
+        "reflect–act axis is presented Do, and at least one fact is.",
         "fip rog": "The response additionally orients across the full vertical axis toward the structural — spanning abstract and concrete, shaped by how the subject is organized and what "
-        "that reveals.",
+        "that reveals. δ_v is the whole axis: some facts are presented Gen and some Con, and each framing is tied to a fact the other covers. δ_h = Str: every Free fact on the "
+        "reflect–act axis is presented Str, and at least one fact is.",
         "fly bog": "The response additionally orients toward the abstract across the full horizontal span — anchored in general patterns and principles, shaped by structural examination and "
-        "action together.",
+        "action together. δ_v = Gen: every Free fact on the abstract–concrete axis is presented Gen, and at least one fact is. δ_h is the whole axis: some facts are presented Str "
+        "and some Do, and each framing is tied to a fact the other covers.",
         "fly ong": "The response additionally orients toward the abstract and acting — anchored in general patterns and principles, shaped toward identifying what to do and extending those "
-        "actions.",
+        "actions. δ_v = Gen: every Free fact on the abstract–concrete axis is presented Gen, and at least one fact is. δ_h = Do: every Free fact on the reflect–act axis is "
+        "presented Do, and at least one fact is.",
         "fly rog": "The response additionally orients toward the abstract and structural — anchored in general patterns and principles, shaped by how they are organized and what that "
-        "reveals.",
-        "fog": "The response additionally orients toward the abstract and general — identifying patterns and principles that transcend the specifics, toward broader insights.",
-        "jog": "The response applies no directional orientation. Use when a directional token is required by the grammar but no compass push is desired.",
-        "ong": "The response additionally orients toward action and extension — identifying what to do and extending those actions to related situations or next steps.",
-        "rog": "The response additionally orients toward the structural and reflective dimension — how the subject is organized and what that organization reveals.",
+        "reveals. δ_v = Gen: every Free fact on the abstract–concrete axis is presented Gen, and at least one fact is. δ_h = Str: every Free fact on the reflect–act axis is "
+        "presented Str, and at least one fact is.",
+        "fog": "The response additionally orients toward the abstract and general — identifying patterns and principles that transcend the specifics, toward broader insights. δ_v = Gen: "
+        "every Free fact on the abstract–concrete axis is presented Gen, and at least one fact is.",
+        "jog": "The response applies no directional orientation. Use when a directional token is required by the grammar but no compass push is desired. δ is unset: no framing is resolved.",
+        "ong": "The response additionally orients toward action and extension — identifying what to do and extending those actions to related situations or next steps. δ_h = Do: every Free "
+        "fact on the reflect–act axis is presented Do, and at least one fact is.",
+        "rog": "The response additionally orients toward the structural and reflective dimension — how the subject is organized and what that organization reveals. δ_h = Str: every Free "
+        "fact on the reflect–act axis is presented Str, and at least one fact is.",
     },
     "form": {
         "actions": "The response structures ideas as concrete actions or tasks a user or team could take, leaving out background analysis or explanation.",
@@ -2175,7 +2190,11 @@ AXIS_KEY_TO_AXIS_DESC: Dict[str, str] = {
     "completeness": "κ bounds how deeply the response R treats any part of F: for each part x of F, the treatment of x goes no further than κ allows. κ changes depth only; it does not change which "
     "parts of F are in scope.",
     "directional": "δ is a position in the space spanned by abstract–concrete and reflect–act; a compound is a region of that space held at once. Facts(R) ⊆ Facts(F) ∪ Illustrations: δ changes the "
-    "angle on F and adds no facts.",
+    "angle on F and adds no facts. δ = (δ_v, δ_h), each an end of its axis, the whole axis, or unset. Each fact f of R is presented in one framing on each axis: Gen(f) ⇔ f is presented "
+    "as an instance of a pattern the response states; Con(f) ⇔ f is presented as a specific the subject gives; Str(f) ⇔ f is presented by how the parts it concerns are arranged and what "
+    "that arrangement implies; Do(f) ⇔ f is presented by what to do about it or what it extends to; Free(f) ⇔ the subject allows either framing of f on that axis without loss. A "
+    "coordinate at an end resolves every Free fact on its axis toward that end and presents at least one fact so; a coordinate at the whole axis presents some facts in each framing and "
+    "ties each framing to a fact the other covers; an unset coordinate resolves none.",
     "form": "R = φ(claims): φ rearranges the claims of R and neither adds nor removes any; connective text may be added. With a channel, the channel fixes the format and φ arranges the claims within "
     "it.",
     "intent": "The purpose of the response — the motivation the speaker has.",

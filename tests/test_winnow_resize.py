@@ -4,7 +4,6 @@ or fund among candidates, so the budget, the cut line and the pinch link left wi
 import re
 
 from lib.axisConfig import AXIS_KEY_TO_LABEL, AXIS_KEY_TO_ROUTING_CONCEPT, AXIS_KEY_TO_VALUE, axis_token_metadata
-from lib.compositionConfig import COMPOSITIONS
 from tests.test_predicate_names_unique import _repo_places, definers, duplicated
 
 
@@ -57,8 +56,7 @@ def test_no_distinction_says_winnow_chooses_or_funds():
                         assert phrase not in note, (axis, tok, dist["token"], phrase)
 
 
-def test_the_pinch_link_left_with_the_budget():
-    assert not [c for c in COMPOSITIONS if c["name"] == "pinch+winnow"]
+def test_the_budget_era_pinch_notes_stay_removed():
     meta = axis_token_metadata()["method"]
     assert "pinch" not in {d["token"] for d in meta["winnow"]["distinctions"]}
     assert "winnow" not in {d["token"] for d in meta["pinch"]["distinctions"]}

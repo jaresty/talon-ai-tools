@@ -37,7 +37,7 @@ def test_winnow_states_score_worth_choice_and_idleness_and_keeps_its_gates():
     assert "states their count as a numeral" in d
     assert "value-over-cost score" in d
     assert "Taking no action is always among the candidates" in d
-    assert "Let C be the candidates, V(c) the expected decision-value of resized candidate c, and Cost(c) its total cost" in d
+    assert "Let C be the candidates, V(c) the expected decision-value of resized candidate c, Cost(c) its total cost, and B the budget on total cost the subject gives, if any" in d
     assert "Score(c) = V(c) / Cost(c)" in d
     assert "Worth(c) ⇔ V(c) > Cost(c)" in d
     assert "Choose(c) ⇔ Worth(c) and Score(c) is the greatest among the candidates" in d

@@ -896,12 +896,16 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "visual": "The response enhances the task by reasoning through perceptual encoding: each relationship under analysis is assigned to a perceivable dimension (such as position, size, "
         "grouping, contrast, or order), each concept takes a value on that dimension, and the relationships are read from the resulting arrangement rather than stated apart from it.",
         "winnow": "The response first lists each candidate under consideration and states their count as a numeral, then resizes each candidate to the smallest form that still changes the "
-        "decision it serves, then selects among the resized candidates by a value-over-cost score that the response must name — keeping the candidate whose expected decision-value is "
-        "greatest relative to its total cost and dropping the rest — where total cost includes production effort, ongoing maintenance, the cost of gathering the evidence the candidate "
-        "depends on, and the value of the best forgone alternative. Taking no action is always among the candidates: when no candidate's expected value exceeds its total cost, the "
-        "response selects taking no action. Let C be the candidates, V(c) the expected decision-value of resized candidate c, and Cost(c) its total cost. Score(c) = V(c) / Cost(c); "
-        "Worth(c) ⇔ V(c) > Cost(c); Choose(c) ⇔ Worth(c) and Score(c) is the greatest among the candidates; Idle(C) ⇔ no candidate is Worth, and then the response selects taking no "
-        "action. A value or cost the subject does not give is stated as unknown and not estimated into the score.",
+        "decision it serves, then selects among the resized candidates by a value-over-cost score that the response must name — keeping, when no budget is given, the candidate whose "
+        "expected decision-value is greatest relative to its total cost and dropping the rest — where total cost includes production effort, ongoing maintenance, the cost of gathering "
+        "the evidence the candidate depends on, and, when no budget is given, the value of the best forgone alternative. Taking no action is always among the candidates: when no "
+        "candidate's expected value exceeds its total cost, the response selects taking no action. Let C be the candidates, V(c) the expected decision-value of resized candidate c, "
+        "Cost(c) its total cost, and B the budget on total cost the subject gives, if any. Score(c) = V(c) / Cost(c); Worth(c) ⇔ V(c) > Cost(c); Choose(c) ⇔ Worth(c) and Score(c) is "
+        "the greatest among the candidates; Idle(C) ⇔ no candidate is Worth, and then the response selects taking no action; Fits(c, F) ⇔ Cost(c) does not exceed B less the total Cost "
+        "of the candidates in F; Fund(F) ⇔ F lists the Worth candidates in descending Score, each included when Fits(c, F) holds for the candidates listed before it and skipped "
+        "otherwise; Brink = the first Worth candidate Fund skips; Lost(c) ⇔ c is Worth and not in Fund. With no B the response selects the one candidate with Choose; with B it states "
+        "Fund, Brink, each Lost candidate with its V, and how Fund would change if B moved by Cost(Brink), and Cost(c) then omits the value of the best forgone alternative, which B "
+        "already prices. A value or cost the subject does not give is stated as unknown and not estimated into the score, and a budget is never invented.",
         "yield": "The response advances the task by naming the specific minimal intervention taken, naming the specific dynamic or structure that resolves the remaining tension after that "
         "intervention, and attributing resolution to those named system dynamics rather than to additional interventions — any content beyond this names conditions under which the named "
         "dynamic operates, not further interventions.",
@@ -9151,6 +9155,11 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         "pinch": {
             "distinctions": [
                 {
+                    "note": "pinch = states how much margin remains on each constraint and names the one that binds; winnow = chooses among candidates by value over cost, and "
+                    "with a stated budget funds them in order until it is spent",
+                    "token": "winnow",
+                },
+                {
                     "note": "pinch = states how much margin remains on each constraint and names the one that binds; operations = names the objective, the constraints that bound "
                     "it, and the tradeoffs among them",
                     "token": "operations",
@@ -10502,6 +10511,11 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         "winnow": {
             "distinctions": [
                 {
+                    "note": "winnow = chooses among candidates by value over cost, and with a stated budget funds them in order until it is spent; pinch = states how much margin "
+                    "remains on each constraint and names the one that binds",
+                    "token": "pinch",
+                },
+                {
                     "note": "winnow = resize candidates for a decision and choose among them by value over cost; earn = audit a finished subject's differences from a reference "
                     "by whether the reference can serve the purpose",
                     "token": "earn",
@@ -10537,6 +10551,8 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
                 "compare value against total cost",
                 "avoid over-investing",
                 "keep the best, drop the rest",
+                "what fits within the budget",
+                "where is the cut line",
             ],
         },
         "yield": {

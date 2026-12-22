@@ -679,7 +679,10 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "objectivity": "The response enhances the task by marking each claim as either grounded in cited evidence or in the responder's assessment, and supporting cited-evidence claims with "
         "named sources.",
         "operations": "The response enhances the task by naming the objective being optimized, the constraints that bound it, and the tradeoffs that must be navigated — making the structural "
-        "tension in the situation explicit so that decisions can be evaluated against it.",
+        "tension in the situation explicit so that decisions can be evaluated against it. Let J be the objective the subject optimizes, C the constraints that bound it, and q(d, x) "
+        "the effect of decision d on x ∈ {J} ∪ C where the subject gives it. The relations are: Bounds(c) ⇔ c ∈ C limits how far J can be improved; Tens(x, y) ⇔ some decision d "
+        "improves x and worsens y, for x, y ∈ {J} ∪ C; Eval(d) = the effects q(d, x) for every x. The response names J, each Bounds constraint, and each Tens pair, and evaluates "
+        "each decision under consideration by Eval(d); an effect the subject does not give is marked unknown and not estimated.",
         "orbit": "The response enhances the task by varying initial conditions or assumptions across multiple trajectories and identifying the invariant structural form that behavior tends "
         "toward despite sensitive dependence on starting points. Use when a system appears complex or chaotic but may have underlying recurrent geometry — the goal is to surface the "
         "attractor shape, not predict any specific path. Variation is sufficient only when it includes at least one trajectory whose named initial conditions include at least one value "
@@ -698,10 +701,12 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "perturb": "The response deliberately introduces controlled variations or faults into a system in order to observe its response and evaluate the adequacy of its safeguards, assumptions, "
         "or detection mechanisms.",
         "pilot": "The response orders its steps, and selects among the options the subject does not rule out, by learning rate: how much of the remaining uncertainty carrying out the step or "
-        "taking the option would resolve, per unit of time until that resolution can be observed. Before the first step it lists each open uncertainty as 'Unknown: <what is not yet "
-        "known> — observable at <step or event> — Rate: <high | medium | low>', or 'Unknown: none' when none remains, and carries out the steps in descending order of the stated rate. "
-        "Where two options are otherwise equal, it takes the one whose result can be observed sooner. When a result is observed, the response re-ranks the remaining unknowns with it and "
-        "drops any the result has settled, naming that result. The final lines of the step sequence state each result that changed the order, or 'No reordering' when none did.",
+        "taking the option would resolve, per unit of time until that resolution can be observed. Let U be the open uncertainties, res(s) the part of U that carrying out step s would "
+        "resolve, and obs(s) the time until that resolution can be observed. Lrate(s) = res(s) per obs(s); Settled(u, r) ⇔ observed result r settles uncertainty u ∈ U. Before the first "
+        "step it lists each open uncertainty as 'Unknown: <what is not yet known> — observable at <step or event> — Rate: <high | medium | low>', or 'Unknown: none' when none remains, "
+        "and carries out the steps in descending order of the stated rate. Where two options are otherwise equal, it takes the one whose result can be observed sooner. When a result is "
+        "observed, the response re-ranks the remaining unknowns with it and drops any the result has settled, naming that result. The final lines of the step sequence state each result "
+        "that changed the order, or 'No reordering' when none did.",
         "pin": "The response enhances the task by tying each claim about the subject under study to a recorded observation of that subject, what was done or presented to it and what was seen, "
         "quoted where the claim is made, and labelling each claim observed, inferred, or hypothesized; a claim that is partly observed and partly inferred is split and each part labelled. "
         "An absence across the whole subject counts as an observation. A claim with no recorded observation is labelled inferred or hypothesized and is never stated as fact. It earns its "
@@ -894,7 +899,9 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "decision it serves, then selects among the resized candidates by a value-over-cost score that the response must name — keeping the candidate whose expected decision-value is "
         "greatest relative to its total cost and dropping the rest — where total cost includes production effort, ongoing maintenance, the cost of gathering the evidence the candidate "
         "depends on, and the value of the best forgone alternative. Taking no action is always among the candidates: when no candidate's expected value exceeds its total cost, the "
-        "response selects taking no action.",
+        "response selects taking no action. Let C be the candidates, V(c) the expected decision-value of resized candidate c, and Cost(c) its total cost. Score(c) = V(c) / Cost(c); "
+        "Worth(c) ⇔ V(c) > Cost(c); Choose(c) ⇔ Worth(c) and Score(c) is the greatest among the candidates; Idle(C) ⇔ no candidate is Worth, and then the response selects taking no "
+        "action. A value or cost the subject does not give is stated as unknown and not estimated into the score.",
         "yield": "The response advances the task by naming the specific minimal intervention taken, naming the specific dynamic or structure that resolves the remaining tension after that "
         "intervention, and attributing resolution to those named system dynamics rather than to additional interventions — any content beyond this names conditions under which the named "
         "dynamic operates, not further interventions.",

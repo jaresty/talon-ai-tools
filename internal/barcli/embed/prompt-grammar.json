@@ -151248,6 +151248,14 @@
       "prose": "When ground and falsify are both active, let Pᵢ range over the retained set of the latest '§ ground complete', G be falsify's committed guard on the artifact a, and M map each of falsify's assertions to a retained ID. The targets are: - Total(M) ⇔ ∀A ∃! i: M(A) = Pᵢ, and ∀i ∃A: M(A) = Pᵢ; - Measures(Pᵢ) ⇔ ∃S: Pᵢ(S) ≠ Rᵢ(S) ∧ (Pᵢ(S) = T ⇔ ∀A ∈ M⁻¹(Pᵢ): res_A(r_S) = pass), where Rᵢ is a competing reading of Pᵢ and r_S is a record of G applied to S; - GuardChange(Δ) ⇒ reason(Δ) names some Pᵢ, or a new '§ set k' declares the property Δ observes and is challenged to a new '§ ground complete' before Δ stands; - ∀b ∈ Behaviors(a): ∃i Requires(Pᵢ, b), or b is removed; - Complete ⇔ falsify's Complete ∧ Total(M) ∧ ∀i Measures(Pᵢ) ∧ no unresolved surplus. Write each assertion as 'Assertion [Pᵢ.m]: <verbatim>'. For each Pᵢ write 'Adequacy: Pᵢ — S: <state> — reading: \"<quoted clause of Pᵢ>\" ⇒ Pᵢ(S)=T|F — rival: <Rᵢ> ⇒ F|T — guard on S: <record of G applied to S> \"<quoted results of the assertions tagged Pᵢ>\"'. S distinguishes only when the two classifications differ, and the cited record names S. Pᵢ(S)=F with every tagged assertion passing is an under-measure: strengthen the guard and witness the new assertion; Pᵢ(S)=T with a tagged assertion failing is an over-measure: weaken the guard and repeat the Overreach check. List each behavior of a against the Pᵢ that requires it; write each unlisted behavior as 'Audit: implementation surplus — <behavior>' and resolve it by a record: required, by declaring it in a new '§ set k'; incidental, by the Overreach check removing it with the guard results unchanged. A new '§ ground complete' replaces the retained set, and every assertion not witnessed under its current definition is witnessed again. Records may be produced in any order relative to the change to a; when a already passes an assertion, falsify's minimal change to a itself supplies its fail record. Every verdict follows from the values its line records. Write 'Audit: implementation complete' immediately before 'Coverage: complete', and both only when Complete holds at an earlier transcript position."
     },
     {
+      "name": "pinch+winnow",
+      "tokens": [
+        "pinch",
+        "winnow"
+      ],
+      "prose": "When pinch and winnow are both active, pinch's result precedes winnow's selection, and b is the constraint named on pinch's 'Binding' line. B is Marg(b), in the unit of the resource b limits, and each candidate's cost is stated in that unit; where a candidate's cost cannot be stated in that unit, B is undefined for it, and 'Binding: none ranked' derives no B, so winnow takes its no-budget mode. Fund(F) must also leave Marg(c′) at or above zero for every c′ with Coupled(b, c′), and a candidate that would take it below zero is skipped and named in Lost."
+    },
+    {
       "name": "falsify+atomic",
       "tokens": [
         "falsify",
@@ -152802,7 +152810,7 @@
     "patterns": "266460a6e31ea57abceb66c42b025c8817b8664785a69345f95ac7e5727b0900",
     "starter_packs": "4ebee923700d1cf6cada1501cf47dde78610b3d9166fe0bf386f0d91474633a9",
     "sequences": "c49455e7e7741206bd98cc5118fa970d2d0714e72181f4632f689583f2eadb73",
-    "compositions": "cf154d24f6d23f30dd530cde01055991df96412dbb6efe05bf0630dfd5bace6e",
+    "compositions": "1d67dda137299b10ded74cc48cc68110fa1a5f3d469fc426101431afb25a44e1",
     "guidebook": "4dea0980718bdb8abaa318219ab3ce0055cf7846be781dab86af764d8720383b",
     "lateral_seed_words": "02059b803deb1294ee139b3e9d5217aad99959d6add559c071fbcb5201a31c98"
   }

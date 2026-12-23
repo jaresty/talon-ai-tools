@@ -342,6 +342,8 @@ class ScopeAxisMetadataTests(unittest.TestCase):
         "jobs",
         "lag",
         "scale",
+        "amount",
+        "pace",
         "swap",
         "same",
         "mean",

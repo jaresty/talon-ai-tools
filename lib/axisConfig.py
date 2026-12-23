@@ -916,6 +916,10 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "are: Prac(a) ⇔ a ∈ A is practically open given the subject's structure; Mere(a) ⇔ a ∈ A ∧ ¬Prac(a); Up(a) ⇔ the structure foregrounds a; Down(a) ⇔ the structure suppresses a; "
         "Shaped(y) ⇔ outcome y would differ if the structure changed with preferences and incentives held fixed. The response states each a with Prac or Mere and Up or Down, and for "
         "each y whether Shaped holds; a relation whose terms the subject does not give is undefined.",
+        "amount": "The response focuses on how much or how many of each relevant quantity there is. Let Q be the quantities of the subject that have a size, count, or amount, v_q the value of q ∈ "
+        "Q in the unit the subject gives or, where it gives none, as an order of magnitude, and u a unit the subject names. The relations are: Val(q) = v_q in its unit; Per(q, u) = v_q "
+        "divided by the number of u, the amount of q for each u; Dom(q) ⇔ v_q exceeds the sum of the values of the other quantities in the same unit. The response states each q with "
+        "Val(q), each Per(q, u) for a unit u the subject names, and any Dom(q); a relation whose terms the subject does not give is undefined.",
         "assume": "The response focuses on explicit or implicit premises that must hold for the reasoning, system, or argument to function. Let C be the conclusions or functions of the subject "
         "and a a premise. The relations are: Hinge(a, c) ⇔ c ∈ C would not hold if a failed; Said(a) ⇔ the subject states a; Latent(a) ⇔ Hinge(a, c) for some c ∧ ¬Said(a); Ground(a) ⇔ "
         "the subject gives a reason to accept a. The response names each premise with the c it hinges, whether it is Said or Latent, and whether it has Ground; a premise for which the "
@@ -991,6 +995,11 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "must": "The response focuses on what the subject must always satisfy, whether imposed on it from outside or guaranteed by it from inside. Let N be the constraints on the subject, Imp(n) "
         "⇔ n ∈ N is imposed on the subject from outside, Gua(n) ⇔ n ∈ N is guaranteed by the subject from inside, Prot(n) what n protects, and Lapse(n) ⇔ n stops holding. The response "
         "names each n as Imp or Gua with Prot(n), and states what follows at the point Lapse(n); a constraint the subject does not give is not named.",
+        "pace": "The response focuses on how fast a quantity changes over an interval. Let q be a quantity, d a driver the subject gives that has no meaningful zero, such as a date or a position, "
+        "v_q(d) the value of q at d, and I = [d0, d1] an interval of d. The relations are: Chg(q, I) = v_q(d1) − v_q(d0); Pace(q, I) = Chg(q, I) / (d1 − d0); Acc(q, I) = the total of q "
+        "gained or lost across I where the subject gives the values in between; Dir(q, I) is up when Chg(q, I) > 0, down when Chg(q, I) < 0, and flat when Chg(q, I) = 0. The response "
+        "states Pace(q, I) and Dir(q, I) for each q and interval the subject gives, and Acc(q, I) where it gives the values in between; a relation whose terms the subject does not give is "
+        "undefined.",
         "percept": "The response focuses on how the subject presents to a perceiver. Let q be the perceiver, sal(e) the prominence of element e to q where the subject gives it, and First = the "
         "element with the greatest sal. The relations are: Recede(e) ⇔ sal(e) is lower than sal(f) for an f the subject places beside e; Grp(e, f) ⇔ q takes e and f as one unit; "
         "Hard(c) ⇔ taking in content c requires directing attention away from First. The response states First, each Recede and Grp, and each Hard; a relation whose terms the subject "
@@ -1008,12 +1017,11 @@ AXIS_KEY_TO_VALUE: Dict[str, Dict[str, str]] = {
         "itself before and after change δ; Brk(δ) ⇔ ¬Surv(δ); Forms(e) = the forms in which entity e appears; Span(f) = the entities form f covers. The response names K and Hold(K), one K "
         "for each party where parties differ, a Twin pair, a δ with Surv and a δ with Brk, and each e with more than one member of Forms(e) and each f with more than one entity in "
         "Span(f); a relation whose terms the subject does not give is undefined.",
-        "scale": "The response focuses on the magnitude of the subject. Let Q be the quantities of the subject that have a size, count, or amount, n the quantity whose value the response varies, "
-        "and v_q(n) the value of q ∈ Q when n is the driver's value, in the unit the subject gives or, where it gives none, as an order of magnitude. The relations are: Gain(q, n, k) = "
-        "v_q(k·n) / v_q(n) for k > 1, the factor by which q changes when n is multiplied by k; Lin(q) ⇔ Gain(q, n, k) = k across the range; Sub(q) ⇔ Gain(q, n, k) < k across the range; "
-        "Sup(q) ⇔ Gain(q, n, k) > k across the range; Per(q, n) = v_q(n) / n, the amount of q for each unit of n; Knee(q, n*) ⇔ q is Lin, Sub, or Sup below n* and a different one of the "
-        "three above it. A relation whose terms the subject does not give is undefined for q: the response gives a range between bounds the subject does give, or states the value "
-        "unknown, and states no figure it was not given.",
+        "scale": "The response focuses on how a quantity depends on the size or count of the subject. Let q be a quantity, n a driver the subject gives that has a meaningful zero, such as a size "
+        "or a count, and v_q(n) the value of q when the driver is n. The relations are: Gain(q, n, k) = v_q(k·n) / v_q(n) for k > 1, the factor by which q changes when n is multiplied by "
+        "k; Lin(q) ⇔ Gain(q, n, k) = k across the range; Sub(q) ⇔ Gain(q, n, k) < k across the range; Sup(q) ⇔ Gain(q, n, k) > k across the range; Knee(q, n*) ⇔ q is Lin, Sub, or Sup "
+        "below n* and a different one of the three above it. The response states the class of each q for each driver and each Knee; a driver without a meaningful zero is not used, and a "
+        "relation whose terms the subject does not give is undefined.",
         "stable": "The response focuses on equilibrium, persistence, and self-reinforcing states within a system. Let S be the configurations of the subject and a disturbance d a change to one of "
         "them. The relations are: Fix(s) ⇔ the subject leaves s unchanged when nothing disturbs it; Ret(s, d) ⇔ after disturbance d to s the subject returns to s; Basin(s) = the "
         "disturbances d with Ret(s, d); Inv(q) ⇔ property q has the same value in every configuration the subject passes through; Rein(s) ⇔ s produces a condition that keeps s. The "
@@ -1317,6 +1325,7 @@ AXIS_KEY_TO_LABEL: Dict[str, Dict[str, str]] = {
     "scope": {
         "act": "Tasks and intended actions",
         "afford": "Available actions and what shapes them",
+        "amount": "How much, how many, in what unit",
         "assume": "Premises and preconditions",
         "authority": "Actors with authority and decision-making",
         "cause": "What produces what, and by what mechanism",
@@ -1334,11 +1343,12 @@ AXIS_KEY_TO_LABEL: Dict[str, Dict[str, str]] = {
         "mean": "Conceptual meaning and framing",
         "motifs": "Recurring patterns and themes",
         "must": "Constraints, invariants, and guarantees that must hold",
+        "pace": "How fast it changes over an interval",
         "percept": "Perceptual presentation and attention",
         "product": "Who it serves, what they need and receive",
         "relations": "Connections between entities as primary object",
         "same": "Identity and sameness",
-        "scale": "How much, how many, and how that changes with size",
+        "scale": "How a quantity depends on size or count",
         "stable": "Stability and persistence of states",
         "storage": "Durable state and storage layer",
         "struct": "Arrangement and relationships",
@@ -1678,6 +1688,7 @@ AXIS_KEY_TO_KANJI: Dict[str, Union[Dict[str, str], Dict[str, Dict[str, str]]]] =
     "scope": {
         "act": "為",
         "afford": "構",
+        "amount": "量",
         "assume": "仮",
         "authority": "主",
         "cause": "由",
@@ -1695,11 +1706,12 @@ AXIS_KEY_TO_KANJI: Dict[str, Union[Dict[str, str], Dict[str, Dict[str, str]]]] =
         "mean": "意",
         "motifs": "紋",
         "must": "必",
+        "pace": "速",
         "percept": "覚",
         "product": "商",
         "relations": "縁",
         "same": "同",
-        "scale": "量",
+        "scale": "倍",
         "stable": "安",
         "storage": "庫",
         "struct": "造",
@@ -2136,6 +2148,7 @@ AXIS_KEY_TO_ROUTING_CONCEPT: Dict[str, Dict[str, str]] = {
     "scope": {
         "act": "Actions/tasks",
         "afford": "Available action space",
+        "amount": "Quantity and unit",
         "assume": "Premises/preconditions",
         "authority": "Actors with authority",
         "cause": "Causes, effects, mechanisms",
@@ -2153,11 +2166,12 @@ AXIS_KEY_TO_ROUTING_CONCEPT: Dict[str, Dict[str, str]] = {
         "mean": "Understanding/meaning",
         "motifs": "Recurring patterns",
         "must": "What must always hold",
+        "pace": "Rate of change",
         "percept": "Perceptual presentation",
         "product": "Audience and value exchange",
         "relations": "Connections / relationships between things",
         "same": "Identity and sameness",
-        "scale": "Magnitude and growth",
+        "scale": "Growth with size",
         "stable": "Self-maintaining, persistent states",
         "storage": "Durable state and storage layer",
         "struct": "Entities/boundaries",
@@ -8191,6 +8205,10 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         "grove": {
             "distinctions": [
                 {
+                    "note": "grove = reasons through accumulation and rate-of-change effects; pace (scope) = how fast a quantity changes over an interval and what it adds up to",
+                    "token": "pace",
+                },
+                {
                     "note": "grove = how an effect compounds through a mechanism; balance = how opposing forces offset each other toward an equilibrium",
                     "token": "balance",
                 },
@@ -10666,6 +10684,38 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
                 "interface suppresses this action",
             ],
         },
+        "amount": {
+            "distinctions": [
+                {
+                    "note": "amount = how large a quantity is; scale = how it depends on the size or count of the subject",
+                    "token": "scale",
+                },
+                {
+                    "note": "amount = how large a quantity is; pace = how fast it changes over an interval",
+                    "token": "pace",
+                },
+                {
+                    "note": "amount = how large a quantity is, whoever bears it; cost = what is spent and by whom",
+                    "token": "cost",
+                },
+                {
+                    "note": "amount = how many of each entity there are and how large; thing = which entities are in view",
+                    "token": "thing",
+                },
+                {
+                    "note": "amount = how much of each thing there is; struct = how the parts are arranged and related",
+                    "token": "struct",
+                },
+            ],
+            "heuristics": [
+                "how big is it",
+                "how many are there",
+                "orders of magnitude",
+                "amount per unit",
+                "how much of it is there",
+                "which is the biggest share",
+            ],
+        },
         "assume": {
             "distinctions": [
                 {
@@ -10791,7 +10841,11 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         "cost": {
             "distinctions": [
                 {
-                    "note": "cost = what is spent and by whom; scale = how large a quantity is and how it changes as the subject grows",
+                    "note": "cost = what is spent and by whom; amount = how large a quantity is, whoever bears it",
+                    "token": "amount",
+                },
+                {
+                    "note": "cost = what is spent and by whom; scale = how a quantity depends on the size or count of the subject",
                     "token": "scale",
                 },
                 {
@@ -11409,6 +11463,34 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
                 "what has to hold",
             ],
         },
+        "pace": {
+            "distinctions": [
+                {
+                    "note": "pace = how fast a quantity changes over an interval of a driver with no zero; scale = how it depends on a size or count driver",
+                    "token": "scale",
+                },
+                {
+                    "note": "pace = how fast a quantity changes over an interval; amount = how large the quantity is",
+                    "token": "amount",
+                },
+                {
+                    "note": "pace = how fast a quantity changes over an interval; time = when things occur and how they change over time",
+                    "token": "time",
+                },
+                {
+                    "note": "pace (scope) = how fast a quantity changes over an interval and what it adds up to; grove (method) = reasons through accumulation and rate-of-change "
+                    "effects",
+                    "token": "grove",
+                },
+            ],
+            "heuristics": [
+                "how fast is it changing",
+                "rate of change",
+                "how much has built up",
+                "is it going up or down",
+                "how quickly is it growing",
+            ],
+        },
         "percept": {
             "distinctions": [
                 {
@@ -11556,46 +11638,38 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         "scale": {
             "distinctions": [
                 {
-                    "note": "scale = how large a quantity is and how it changes as the subject grows; cost = what is spent and by whom",
+                    "note": "scale = how a quantity depends on the size or count of the subject; amount = how large the quantity is",
+                    "token": "amount",
+                },
+                {
+                    "note": "scale = how a quantity depends on a size or count driver; pace = how fast it changes over an interval of a driver with no zero",
+                    "token": "pace",
+                },
+                {
+                    "note": "scale = how a quantity depends on the size or count of the subject; cost = what is spent and by whom",
                     "token": "cost",
-                },
-                {
-                    "note": "scale = how large a quantity is and how it changes with size; time = when things occur and how they change over time",
-                    "token": "time",
-                },
-                {
-                    "note": "scale = how much of each thing there is; struct = how the parts are arranged and related",
-                    "token": "struct",
-                },
-                {
-                    "note": "scale = how many of each entity there are and how large; thing = which entities are in view",
-                    "token": "thing",
                 },
                 {
                     "note": "scale = where a quantity's growth changes class as its driver changes; fail = the conditions and modes under which something stops working",
                     "token": "fail",
                 },
                 {
-                    "note": "scale = how a quantity changes as its driver changes; stable = configurations that maintain themselves after a disturbance",
+                    "note": "scale = how a quantity changes as its size or count driver changes; stable = configurations that maintain themselves after a disturbance",
                     "token": "stable",
                 },
             ],
             "heuristics": [
-                "how big is it",
-                "how many are there",
                 "how does this scale",
                 "what happens at ten times the size",
                 "does it grow linearly",
-                "orders of magnitude",
-                "amount per unit",
                 "where does the growth change shape",
-                "how much of it is there",
+                "does it get worse as it grows",
             ],
         },
         "stable": {
             "distinctions": [
                 {
-                    "note": "stable = configurations that maintain themselves after a disturbance; scale = how a quantity changes as its driver changes",
+                    "note": "stable = configurations that maintain themselves after a disturbance; scale = how a quantity changes as its size or count driver changes",
                     "token": "scale",
                 },
                 {
@@ -11684,8 +11758,8 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         "struct": {
             "distinctions": [
                 {
-                    "note": "struct = how the parts are arranged and related; scale = how much of each thing there is",
-                    "token": "scale",
+                    "note": "struct = how the parts are arranged and related; amount = how much of each thing there is",
+                    "token": "amount",
                 },
                 {
                     "note": "struct = how the parts are arranged and related, whether or not one produces another; cause = the producing relation between elements",
@@ -11803,8 +11877,8 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
                     "token": "dam",
                 },
                 {
-                    "note": "thing = which entities are in view; scale = how many of each entity there are and how large",
-                    "token": "scale",
+                    "note": "thing = which entities are in view; amount = how many of each entity there are and how large",
+                    "token": "amount",
                 },
                 {
                     "note": "thing = which entities are in view; same = what makes an entity one and the same across encounters",
@@ -11845,8 +11919,8 @@ AXIS_TOKEN_METADATA: dict[str, dict[str, AxisTokenMetadata]] = {
         "time": {
             "distinctions": [
                 {
-                    "note": "time = when things occur and how they change over time; scale = how large a quantity is and how it changes with size",
-                    "token": "scale",
+                    "note": "time = when things occur and how they change over time; pace = how fast a quantity changes over an interval",
+                    "token": "pace",
                 },
                 {
                     "note": "time = when things occur and how they change over time; lag = the interval between an action and the actor observing its result",
